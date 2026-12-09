@@ -13,7 +13,7 @@ import os, hashlib, base64
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUB = os.path.join(HERE, "public")
-REPO = "https://github.com/mctop-org/mctop"
+REPO = "https://github.com/aloki-alok/mctop"
 SITE = "https://mctop.org"
 
 # The one inline script (sets the stored theme before paint to avoid a flash).
@@ -201,8 +201,8 @@ test_blk = '''<span class="s"># spec.yaml</span>
 download = f"""
 {hero('<h1>Install</h1><p class="tagline">One static binary, no runtime.</p>')}
 {section("shell", block('<span class="d">$</span> curl -fsSL https://mctop.org/install | sh') + '<p class="dim">The installer is plain text at <a href="/install">mctop.org/install</a>. It downloads the release archive, checks its SHA-256 against the published checksums, and refuses to install on a mismatch.</p>')}
-{section("homebrew", block('<span class="d">$</span> brew install mctop-org/tap/mctop'))}
-{section("go", block('<span class="d">$</span> go install github.com/mctop-org/mctop@latest'))}
+{section("homebrew", block('<span class="d">$</span> brew install aloki-alok/tap/mctop'))}
+{section("go", block('<span class="d">$</span> go install github.com/aloki-alok/mctop@latest'))}
 {section("platforms", f'<p>Prebuilt binaries for Linux and macOS on amd64 and arm64. Windows builds are on the <a href="{REPO}/releases/latest">releases page</a>.</p>')}
 {section("upgrade", '<p><code>mctop upgrade</code> fetches the latest release in place. The shell installer also re-runs cleanly to update.</p>')}
 """
@@ -237,7 +237,7 @@ notfound = (hero('<h1>Page not found</h1>'
   <li><a class="m" href="/">home</a><code>mctop</code><span class="d">Overview and install</span></li>
   <li><a class="m" href="/explore/">explore</a><code>mctop &lt;target&gt;</code><span class="d">The interactive client</span></li>
   <li><a class="m" href="/download/">install</a><code>curl &#8230; | sh</code><span class="d">Get the binary</span></li>
-  <li><a class="m" href="''' + REPO + '''">github</a><code>mctop-org/mctop</code><span class="d">Source and issues</span></li>
+  <li><a class="m" href="''' + REPO + '''">github</a><code>aloki-alok/mctop</code><span class="d">Source and issues</span></li>
 </ul>'''))
 open(os.path.join(PUB, "404.html"), "w").write(
     head("Page not found - mctop", "The page you are looking for does not exist.", "/404") + notfound + foot())

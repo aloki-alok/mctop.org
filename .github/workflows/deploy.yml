@@ -26,7 +26,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/mctop-org/mctop/releases \
+          gh api repos/aloki-alok/mctop/releases \
             --jq '.[0:6][] | "\(.tag_name)|\(.published_at[:10])|\(.name)"' > releases.txt
           test -s releases.txt
           grep -Eq '^v[0-9]+\.[0-9]+' releases.txt
@@ -36,10 +36,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/mctop-org/mctop/contents/install.sh \
+          gh api repos/aloki-alok/mctop/contents/install.sh \
             -H "Accept: application/vnd.github.raw" > public/install
           head -1 public/install | grep -qx '#!/bin/sh'
-          grep -q 'mctop-org/mctop' public/install
+          grep -q 'aloki-alok/mctop' public/install
 
       - name: Build
         run: python3 build.py
