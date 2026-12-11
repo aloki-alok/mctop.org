@@ -160,6 +160,34 @@ dl.keys dt{font-family:var(--mono);color:var(--accent)}dl.keys dd{color:var(--mu
   .tui-body .detail{border-left:0;border-top:1px solid var(--c-line)}
 }
 
+/* leaderboard: pass-rate heat grid, then per-server task tables */
+.lb-scroll{overflow-x:auto;margin:0 0 16px}
+.lb-grid,.lb-tasks{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:13px}
+.lb-grid th,.lb-tasks th{font-weight:400;color:var(--muted);text-align:left;padding:8px 10px;white-space:nowrap}
+.lb-grid thead th,.lb-tasks thead th{font-size:12px;border-bottom:1px solid var(--hairline)}
+.lb-grid tbody th a{color:var(--ink)}
+.lb-grid td{padding:14px 10px;border:2px solid var(--paper);text-align:center;color:var(--ink);min-width:9ch}
+.lb-grid .pct{display:block;font-size:20px;font-weight:700;line-height:1.1}
+.lb-grid .frac{display:block;font-size:11px;color:var(--muted)}
+.lb-grid .h0{background:var(--surface)}
+.lb-grid .h1{background:color-mix(in oklab,var(--accent) 14%,var(--surface))}
+.lb-grid .h2{background:color-mix(in oklab,var(--accent) 28%,var(--surface))}
+.lb-grid .h3{background:color-mix(in oklab,var(--accent) 44%,var(--surface))}
+.lb-grid .h4{background:color-mix(in oklab,var(--accent) 60%,var(--surface))}
+.lb-grid .h3 .frac,.lb-grid .h4 .frac{color:var(--ink)}
+.lb-tasks td{padding:8px 10px;border-top:1px solid var(--hairline);text-align:center}
+.lb-tasks tbody th{border-top:1px solid var(--hairline)}
+.lb-tasks tbody th a{color:var(--body)}
+.lb-tasks .ok{color:var(--muted)}
+.lb-tasks .part{color:var(--accent);font-weight:700}
+.lb-tasks .no{color:var(--accent);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.lb-fails{list-style:none;font-size:13px}
+.lb-fails li{padding:8px 0;border-top:1px solid var(--hairline)}
+.lb-fails code{font-family:var(--mono);color:var(--ink)}
+.lb-fails .who{font-family:var(--mono);color:var(--muted)}
+.lb-fails .kind{font-family:var(--mono);color:var(--accent);margin-left:8px}
+.lb-fails .why{display:block;color:var(--muted);margin-top:2px}
+
 @media (max-width:560px){
   .wrap{padding:0 16px}
   main{padding:34px 0 0}
