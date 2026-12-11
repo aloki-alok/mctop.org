@@ -336,7 +336,7 @@ def leaderboard_body():
 lb = leaderboard_body()
 if lb:
     page("/leaderboard/", "leaderboard - mctop",
-         "Pass rates of AI agents on GitHub, DeepWiki, Context7 and Microsoft Learn MCP servers, with the script that reruns them.", lb)
+         "Pass rates of AI agents on the GitHub, DeepWiki and Microsoft Learn MCP servers, with the script that reruns them.", lb)
 
 # ---------------- 404 (served with a 404 status via wrangler not_found_handling) ----------------
 notfound = (hero('<h1>Page not found</h1>'

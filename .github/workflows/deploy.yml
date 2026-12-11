@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p leaderboard
-          for s in github deepwiki context7 mslearn; do
+          for s in github deepwiki mslearn; do
             gh api "repos/aloki-alok/mctop/contents/leaderboard/results/$s.json" \
               -H "Accept: application/vnd.github.raw" > "leaderboard/$s.json"
             jq -e '.stats | length > 0' "leaderboard/$s.json" > /dev/null

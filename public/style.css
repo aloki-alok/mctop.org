@@ -221,6 +221,14 @@ dl.keys dt{font-family:var(--mono);color:var(--accent)}dl.keys dd{color:var(--mu
   dl.keys dt:first-child{margin-top:0}
 
   .rel li{gap:2px 12px}
+
+  .lb-grid,.lb-tasks{font-size:11px}
+  .lb-grid th,.lb-tasks th{padding:6px 4px;white-space:normal;word-break:break-word}
+  .lb-grid thead th,.lb-tasks thead th{font-size:10px}
+  .lb-grid td{padding:10px 2px;min-width:0}
+  .lb-grid .pct{font-size:15px}
+  .lb-grid .frac{font-size:10px}
+  .lb-tasks td{padding:6px 2px}
   .rel .date{min-width:0;flex-basis:100%}
 }
 
