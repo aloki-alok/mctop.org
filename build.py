@@ -276,7 +276,7 @@ def run_note(results, models):
     ran = max(r["ran_at"] for *_, r in results)[:10]
     spent = sum(totals(r["stats"], m)[2] for *_, r in results for m in models)
     first = results[0][4]
-    return (f'<p class="dim">Each cell is the share of agent runs that finished the job, over every task for that server. The more runs failed, the darker the cell. '
+    return (f'<p class="dim">Each cell is the share of agent runs that finished the job, over every task for that server. The more runs failed, the redder the cell. '
             f'A run passes only if the agent calls the right tools and gives the right answer. For a write, mctop then reads GitHub to confirm the change happened. '
             f'{first["stats"][0]["runs"]} runs per task and model, run on {ran} with {esc(first["mctop"])}, for ${spent:.2f} in model cost.</p>')
 
