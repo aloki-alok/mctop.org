@@ -2,3 +2,4 @@ node_modules/
 .wrangler/
 _*.png
 releases.txt
+leaderboard/

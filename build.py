@@ -24,7 +24,7 @@ CSP_HASH = "sha256-" + base64.b64encode(hashlib.sha256(THEME_INLINE.encode()).di
 
 PAGES = []  # canonical paths, collected as pages are written, for the sitemap
 
-NAV = [("Explore", "/explore/"), ("Script", "/script/"),
+NAV = [("Explore", "/explore/"), ("Script", "/script/"), ("Leaderboard", "/leaderboard/"),
        ("Test", "/test/"), ("Install", "/download/")]
 
 def nav(active):
@@ -229,6 +229,114 @@ page("/test/", "test - mctop",
         "<p>You do not have to write one by hand. <code>mctop record &lt;target&gt; -o spec.yaml</code> opens the client and saves every tool call you make as a step, with header values written as <code>$NAME</code> env references so a recording never leaks a secret.</p>"))
 page("/download/", "install - mctop",
      "Install mctop via shell, Homebrew, or go install. One static binary, self-updates with mctop upgrade.", download)
+
+LEADERBOARD_DIR = os.path.join(HERE, "leaderboard")
+LB_TREE = "https://github.com/aloki-alok/mctop/blob/main/leaderboard"
+SERVERS = [("github", "GitHub", "https://github.com/github/github-mcp-server", "issues and pull requests in a throwaway repo, including writes"),
+           ("deepwiki", "DeepWiki", "https://docs.devin.ai/work-with-devin/deepwiki-mcp", "questions about public GitHub repositories"),
+           ("context7", "Context7", "https://github.com/upstash/context7", "current library documentation"),
+           ("mslearn", "Microsoft Learn", "https://learn.microsoft.com/en-us/training/support/mcp", "Microsoft and Azure documentation")]
+
+def esc(s):
+    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+def model_name(ref):
+    return ref.removeprefix("openai:").split("/", 1)[-1]
+
+def load_results():
+    import json
+    out = []
+    for key, name, home_url, scope in SERVERS:
+        f = os.path.join(LEADERBOARD_DIR, key + ".json")
+        if os.path.exists(f):
+            out.append((key, name, home_url, scope, json.load(open(f))))
+    return out
+
+def totals(stats, model):
+    rows = [s for s in stats if s["model"] == model]
+    cost = sum((s.get("avg_cost_usd") or 0) * s["runs"] for s in rows)
+    return sum(s["passes"] for s in rows), sum(s["runs"] for s in rows), cost
+
+def model_header(models, first=""):
+    return f'<thead><tr><th scope="col">{first}</th>' + "".join(f'<th scope="col">{esc(model_name(m))}</th>' for m in models) + "</tr></thead>"
+
+def rate_cell(passes, runs):
+    rate = passes / runs if runs else 0
+    level = sum(1 - rate > edge for edge in (0, 0.1, 0.25, 0.5))
+    return f'<td class="h{level}"><span class="pct">{round(rate * 100)}%</span><span class="frac">{passes}/{runs}</span></td>'
+
+def pass_rate_grid(results, models):
+    rows = "".join(
+        f'<tr><th scope="row"><a href="#{key}">{name}</a></th>'
+        + "".join(rate_cell(*totals(r["stats"], m)[:2]) for m in models) + "</tr>"
+        for key, name, _, _, r in results)
+    return f'<div class="lb-scroll"><table class="lb-grid">{model_header(models)}<tbody>{rows}</tbody></table></div>'
+
+def run_note(results, models):
+    ran = max(r["ran_at"] for *_, r in results)[:10]
+    spent = sum(totals(r["stats"], m)[2] for *_, r in results for m in models)
+    first = results[0][4]
+    return (f'<p class="dim">Each cell is the share of agent runs that finished the job, over every task for that server. The more runs failed, the redder the cell. '
+            f'A run passes only if the agent calls the right tools and gives the right answer. For a write, mctop then reads GitHub to confirm the change happened. '
+            f'{first["stats"][0]["runs"]} runs per task and model, run on {ran} with {esc(first["mctop"])}, for ${spent:.2f} in model cost.</p>')
+
+def task_cell(s):
+    if not s:
+        return "<td>-</td>"
+    cls = "ok" if s["passes"] == s["runs"] else ("no" if s["passes"] == 0 else "part")
+    return f'<td class="{cls}">{s["passes"]}/{s["runs"]}</td>'
+
+def task_table(key, r, models):
+    by = {(s["task"], s["model"]): s for s in r["stats"]}
+    rows = "".join(
+        f'<tr><th scope="row"><a href="{LB_TREE}/{key}.yaml">{esc(t)}</a></th>'
+        + "".join(task_cell(by.get((t, m))) for m in models) + "</tr>"
+        for t in dict.fromkeys(s["task"] for s in r["stats"]))
+    return f'<div class="lb-scroll"><table class="lb-tasks">{model_header(models, "task")}<tbody>{rows}</tbody></table></div>'
+
+def failure_list(r):
+    groups = {}
+    for f in r["failures"]:
+        groups.setdefault((f["task"], f["model"], f["kind"]), []).append(f)
+    if not groups:
+        return '<p class="dim">Every run passed.</p>'
+    items = "".join(
+        f'<li><code>{esc(t)}</code> <span class="who">{esc(model_name(m))}</span> '
+        f'<span class="kind">{esc(k)} &times;{len(fs)}</span><span class="why">{esc(fs[0]["detail"][:220])}</span></li>'
+        for (t, m, k), fs in sorted(groups.items()))
+    return f'<ul class="lb-fails">{items}</ul>'
+
+def server_section(key, name, home_url, scope, r, models):
+    return (f'<section class="sec" id="{key}"><div class="sec-h"><span class="eyebrow">{esc(name)}</span>'
+            f'<a href="{home_url}">Server &rarr;</a></div><p class="dim">Tasks: {esc(scope)}.</p>'
+            f'{task_table(key, r, models)}{failure_list(r)}</section>')
+
+def rerun_section():
+    cmd = block('<span class="d">$</span> git clone https://github.com/aloki-alok/mctop &amp;&amp; cd mctop\n'
+                '<span class="d">$</span> OPENROUTER_API_KEY=... ./leaderboard/run.sh')
+    return section("rerun it", cmd +
+        '<p class="dim">The script runs <code>mctop eval</code> on each server&#39;s task file through OpenRouter. It stops once it has spent $25. '
+        'The GitHub tasks need <code>gh</code> logged in and write to '
+        '<a href="https://github.com/aloki-alok/mctop-leaderboard-sandbox">a sandbox repo</a>, so point them at your own copy first. '
+        'Task files, results and the script live in '
+        f'<a href="{LB_TREE.replace("/blob/", "/tree/")}">leaderboard/</a>.</p>')
+
+def leaderboard_body():
+    results = load_results()
+    if not results:
+        return None
+    models = list(dict.fromkeys(s["model"] for *_, r in results for s in r["stats"]))
+    return "".join([
+        hero('<h1>Can an agent finish the job?</h1>'
+             '<p class="tagline">Pass rates of real agents on well-known MCP servers. Every number comes from a script you can rerun.</p>'),
+        section("pass rate", pass_rate_grid(results, models) + run_note(results, models)),
+        *(server_section(*res, models) for res in results),
+        rerun_section()])
+
+lb = leaderboard_body()
+if lb:
+    page("/leaderboard/", "leaderboard - mctop",
+         "Pass rates of AI agents on the GitHub, DeepWiki and Microsoft Learn MCP servers, with the script that reruns them.", lb)
 
 # ---------------- 404 (served with a 404 status via wrangler not_found_handling) ----------------
 notfound = (hero('<h1>Page not found</h1>'

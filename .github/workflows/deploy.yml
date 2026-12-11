@@ -41,6 +41,17 @@ jobs:
           head -1 public/install | grep -qx '#!/bin/sh'
           grep -q 'aloki-alok/mctop' public/install
 
+      - name: Sync the leaderboard results from the mctop repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p leaderboard
+          for s in github deepwiki mslearn; do
+            gh api "repos/aloki-alok/mctop/contents/leaderboard/results/$s.json" \
+              -H "Accept: application/vnd.github.raw" > "leaderboard/$s.json"
+            jq -e '.stats | length > 0' "leaderboard/$s.json" > /dev/null
+          done
+
       - name: Build
         run: python3 build.py
 
@@ -57,4 +68,5 @@ jobs:
         run: |
           curl -sf https://mctop.org/ | grep -q 'terminal client'
           curl -sf https://mctop.org/install | head -1 | grep -qx '#!/bin/sh'
+          curl -sf https://mctop.org/leaderboard/ | grep -q 'Can an agent finish the job'
           test "$(curl -s -o /dev/null -w '%{http_code}' https://mctop.org/no-such-page)" = "404"
