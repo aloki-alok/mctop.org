@@ -154,7 +154,7 @@ def foot():
       </nav>
       <nav aria-label="Project">
         <p class="f-h">Project</p>
-        <ul><li><a href="{REPO}">Source</a></li><li><a href="{REPO}/releases">Releases</a></li><li><a href="{REPO}/issues">Issues</a></li><li><a href="{REPO}/blob/main/SECURITY.md">Security</a></li><li><a href="{REPO}/blob/main/LICENSE">License</a></li></ul>
+        <ul><li><a href="{REPO}">Source</a></li><li><a href="{REPO}/releases">Releases</a></li><li><a href="{REPO}/blob/main/CONTRIBUTING.md">Contribute</a></li><li><a href="{REPO}/discussions">Discussions</a></li><li><a href="{REPO}/issues">Issues</a></li><li><a href="{REPO}/blob/main/SECURITY.md">Security</a></li><li><a href="{REPO}/blob/main/LICENSE">License</a></li></ul>
       </nav>
       <nav aria-label="Author">
         <p class="f-h">Made by</p>
