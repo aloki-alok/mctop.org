@@ -1,0 +1,10 @@
+docs-ai-search 0.5.0 · MCP 2026-07-28
+score 97/100 · 2 tools · about 445 tokens per agent turn
+
+search_cloudflare_documentation
+  low     undocumented-params    parameters without a description: query
+                                 fix: describe each parameter, with its format and an example value
+
+migrate_pages_to_workers_guide
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent

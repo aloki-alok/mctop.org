@@ -1,0 +1,54 @@
+{
+  "score": 94,
+  "tokens": 2048,
+  "tool_tokens": {
+    "aws___get_regional_availability": 583,
+    "aws___list_regions": 62,
+    "aws___read_documentation": 708,
+    "aws___retrieve_skill": 202,
+    "aws___search_documentation": 493
+  },
+  "findings": [
+    {
+      "rule": "old-protocol",
+      "severity": "low",
+      "message": "the server speaks MCP 2025-03-26, the current spec is 2026-07-28",
+      "fix": "upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "aws___read_documentation",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "aws___search_documentation",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "aws___list_regions",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "aws___get_regional_availability",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "aws___retrieve_skill",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    }
+  ]
+}

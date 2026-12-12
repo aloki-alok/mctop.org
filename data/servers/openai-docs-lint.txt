@@ -1,0 +1,36 @@
+openai-docs-mcp 1.0.0 · MCP 2026-07-28
+score 92/100 · 5 tools · about 796 tokens per agent turn
+
+search_openai_docs
+  low     undocumented-params    parameters without a description: cursor, limit, query
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+list_openai_docs
+  low     undocumented-params    parameters without a description: cursor, limit
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+fetch_openai_doc
+  low     undocumented-params    parameters without a description: anchor, url
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     open-url               parameter url takes any URL, so the server can be pointed at internal hosts
+                                 fix: constrain it with a pattern or allow-list if the tool has no reason to reach any host
+
+list_api_endpoints
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+get_openapi_spec
+  low     undocumented-params    parameters without a description: codeExamplesOnly, languages, url
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-size-control        a read tool with no argument to choose how much comes back, so a big record overflows the agent's context
+                                 fix: add a view, a field list, a range or a page, return whole parts, and name the next call
+  low     open-url               parameter url takes any URL, so the server can be pointed at internal hosts
+                                 fix: constrain it with a pattern or allow-list if the tool has no reason to reach any host

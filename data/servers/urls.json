@@ -1,0 +1,21 @@
+{
+ "astro": "https://mcp.docs.astro.build/mcp",
+ "aws-knowledge": "https://knowledge-mcp.global.api.aws",
+ "cloudflare-docs": "https://docs.mcp.cloudflare.com/mcp",
+ "coingecko": "https://mcp.api.coingecko.com/mcp",
+ "context7": "https://mcp.context7.com/mcp",
+ "deepwiki": "https://mcp.deepwiki.com/mcp",
+ "exa": "https://mcp.exa.ai/mcp",
+ "fastmcp-docs": "https://gofastmcp.com/mcp",
+ "gitmcp-mctop": "https://gitmcp.io/aloki-alok/mctop",
+ "grep-app": "https://mcp.grep.app",
+ "huggingface": "https://huggingface.co/mcp",
+ "jina": "https://mcp.jina.ai/sse",
+ "kiwi": "https://mcp.kiwi.com",
+ "langchain-docs": "https://docs.langchain.com/mcp",
+ "manifold": "https://api.manifold.markets/v0/mcp",
+ "mcp-docs": "https://modelcontextprotocol.io/mcp",
+ "microsoft-learn": "https://learn.microsoft.com/api/mcp",
+ "openai-docs": "https://developers.openai.com/mcp",
+ "svelte": "https://mcp.svelte.dev/mcp"
+}

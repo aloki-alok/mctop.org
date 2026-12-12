@@ -1,0 +1,14 @@
+exa-search-server 3.7.0 · MCP 2025-11-25
+score 94/100 · 2 tools · about 669 tokens per agent turn
+
+server
+  low     old-protocol           the server speaks MCP 2025-11-25, the current spec is 2026-07-28
+                                 fix: upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request
+
+web_search_exa
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+web_fetch_exa
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent

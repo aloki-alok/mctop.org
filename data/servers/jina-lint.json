@@ -1,0 +1,278 @@
+{
+  "score": 88,
+  "tokens": 1978,
+  "tool_tokens": {
+    "capture_screenshot_url": 150,
+    "deduplicate_strings": 136,
+    "extract_pdf": 177,
+    "guess_datetime_url": 96,
+    "primer": 66,
+    "read_url": 443,
+    "search_arxiv": 135,
+    "search_images": 210,
+    "search_jina_blog": 143,
+    "search_ssrn": 135,
+    "search_web": 171,
+    "sort_by_relevance": 116
+  },
+  "findings": [
+    {
+      "rule": "old-protocol",
+      "severity": "low",
+      "message": "the server speaks MCP 2025-11-25, the current spec is 2026-07-28",
+      "fix": "upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "primer",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "primer",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "guess_datetime_url",
+      "message": "parameters without a description: url",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "guess_datetime_url",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "guess_datetime_url",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "open-url",
+      "severity": "low",
+      "tool": "guess_datetime_url",
+      "message": "parameter url takes any URL, so the server can be pointed at internal hosts",
+      "fix": "constrain it with a pattern or allow-list if the tool has no reason to reach any host"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "capture_screenshot_url",
+      "message": "parameters without a description: url",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "capture_screenshot_url",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "capture_screenshot_url",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "open-url",
+      "severity": "low",
+      "tool": "capture_screenshot_url",
+      "message": "parameter url takes any URL, so the server can be pointed at internal hosts",
+      "fix": "constrain it with a pattern or allow-list if the tool has no reason to reach any host"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "read_url",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "read_url",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "open-url",
+      "severity": "low",
+      "tool": "read_url",
+      "message": "parameter url takes any URL, so the server can be pointed at internal hosts",
+      "fix": "constrain it with a pattern or allow-list if the tool has no reason to reach any host"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "search_web",
+      "message": "parameters without a description: location, num, query",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search_web",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "search_web",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "search_arxiv",
+      "message": "parameters without a description: num, query",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search_arxiv",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "search_arxiv",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "search_ssrn",
+      "message": "parameters without a description: num, query",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search_ssrn",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "search_ssrn",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "search_jina_blog",
+      "message": "parameters without a description: num, query",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search_jina_blog",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "search_jina_blog",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "search_images",
+      "message": "parameters without a description: location, num, query",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search_images",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "search_images",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "sort_by_relevance",
+      "message": "parameters without a description: query, top_n",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "sort_by_relevance",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "sort_by_relevance",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "deduplicate_strings",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "deduplicate_strings",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "extract_pdf",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "extract_pdf",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "open-url",
+      "severity": "low",
+      "tool": "extract_pdf",
+      "message": "parameter url takes any URL, so the server can be pointed at internal hosts",
+      "fix": "constrain it with a pattern or allow-list if the tool has no reason to reach any host"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "score": 98,
+  "tokens": 1218,
+  "tool_tokens": {
+    "microsoft_code_sample_search": 497,
+    "microsoft_docs_fetch": 357,
+    "microsoft_docs_search": 364
+  },
+  "findings": [
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "microsoft_docs_fetch",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "open-url",
+      "severity": "low",
+      "tool": "microsoft_docs_fetch",
+      "message": "parameter url takes any URL, so the server can be pointed at internal hosts",
+      "fix": "constrain it with a pattern or allow-list if the tool has no reason to reach any host"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+running the tasks before and after a proposed patch...
+patch:
+{
+  "tools": {
+    "svelte-autofixer": {
+      "description": "Check a Svelte component or module for errors, deprecated patterns, and version-specific issues, then return concrete fix suggestions before you share the code back with the user. Use this when the user asks to review, debug, lint, or improve Svelte code that they have already written or that you have drafted. You do not need to inspect documentation sections first for this tool; use it directly on the code provided. If the code may depend on Svelte version details, supply the best available version information from the project when known.",
+      "params": {
+        "code": "The Svelte component or module source to analyze.",
+        "desired_svelte_version": "The user's Svelte major or full semver version, based on the project if available. Use 5 when the user is asking about Svelte 5 behavior or runes, otherwise use the best known version from the project.",
+        "filename": "Optional filename for the component or module, using only the file name with extension."
+      }
+    }
+  }
+}
+
+before  1/20    5%  95% range 1-24%
+after   20/20  100%  95% range 84-100%
+
+  autofix-check        1/20 -> 20/20
+
+accepted: the after range is wholly above the before range, and no task regressed. Saved to svelte-patch.json.
+exit 0

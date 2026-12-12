@@ -1,0 +1,103 @@
+{
+  "score": 89,
+  "tokens": 862,
+  "tool_tokens": {
+    "get-bets": 382,
+    "get-market": 56,
+    "get-user": 53,
+    "search-markets": 257,
+    "search-users": 114
+  },
+  "findings": [
+    {
+      "rule": "old-protocol",
+      "severity": "low",
+      "message": "the server speaks MCP 2025-06-18, the current spec is 2026-07-28",
+      "fix": "upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search-markets",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "search-markets",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "get-market",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "get-market",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get-market",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "get-user",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "get-user",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get-user",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "get-bets",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "get-bets",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search-users",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "search-users",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    }
+  ]
+}

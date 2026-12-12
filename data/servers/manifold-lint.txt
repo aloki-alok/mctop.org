@@ -1,0 +1,40 @@
+manifold-markets 0.2.0 · MCP 2025-06-18
+score 89/100 · 5 tools · about 862 tokens per agent turn
+
+server
+  low     old-protocol           the server speaks MCP 2025-06-18, the current spec is 2026-07-28
+                                 fix: upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request
+
+search-markets
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+get-market
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+  low     no-size-control        a read tool with no argument to choose how much comes back, so a big record overflows the agent's context
+                                 fix: add a view, a field list, a range or a page, return whole parts, and name the next call
+
+get-user
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+  low     no-size-control        a read tool with no argument to choose how much comes back, so a big record overflows the agent's context
+                                 fix: add a view, a field list, a range or a page, return whole parts, and name the next call
+
+get-bets
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+search-users
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint

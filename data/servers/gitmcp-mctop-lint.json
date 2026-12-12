@@ -1,0 +1,74 @@
+{
+  "score": 91,
+  "tokens": 442,
+  "tool_tokens": {
+    "fetch_generic_url_content": 118,
+    "fetch_mctop_documentation": 78,
+    "search_mctop_code": 142,
+    "search_mctop_documentation": 104
+  },
+  "findings": [
+    {
+      "rule": "old-protocol",
+      "severity": "low",
+      "message": "the server speaks MCP 2025-03-26, the current spec is 2026-07-28",
+      "fix": "upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "fetch_mctop_documentation",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search_mctop_documentation",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "search_mctop_documentation",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search_mctop_code",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "search_mctop_code",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "fetch_generic_url_content",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "fetch_generic_url_content",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "open-url",
+      "severity": "low",
+      "tool": "fetch_generic_url_content",
+      "message": "parameter url takes any URL, so the server can be pointed at internal hosts",
+      "fix": "constrain it with a pattern or allow-list if the tool has no reason to reach any host"
+    }
+  ]
+}

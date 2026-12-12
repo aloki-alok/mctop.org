@@ -1,0 +1,128 @@
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="reveal">Ship MCP tools<br>that agents get right.</h1>
+    <p class="lede reveal">Find the tool descriptions agents misread, and fix them.</p>
+    %INSTALL_STAR%
+    <p class="free reveal">Free and open source, for macOS and Linux.</p>
+
+    <div class="frame frame-hero drift">
+      <img class="frame-art" src="/img/riso.jpg" alt="" width="1536" height="1024" fetchpriority="high">
+      <div class="tui" id="tui" role="img" aria-label="mctop fixes the Svelte autofixer description. The pass rate for gpt-5.4-mini goes from 1 of 20 to 20 of 20.">
+        <div class="tui-top">
+          <span class="tui-app">mctop</span>
+          <span class="tui-url">mcp.svelte.dev/mcp</span>
+        </div>
+        <div class="tui-meters">
+          <div class="meter"><span class="m-k">lint</span><span class="m-bar"><b data-bar="lint"></b></span><span class="m-v">87/100</span></div>
+          <div class="meter"><span class="m-k">pass</span><span class="m-bar"><b data-bar="pass"></b></span><span class="m-v" data-pass>0/20</span></div>
+          <div class="m-meta"><span>4 tools</span><span>5662 tokens per turn</span><span>gpt-5.4-mini</span></div>
+        </div>
+        <div class="tui-body">
+          <ul class="tui-tools" aria-hidden="true">
+            <li class="t-head">tools</li>
+            <li class="is-sel"><i class="mod" data-tag>~</i><span>svelte-autofixer</span></li>
+            <li><i class="mod"></i><span>list-sections</span></li>
+            <li><i class="mod"></i><span>get-documentation</span></li>
+            <li><i class="mod"></i><span>playground-link</span></li>
+          </ul>
+          <div class="tui-main" aria-hidden="true">
+            <p class="t-cmd"><span class="ps">$</span> <span data-typed></span><span class="caret"></span></p>
+            <p class="t-line" data-step="run">running the tasks before and after a proposed patch...</p>
+            <div class="runs" data-runs></div>
+            <div class="t-diff" data-step="diff">
+              <p class="del"><span>-</span><s>Given a svelte component or module returns a list of suggestions to fix any issues it has.</s></p>
+              <p class="add"><span>+</span><span data-add></span></p>
+            </div>
+            <p class="t-line t-num" data-step="before">before  1/20    5%  95% range 1-24%</p>
+            <p class="t-line t-num t-hi" data-step="after">after   20/20  100%  95% range 84-100%</p>
+            <p class="t-line t-ok" data-step="ok">accepted: the after range is wholly above the before range, and no task regressed. Saved to svelte-patch.json.</p>
+          </div>
+        </div>
+        <div class="tui-keys" aria-hidden="true"><span><kbd>enter</kbd>open</span><span><kbd>/</kbd>search</span><span><kbd>tab</kbd>section</span><span class="wide"><kbd>T</kbd>trace</span><span class="end"><kbd>?</kbd>keys</span></div>
+      </div>
+      <button class="btn btn-paper btn-sm replay" type="button" data-replay>%REPLAY%Replay</button>
+    </div>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="sec-head">
+      <h2 id="how-title" class="reveal">See where agents go wrong, and fix it in three commands.</h2>
+    </div>
+%STORY%
+  </section>
+
+
+  <section class="seen" id="servers" aria-labelledby="seen-title">
+    <div class="sec-head">
+      <h2 id="seen-title" class="reveal">What lint finds on servers you know.</h2>
+    </div>
+    <div class="seen-box">
+      <div class="seen-tabs" role="tablist" aria-label="Server">
+        <button role="tab" aria-selected="true" data-srv="svelte">Svelte</button>
+        <button role="tab" aria-selected="false" data-srv="hf">Hugging Face</button>
+        <button role="tab" aria-selected="false" data-srv="astro">Astro Docs</button>
+        <button role="tab" aria-selected="false" data-srv="gitmcp">GitMCP</button>
+        <button role="tab" aria-selected="false" data-srv="cloudflare">Cloudflare Docs</button>
+      </div>
+      <div class="frame seen-frame">
+        <img class="frame-art" src="/img/lint2.jpg" alt="" width="1200" height="800" loading="lazy">
+        <div class="seen-term" role="tabpanel" aria-live="polite">
+          <p class="s-top"><span data-s-name>Svelte MCP 0.0.1</span><span data-s-url>mcp.svelte.dev/mcp</span></p>
+          <div class="meter"><span class="m-k">score</span><span class="m-bar"><b data-s-bar></b></span><span class="m-v" data-s-score>87/100</span></div>
+          <p class="s-meta" data-s-meta>4 tools · about 5662 tokens per agent turn</p>
+          <ul class="s-list" data-s-list></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+%CLIENTS%
+
+  <section class="jobs" aria-label="More of what mctop does">
+    <article class="job job-flip">
+      <div class="job-copy">
+        <p class="cmd"><span>$</span> mctop test</p>
+        <h2 class="reveal">Fail the build when it drifts.</h2>
+        <p>A YAML contract in GitHub Actions. Exit 0 on pass, 1 on fail.</p>
+      </div>
+      <div class="frame job-frame drift">
+        <img class="frame-art" src="/img/test.jpg" alt="" width="1200" height="800" loading="lazy">
+        <pre class="term"><span class="o-dim">$ mctop test drift.yaml</span>
+<span class="o-ok">PASS</span> tool lookup (present)
+<span class="o-bad">FAIL</span> tool convert (missing)
+<span class="o-ok">PASS</span> bad arguments come back as tool errors
+<span class="o-ok">PASS</span> tool list is the same on a second connection
+3 passed, 1 failed</pre>
+      </div>
+    </article>
+    <article class="job">
+      <div class="job-copy">
+        <p class="cmd"><span>$</span> mctop mcp</p>
+        <h2 class="reveal">Let your agent run the checks.</h2>
+        <p>Your coding agent can inspect, lint, call, test, eval and fix the server it is building.</p>
+      </div>
+      <div class="frame job-frame drift">
+        <img class="frame-art" src="/img/night.jpg" alt="" width="1536" height="1024" loading="lazy">
+        <pre class="term"><span class="o-dim">$</span> claude mcp add mctop -- mctop mcp
+
+<span class="o-dim">tools</span>  inspect  lint  call_tool
+       run_spec  eval  fix</pre>
+      </div>
+    </article>
+  </section>
+
+  <section class="board" id="leaderboard" aria-labelledby="board-title">
+    <div class="sec-head">
+      <h2 id="board-title" class="reveal">How public servers score.</h2>
+    </div>
+%HEAT%
+    <a class="btn btn-ghost" href="/leaderboard/">See the leaderboard</a>
+  </section>
+
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="reveal">Questions</h2>
+    <div class="faq-list">
+%FAQ%
+    </div>
+  </section>
+

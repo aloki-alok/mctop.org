@@ -1,0 +1,97 @@
+{
+  "score": 92,
+  "tokens": 796,
+  "tool_tokens": {
+    "fetch_openai_doc": 199,
+    "get_openapi_spec": 138,
+    "list_api_endpoints": 82,
+    "list_openai_docs": 196,
+    "search_openai_docs": 181
+  },
+  "findings": [
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "search_openai_docs",
+      "message": "parameters without a description: cursor, limit, query",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search_openai_docs",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "list_openai_docs",
+      "message": "parameters without a description: cursor, limit",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "list_openai_docs",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "fetch_openai_doc",
+      "message": "parameters without a description: anchor, url",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "fetch_openai_doc",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "open-url",
+      "severity": "low",
+      "tool": "fetch_openai_doc",
+      "message": "parameter url takes any URL, so the server can be pointed at internal hosts",
+      "fix": "constrain it with a pattern or allow-list if the tool has no reason to reach any host"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "list_api_endpoints",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "get_openapi_spec",
+      "message": "parameters without a description: codeExamplesOnly, languages, url",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "get_openapi_spec",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get_openapi_spec",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "open-url",
+      "severity": "low",
+      "tool": "get_openapi_spec",
+      "message": "parameter url takes any URL, so the server can be pointed at internal hosts",
+      "fix": "constrain it with a pattern or allow-list if the tool has no reason to reach any host"
+    }
+  ]
+}

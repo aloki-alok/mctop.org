@@ -1,0 +1,22 @@
+DeepWiki 4.0.2 · MCP 2026-07-28
+score 92/100 · 3 tools · about 428 tokens per agent turn
+
+server
+  low     deprecated-logging     the server advertises MCP logging, which 2026-07-28 deprecates
+                                 fix: drop the logging capability (go-sdk advertises it unless ServerOptions.Capabilities is set) and send diagnostics to stderr
+
+ask_wiki_question
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+read_wiki_contents
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+  low     no-size-control        a read tool with no argument to choose how much comes back, so a big record overflows the agent's context
+                                 fix: add a view, a field list, a range or a page, return whole parts, and name the next call
+
+read_wiki_structure
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+  low     no-size-control        a read tool with no argument to choose how much comes back, so a big record overflows the agent's context
+                                 fix: add a view, a field list, a range or a page, return whole parts, and name the next call

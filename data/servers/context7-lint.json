@@ -1,0 +1,24 @@
+{
+  "score": 97,
+  "tokens": 1489,
+  "tool_tokens": {
+    "query-docs": 748,
+    "resolve-library-id": 741
+  },
+  "findings": [
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "resolve-library-id",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "query-docs",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    }
+  ]
+}

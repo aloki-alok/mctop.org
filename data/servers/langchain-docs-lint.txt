@@ -1,0 +1,16 @@
+Docs by LangChain 1.0.0 · MCP 2026-07-28
+score 93/100 · 3 tools · about 1433 tokens per agent turn
+
+search_docs_by_lang_chain
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+query_docs_filesystem_docs_by_lang_chain
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  medium  exec-surface           parameter command takes any command or code
+                                 fix: constrain it with an enum or pattern, or narrow the tool
+
+submit_feedback
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent

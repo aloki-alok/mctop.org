@@ -1,0 +1,14 @@
+Astro Docs server 1.0.0 · MCP 2025-06-18
+score 88/100 · 1 tools · about 80 tokens per agent turn
+
+server
+  low     old-protocol           the server speaks MCP 2025-06-18, the current spec is 2026-07-28
+                                 fix: upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request
+  low     deprecated-logging     the server advertises MCP logging, which 2026-07-28 deprecates
+                                 fix: drop the logging capability (go-sdk advertises it unless ServerOptions.Capabilities is set) and send diagnostics to stderr
+
+search_astro_docs
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint

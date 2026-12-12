@@ -1,0 +1,26 @@
+Svelte MCP 0.0.1 · MCP 2026-07-28
+score 87/100 · 4 tools · about 5662 tokens per agent turn
+
+get-documentation
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-size-control        a read tool with no argument to choose how much comes back, so a big record overflows the agent's context
+                                 fix: add a view, a field list, a range or a page, return whole parts, and name the next call
+  medium  heavy-tool             this tool costs about 1343 tokens on every agent turn
+                                 fix: shorten the description and move examples into the parameter descriptions
+
+list-sections
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  medium  heavy-tool             this tool costs about 1363 tokens on every agent turn
+                                 fix: shorten the description and move examples into the parameter descriptions
+
+playground-link
+  medium  heavy-tool             this tool costs about 1443 tokens on every agent turn
+                                 fix: shorten the description and move examples into the parameter descriptions
+
+svelte-autofixer
+  low     undocumented-params    parameters without a description: code
+                                 fix: describe each parameter, with its format and an example value
+  medium  heavy-tool             this tool costs about 1513 tokens on every agent turn
+                                 fix: shorten the description and move examples into the parameter descriptions
