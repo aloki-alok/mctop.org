@@ -1,0 +1,10 @@
+Context7 4.9.9 · MCP 2026-07-28
+score 97/100 · 2 tools · about 1489 tokens per agent turn
+
+resolve-library-id
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+query-docs
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent

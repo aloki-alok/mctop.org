@@ -1,0 +1,26 @@
+AWSKnowledgeMCP 1.0.0 · MCP 2025-03-26
+score 94/100 · 5 tools · about 2048 tokens per agent turn
+
+server
+  low     old-protocol           the server speaks MCP 2025-03-26, the current spec is 2026-07-28
+                                 fix: upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request
+
+aws___read_documentation
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+aws___search_documentation
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+aws___list_regions
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+aws___get_regional_availability
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+aws___retrieve_skill
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent

@@ -1,0 +1,9 @@
+mctop 0.21.0
+
+tools (6)
+  call_tool               Call one tool on an MCP server with arguments and return its text and structured result, and whether it reported an error.
+  eval                    Run real models on the tasks in a tasks YAML file against the MCP server it names, and return the pass rate per task and model with a 95% range, plus each failure's kind and transcript path. Needs the model's API key in the environment.
+  fix                     Run the tasks in a tasks YAML file, have a model propose new tool names and descriptions from the failures, then rerun the tasks with them. Returns the patch, the pass rate before and after with 95% ranges, and accepted: true only when the after range is wholly above the before range. Does not change the server. Needs the model's API key in the environment.
+  inspect                 Connect to an MCP server and list its tools, resources and prompts, with the server name and protocol version.
+  lint                    Score an MCP server's tool list out of 100 for how well agents can use it, with the token cost per agent turn and each finding's tool and fix. Needs no model or API key.
+  run_spec                Run a spec YAML contract against the MCP server it names: expected tools, pinned schemas and asserted calls. Returns each check with pass or fail.

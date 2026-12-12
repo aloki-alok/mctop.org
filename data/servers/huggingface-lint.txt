@@ -1,0 +1,16 @@
+co.huggingface/mcp 0.5.7 · MCP 2026-07-28
+score 91/100 · 3 tools · about 4570 tokens per agent turn
+
+hf_whoami
+  medium  heavy-tool             this tool costs about 1701 tokens on every agent turn
+                                 fix: shorten the description and move examples into the parameter descriptions
+
+hub_repo_details
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+hf_fs
+  low     undocumented-params    parameters without a description: operations
+                                 fix: describe each parameter, with its format and an example value
+  medium  heavy-tool             this tool costs about 2342 tokens on every agent turn
+                                 fix: shorten the description and move examples into the parameter descriptions

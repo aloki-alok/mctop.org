@@ -1,0 +1,30 @@
+GitMCP 1.1.0 · MCP 2025-03-26
+score 91/100 · 4 tools · about 442 tokens per agent turn
+
+server
+  low     old-protocol           the server speaks MCP 2025-03-26, the current spec is 2026-07-28
+                                 fix: upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request
+
+fetch_mctop_documentation
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+
+search_mctop_documentation
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+search_mctop_code
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+fetch_generic_url_content
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+  low     open-url               parameter url takes any URL, so the server can be pointed at internal hosts
+                                 fix: constrain it with a pattern or allow-list if the tool has no reason to reach any host

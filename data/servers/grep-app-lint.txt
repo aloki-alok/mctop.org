@@ -1,0 +1,12 @@
+mcp-typescript server on vercel 0.1.0 · MCP 2025-06-18
+score 91/100 · 1 tools · about 745 tokens per agent turn
+
+server
+  low     old-protocol           the server speaks MCP 2025-06-18, the current spec is 2026-07-28
+                                 fix: upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request
+
+searchGitHub
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint

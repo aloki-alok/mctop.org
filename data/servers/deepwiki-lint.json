@@ -1,0 +1,52 @@
+{
+  "score": 92,
+  "tokens": 428,
+  "tool_tokens": {
+    "ask_wiki_question": 178,
+    "read_wiki_contents": 123,
+    "read_wiki_structure": 127
+  },
+  "findings": [
+    {
+      "rule": "deprecated-logging",
+      "severity": "low",
+      "message": "the server advertises MCP logging, which 2026-07-28 deprecates",
+      "fix": "drop the logging capability (go-sdk advertises it unless ServerOptions.Capabilities is set) and send diagnostics to stderr"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "ask_wiki_question",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "read_wiki_contents",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "read_wiki_contents",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "read_wiki_structure",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "read_wiki_structure",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    }
+  ]
+}

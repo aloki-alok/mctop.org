@@ -67,6 +67,10 @@ jobs:
       - name: Verify live
         run: |
           curl -sf https://mctop.org/ | grep -q 'terminal client'
+          curl -sf https://mctop.org/docs/ | grep -q 'Every mctop command'
           curl -sf https://mctop.org/install | head -1 | grep -qx '#!/bin/sh'
           curl -sf https://mctop.org/leaderboard/ | grep -q 'Can an agent finish the job'
+          curl -sf https://mctop.org/leaderboard/lint-scores.json | jq -e '.servers | length > 0' > /dev/null
+          curl -sf https://mctop.org/llms.txt | grep -q '^# mctop'
+          test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://mctop.org/explore/)" = "301 https://mctop.org/docs/#explore"
           test "$(curl -s -o /dev/null -w '%{http_code}' https://mctop.org/no-such-page)" = "404"

@@ -1,0 +1,39 @@
+{
+  "score": 93,
+  "tokens": 1376,
+  "tool_tokens": {
+    "query_docs_filesystem_model_context_protocol": 851,
+    "search_model_context_protocol": 274,
+    "submit_feedback": 251
+  },
+  "findings": [
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search_model_context_protocol",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "query_docs_filesystem_model_context_protocol",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "exec-surface",
+      "severity": "medium",
+      "tool": "query_docs_filesystem_model_context_protocol",
+      "message": "parameter command takes any command or code",
+      "fix": "constrain it with an enum or pattern, or narrow the tool"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "submit_feedback",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    }
+  ]
+}

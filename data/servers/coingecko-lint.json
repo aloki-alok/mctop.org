@@ -1,0 +1,36 @@
+{
+  "score": 91,
+  "tokens": 527,
+  "tool_tokens": {
+    "execute": 351,
+    "search_docs": 176
+  },
+  "findings": [
+    {
+      "rule": "old-protocol",
+      "severity": "low",
+      "message": "the server speaks MCP 2025-11-25, the current spec is 2026-07-28",
+      "fix": "upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request"
+    },
+    {
+      "rule": "deprecated-logging",
+      "severity": "low",
+      "message": "the server advertises MCP logging, which 2026-07-28 deprecates",
+      "fix": "drop the logging capability (go-sdk advertises it unless ServerOptions.Capabilities is set) and send diagnostics to stderr"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "execute",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "search_docs",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+  PASS  tool get_current_time  (present)
+  PASS  tool convert_time  (present)
+  PASS  call get_current_time  (ok)
+  PASS  bad arguments come back as tool errors  (1 tools tried, 0 skipped because they are not marked read-only)
+  PASS  tool list is the same on a second connection  (3 tools, same order)
+
+5 passed, 0 failed

@@ -1,0 +1,68 @@
+{
+  "score": 87,
+  "tokens": 5662,
+  "tool_tokens": {
+    "get-documentation": 1343,
+    "list-sections": 1363,
+    "playground-link": 1443,
+    "svelte-autofixer": 1513
+  },
+  "findings": [
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "get-documentation",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get-documentation",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "get-documentation",
+      "message": "this tool costs about 1343 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "list-sections",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "list-sections",
+      "message": "this tool costs about 1363 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "playground-link",
+      "message": "this tool costs about 1443 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "svelte-autofixer",
+      "message": "parameters without a description: code",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "svelte-autofixer",
+      "message": "this tool costs about 1513 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    }
+  ]
+}

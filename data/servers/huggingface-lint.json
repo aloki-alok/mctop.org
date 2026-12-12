@@ -1,0 +1,39 @@
+{
+  "score": 91,
+  "tokens": 4570,
+  "tool_tokens": {
+    "hf_fs": 2342,
+    "hf_whoami": 1701,
+    "hub_repo_details": 527
+  },
+  "findings": [
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "hf_whoami",
+      "message": "this tool costs about 1701 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "hub_repo_details",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "hf_fs",
+      "message": "parameters without a description: operations",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "hf_fs",
+      "message": "this tool costs about 2342 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    }
+  ]
+}

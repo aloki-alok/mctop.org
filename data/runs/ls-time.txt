@@ -1,0 +1,6 @@
+mcp-time 2026.12.5
+
+tools (3)
+  get_current_time        Get current time in a specific timezone
+  convert_time            Convert time between timezones
+  get_time_ago            Get the time a given number of days, hours, minutes and seconds ago in a specific timezone

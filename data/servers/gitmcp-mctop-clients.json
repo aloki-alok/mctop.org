@@ -1,0 +1,123 @@
+{
+  "server": "GitMCP",
+  "version": "1.1.0",
+  "protocol": "2025-03-26",
+  "tools": 4,
+  "clients": [
+    {
+      "status": "works",
+      "client": "Claude Code",
+      "breaks": [],
+      "unknown": []
+    },
+    {
+      "status": "unknown",
+      "client": "claude.ai",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "Messages API",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "VS Code",
+      "breaks": [],
+      "unknown": [
+        "names",
+        "descriptions",
+        "instructions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "Cursor",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions"
+      ],
+      "note": "tool cap: 40 is often cited and 80+ reported working, neither confirmed"
+    },
+    {
+      "status": "unknown",
+      "client": "Codex",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "ChatGPT",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "Gemini CLI",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "descriptions",
+        "instructions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "Windsurf",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions",
+        "transport"
+      ],
+      "note": "its 100-tool cap left the docs when Windsurf became Devin Local"
+    },
+    {
+      "status": "unknown",
+      "client": "Zed",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "Goose",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "score": 97,
+  "tokens": 445,
+  "tool_tokens": {
+    "migrate_pages_to_workers_guide": 81,
+    "search_cloudflare_documentation": 364
+  },
+  "findings": [
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "search_cloudflare_documentation",
+      "message": "parameters without a description: query",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "migrate_pages_to_workers_guide",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    }
+  ]
+}

@@ -1,86 +1,231 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<script>try{if(localStorage.getItem('mctop-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<title>mctop - a terminal client for MCP servers</title>
-<meta name="description" content="Explore, call, and CI-test any MCP server from your shell. curl and k9s, but for the Model Context Protocol.">
-<meta property="og:title" content="mctop - a terminal client for MCP servers">
-<meta property="og:description" content="Explore, call, and CI-test any MCP server from your shell. curl and k9s, but for the Model Context Protocol.">
-<meta property="og:image" content="https://mctop.org/brand/og.png">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mctop: lint, test and fix MCP servers for AI agents</title>
+<meta name="description" content="Free, open source CLI for MCP servers: lint the tools, measure how often real models use them right, fix the descriptions they trip on, and test in CI.">
 <link rel="canonical" href="https://mctop.org/">
-<link rel="icon" type="image/svg+xml" href="/brand/icon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="/brand/icon-32.png">
+<meta property="og:url" content="https://mctop.org/">
+<meta name="theme-color" content="#eceef1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mctop">
+<meta property="og:title" content="mctop: test and fix your MCP server for AI agents">
+<meta property="og:description" content="Lint, eval, fix and test any MCP server from your shell. Free and open source.">
+<meta property="og:image" content="https://mctop.org/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="mctop: test and fix your MCP server for AI agents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@aloki_alok">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/brand/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/brand/icon-180.png">
-<link rel="preload" href="/fonts/AnthrosevkaMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/AnthrosevkaMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
+<link rel="author" href="https://alokranjan.me/">
+<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/img/riso.jpg" imagesrcset="/img/riso-800.jpg 800w, /img/riso.jpg 1600w" imagesizes="(min-width: 1280px) 1240px, 100vw" fetchpriority="high">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/home.css">
+<script type="module" src="/assets/site.js"></script>
+<script type="module" src="/assets/home.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mctop.org/#website","url":"https://mctop.org/","name":"mctop","publisher":{"@id":"https://alokranjan.me/#person"}},{"@type":"Person","@id":"https://alokranjan.me/#person","name":"Alok Ranjan","url":"https://alokranjan.me/","sameAs":["https://github.com/aloki-alok","https://x.com/aloki_alok","https://linkedin.com/in/ryulore"]},{"@type":"SoftwareApplication","@id":"https://mctop.org/#app","name":"mctop","url":"https://mctop.org/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.21.0","description":"A terminal client for MCP servers. It lints a server's tools, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.","downloadUrl":"https://mctop.org/install","license":"https://github.com/aloki-alok/mctop/blob/main/LICENSE","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://alokranjan.me/#person"},"sameAs":["https://github.com/aloki-alok/mctop"]},{"@type":"SoftwareSourceCode","@id":"https://mctop.org/#source","name":"mctop","codeRepository":"https://github.com/aloki-alok/mctop","programmingLanguage":"Go","license":"https://github.com/aloki-alok/mctop/blob/main/LICENSE","author":{"@id":"https://alokranjan.me/#person"},"targetProduct":{"@id":"https://mctop.org/#app"}},{"@type":"FAQPage","@id":"https://mctop.org/#faq","mainEntity":[{"@type":"Question","name":"What is mctop?","acceptedAnswer":{"@type":"Answer","text":"mctop is a free, open source terminal client for MCP servers. It lints a server's tools, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI."}},{"@type":"Question","name":"Do I need an API key?","acceptedAnswer":{"@type":"Answer","text":"Not for lint, clients or test. eval and fix call a model. Point them at OpenAI, OpenRouter, a local model on Ollama or llama.cpp, or anything else with an OpenAI-compatible API, using OPENAI_API_KEY and OPENAI_BASE_URL. Anthropic models use ANTHROPIC_API_KEY."}},{"@type":"Question","name":"Which models can it test with?","acceptedAnswer":{"@type":"Answer","text":"Any model behind an OpenAI-compatible API, including OpenRouter, Ollama and llama.cpp, plus Anthropic models. Pass --model more than once to compare them side by side."}},{"@type":"Question","name":"Does mctop fix change my server?","acceptedAnswer":{"@type":"Answer","text":"No. fix measures the rewrite against the original and keeps it only when the after range is wholly above the before range. It saves the patch to a file, and you apply it to your server's code."}},{"@type":"Question","name":"Where does it run?","acceptedAnswer":{"@type":"Answer","text":"macOS and Linux, on Intel and ARM. Install it with the curl script, Homebrew, or go install. Windows builds are on the releases page."}},{"@type":"Question","name":"What can it not do yet?","acceptedAnswer":{"@type":"Answer","text":"fix refuses tasks that use expect.check. Most clients publish no limits, so clients reports unknown for them, and unknown is never a pass."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. mctop is open source under the MIT license."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap top-in">
-  <a class="brand" href="/">mctop</a>
-  <nav class="nav"><a href="/explore/">Explore</a><a href="/script/">Script</a><a href="/leaderboard/">Leaderboard</a><a href="/test/">Test</a><a href="/download/">Install</a><a class="ext" href="https://github.com/aloki-alok/mctop">GitHub</a></nav>
-  <button class="tbtn" id="theme" title="Light / dark" aria-label="Toggle theme" aria-pressed="false">&#9680;</button>
-</div></header>
-<main id="main"><div class="wrap">
-<div class="hero"><h1>A terminal client for <span class="mark">MCP</span> servers</h1>
-<p class="tagline">curl and k9s, but for the Model Context Protocol: explore a server, call its tools, and gate its contract in CI.</p>
-<div class="copyline"><span class="d">$</span><code>curl -fsSL https://mctop.org/install | sh</code><button class="copy" data-cmd="curl -fsSL https://mctop.org/install | sh">Copy</button></div></div>
-<section class="sec"><div class="sec-h"><span class="eyebrow">the client</span></div><div class="tui">
-  <div class="tui-bar">
-    <span class="cmd"><span class="p">&#10095;</span> mctop uvx mcp-server-time</span>
-    <span class="stat"><span class="dot"></span>connected</span>
+
+<header class="nav" id="top">
+  <div class="nav-in">
+    <a class="brand" href="/" aria-label="mctop home"><svg class="wm" viewBox="0 0 250 90" role="img" aria-label="mctop"><circle class="d" data-c="0" cx="5.0" cy="25.0" r="3.9"/><circle class="d" data-c="1" cx="15.0" cy="25.0" r="3.9"/><circle class="d" data-c="2" cx="25.0" cy="25.0" r="3.9"/><circle class="d" data-c="3" cx="35.0" cy="25.0" r="3.9"/><circle class="d" data-c="0" cx="5.0" cy="35.0" r="3.9"/><circle class="d" data-c="2" cx="25.0" cy="35.0" r="3.9"/><circle class="d" data-c="4" cx="45.0" cy="35.0" r="3.9"/><circle class="d" data-c="0" cx="5.0" cy="45.0" r="3.9"/><circle class="d" data-c="2" cx="25.0" cy="45.0" r="3.9"/><circle class="d" data-c="4" cx="45.0" cy="45.0" r="3.9"/><circle class="d" data-c="0" cx="5.0" cy="55.0" r="3.9"/><circle class="d" data-c="2" cx="25.0" cy="55.0" r="3.9"/><circle class="d" data-c="4" cx="45.0" cy="55.0" r="3.9"/><circle class="d" data-c="0" cx="5.0" cy="65.0" r="3.9"/><circle class="d" data-c="2" cx="25.0" cy="65.0" r="3.9"/><circle class="d" data-c="4" cx="45.0" cy="65.0" r="3.9"/><circle class="d" data-c="7" cx="75.0" cy="25.0" r="3.9"/><circle class="d" data-c="8" cx="85.0" cy="25.0" r="3.9"/><circle class="d" data-c="9" cx="95.0" cy="25.0" r="3.9"/><circle class="d" data-c="6" cx="65.0" cy="35.0" r="3.9"/><circle class="d" data-c="6" cx="65.0" cy="45.0" r="3.9"/><circle class="d" data-c="6" cx="65.0" cy="55.0" r="3.9"/><circle class="d" data-c="7" cx="75.0" cy="65.0" r="3.9"/><circle class="d" data-c="8" cx="85.0" cy="65.0" r="3.9"/><circle class="d" data-c="9" cx="95.0" cy="65.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="5.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="15.0" r="3.9"/><circle class="d" data-c="11" cx="115.0" cy="25.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="25.0" r="3.9"/><circle class="d" data-c="13" cx="135.0" cy="25.0" r="3.9"/><circle class="d" data-c="14" cx="145.0" cy="25.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="35.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="45.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="55.0" r="3.9"/><circle class="d" data-c="13" cx="135.0" cy="65.0" r="3.9"/><circle class="d" data-c="14" cx="145.0" cy="65.0" r="3.9"/><circle class="d o" data-c="17" cx="175.0" cy="25.0" r="3.9"/><circle class="d o" data-c="18" cx="185.0" cy="25.0" r="3.9"/><circle class="d o" data-c="16" cx="165.0" cy="35.0" r="3.9"/><circle class="d o" data-c="19" cx="195.0" cy="35.0" r="3.9"/><circle class="d o" data-c="16" cx="165.0" cy="45.0" r="3.9"/><circle class="d o" data-c="19" cx="195.0" cy="45.0" r="3.9"/><circle class="d o" data-c="16" cx="165.0" cy="55.0" r="3.9"/><circle class="d o" data-c="19" cx="195.0" cy="55.0" r="3.9"/><circle class="d o" data-c="17" cx="175.0" cy="65.0" r="3.9"/><circle class="d o" data-c="18" cx="185.0" cy="65.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="25.0" r="3.9"/><circle class="d" data-c="22" cx="225.0" cy="25.0" r="3.9"/><circle class="d" data-c="23" cx="235.0" cy="25.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="35.0" r="3.9"/><circle class="d" data-c="24" cx="245.0" cy="35.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="45.0" r="3.9"/><circle class="d" data-c="24" cx="245.0" cy="45.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="55.0" r="3.9"/><circle class="d" data-c="24" cx="245.0" cy="55.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="65.0" r="3.9"/><circle class="d" data-c="22" cx="225.0" cy="65.0" r="3.9"/><circle class="d" data-c="23" cx="235.0" cy="65.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="75.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="85.0" r="3.9"/></svg></a>
+    <nav aria-label="Main"><ul class="links"><li><a href="/docs/">Docs</a></li><li><a href="/leaderboard/">Leaderboard</a></li><li class="wide"><a href="https://github.com/aloki-alok/mctop/blob/main/CHANGELOG.md">Changelog</a></li></ul></nav>
+    <a class="gh-link" href="https://github.com/aloki-alok/mctop" aria-label="mctop on GitHub"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.3-1.69-1.3-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    <a class="btn btn-ink btn-sm" href="#install">Install</a>
   </div>
-  <div class="tui-body">
-    <div class="pane list">
-      <p class="grp">tools <span class="ct">2</span></p>
-      <p class="row on">get_current_time</p>
-      <p class="row">convert_time</p>
-      <p class="grp">resources <span class="ct">0</span></p>
-      <p class="grp">prompts <span class="ct">0</span></p>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="reveal">Ship MCP tools<br>that agents get right.</h1>
+    <p class="lede reveal">Find the tool descriptions agents misread, and fix them.</p>
+    <div class="install install-hero reveal" data-install><div class="inst-bar"><button class="inst-copy" type="button" data-copy="curl -fsSL https://mctop.org/install | sh" aria-label="Copy the install command"><span class="ps">$</span><code data-inst-code>curl -fsSL https://mctop.org/install | sh</code><svg class="ico ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div><a class="btn btn-ghost inst-star" href="https://github.com/aloki-alok/mctop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.3-1.69-1.3-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Star on GitHub</a></div>
+    <p class="free reveal">Free and open source, for macOS and Linux.</p>
+
+    <div class="frame frame-hero drift">
+      <img class="frame-art" src="/img/riso.jpg" srcset="/img/riso-800.jpg 800w, /img/riso.jpg 1600w" sizes="(min-width: 1280px) 1240px, 100vw" alt="" width="1536" height="1024" fetchpriority="high">
+      <div class="tui" id="tui" role="img" aria-label="mctop fixes the Svelte autofixer description. The pass rate for gpt-5.4-mini goes from 1 of 20 to 20 of 20.">
+        <div class="tui-top">
+          <span class="tui-app">mctop</span>
+          <span class="tui-url">mcp.svelte.dev/mcp</span>
+        </div>
+        <div class="tui-meters">
+          <div class="meter"><span class="m-k">lint</span><span class="m-bar"><b data-bar="lint"></b></span><span class="m-v">87/100</span></div>
+          <div class="meter"><span class="m-k">pass</span><span class="m-bar"><b data-bar="pass"></b></span><span class="m-v" data-pass>0/20</span></div>
+          <div class="m-meta"><span>4 tools</span><span>5662 tokens per turn</span><span>gpt-5.4-mini</span></div>
+        </div>
+        <div class="tui-body">
+          <ul class="tui-tools" aria-hidden="true">
+            <li class="t-head">tools</li>
+            <li class="is-sel"><i class="mod" data-tag>~</i><span>svelte-autofixer</span></li>
+            <li><i class="mod"></i><span>list-sections</span></li>
+            <li><i class="mod"></i><span>get-documentation</span></li>
+            <li><i class="mod"></i><span>playground-link</span></li>
+          </ul>
+          <div class="tui-main" aria-hidden="true">
+            <p class="t-cmd"><span class="ps">$</span> <span data-typed></span><span class="caret"></span></p>
+            <p class="t-line" data-step="run">running the tasks before and after a proposed patch...</p>
+            <div class="runs" data-runs></div>
+            <div class="t-diff" data-step="diff">
+              <p class="del"><span>-</span><s>Given a svelte component or module returns a list of suggestions to fix any issues it has.</s></p>
+              <p class="add"><span>+</span><span data-add></span></p>
+            </div>
+            <p class="t-line t-num" data-step="before">before  1/20    5%  95% range 1-24%</p>
+            <p class="t-line t-num t-hi" data-step="after">after   20/20  100%  95% range 84-100%</p>
+            <p class="t-line t-ok" data-step="ok">accepted: the after range is wholly above the before range, and no task regressed. Saved to svelte-patch.json.</p>
+          </div>
+        </div>
+        <div class="tui-keys" aria-hidden="true"><span><kbd>enter</kbd>open</span><span><kbd>/</kbd>search</span><span><kbd>tab</kbd>section</span><span class="wide"><kbd>T</kbd>trace</span><span class="end"><kbd>?</kbd>keys</span></div>
+      </div>
+      <button class="btn btn-paper btn-sm replay" type="button" data-replay><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button>
     </div>
-    <div class="pane detail">
-      <p class="nm">get_current_time</p>
-      <p class="ds">Get the current time in a given timezone</p>
-      <p class="grp">arguments</p>
-      <p class="arg"><span class="an">timezone</span><span class="rq">*</span> <span class="ty">string</span></p>
-      <p class="call"><span class="p">&#10095;</span> enter to call</p>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="sec-head">
+      <h2 id="how-title" class="reveal">See where agents go wrong, and fix it in three commands.</h2>
     </div>
+    <div class="story"><div class="story-frame" aria-hidden="true"><img src="/img/lint2.jpg" srcset="/img/lint2-800.jpg 800w, /img/lint2.jpg 1200w" sizes="(min-width: 1280px) 1240px, 100vw" alt="" width="1200" height="800" loading="lazy" data-pic="0" class="is-on"><img src="/img/eval2.jpg" srcset="/img/eval2-800.jpg 800w, /img/eval2.jpg 1200w" sizes="(min-width: 1280px) 1240px, 100vw" alt="" width="1200" height="800" loading="lazy" data-pic="1"><img src="/img/fix2.jpg" srcset="/img/fix2-800.jpg 800w, /img/fix2.jpg 1200w" sizes="(min-width: 1280px) 1240px, 100vw" alt="" width="1200" height="800" loading="lazy" data-pic="2"></div><div class="story-side"><div class="story-tabs" role="tablist" aria-label="Three commands"><button type="button" role="tab" id="st-0" aria-controls="sp-0" aria-selected="true" tabindex="0" data-tab="0"><span>mctop lint</span><i class="bar"><b></b></i></button><button type="button" role="tab" id="st-1" aria-controls="sp-1" aria-selected="false" tabindex="-1" data-tab="1"><span>mctop eval</span><i class="bar"><b></b></i></button><button type="button" role="tab" id="st-2" aria-controls="sp-2" aria-selected="false" tabindex="-1" data-tab="2"><span>mctop fix</span><i class="bar"><b></b></i></button></div><div class="story-panels"><div class="s-step is-on" role="tabpanel" id="sp-0" aria-labelledby="st-0" data-idx="0"><h3>See your tools the way an agent reads them.</h3><p class="s-copy">Scores names, descriptions and schemas, and counts the tokens each tool costs on every turn. No model, no key.</p><pre class="out"><span class="ln"><span class="o-dim">Svelte MCP, 4 tools</span></span><span class="ln">score <b>87/100</b>, about 5662 tokens per turn</span><span class="ln"><span class="o-warn">medium</span>  heavy-tool  svelte-autofixer</span><span class="ln">        costs about 1513 tokens every turn</span></pre></div><div class="s-step" role="tabpanel" id="sp-1" aria-labelledby="st-1" data-idx="1" inert><h3>Watch real models pick the wrong tool.</h3><p class="s-copy">Each task runs several times per model, so a failure that happens 1 time in 5 shows up as a number.</p><pre class="out"><span class="ln"><span class="o-dim">Svelte MCP, gpt-5.4-mini, 5 runs</span></span><span class="ln">autofix-check  <span class="dm "><i></i><i></i><i></i><i></i><i></i></span>  <b>0/5</b></span><span class="ln"><span class="o-bad">FAIL</span> wrong tool at step 1: called</span><span class="ln">list-sections instead of svelte-autofixer</span></pre></div><div class="s-step" role="tabpanel" id="sp-2" aria-labelledby="st-2" data-idx="2" inert><h3>Rewrite the description, and prove it worked.</h3><p class="s-copy">mctop reruns every task on the rewrite and keeps it only when the pass rate rises clear of chance.</p><pre class="out"><span class="ln"><span class="o-dim">Svelte MCP, gpt-5.4-mini, 20 runs</span></span><span class="ln">before  <span class="dm "><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>   1/20</span><span class="ln">after   <span class="dm ok"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>  <b>20/20</b></span><span class="ln"><span class="o-ok">accepted</span>: saved to svelte-patch.json</span></pre></div></div></div></div>
+  </section>
+
+
+  <section class="seen" id="servers" aria-labelledby="seen-title">
+    <div class="sec-head">
+      <h2 id="seen-title" class="reveal">What lint finds on servers you know.</h2>
+    </div>
+    <div class="seen-box">
+      <div class="seen-tabs" role="tablist" aria-label="Server">
+        <button role="tab" aria-selected="true" data-srv="svelte">Svelte</button>
+        <button role="tab" aria-selected="false" data-srv="hf">Hugging Face</button>
+        <button role="tab" aria-selected="false" data-srv="astro">Astro Docs</button>
+        <button role="tab" aria-selected="false" data-srv="gitmcp">GitMCP</button>
+        <button role="tab" aria-selected="false" data-srv="cloudflare">Cloudflare Docs</button>
+      </div>
+      <div class="frame seen-frame">
+        <img class="frame-art" src="/img/lint2.jpg" srcset="/img/lint2-800.jpg 800w, /img/lint2.jpg 1200w" sizes="(min-width: 1280px) 1240px, 100vw" alt="" width="1200" height="800" loading="lazy">
+        <div class="seen-term" role="tabpanel" aria-live="polite">
+          <p class="s-top"><span data-s-name>Svelte MCP 0.0.1</span><span data-s-url>mcp.svelte.dev/mcp</span></p>
+          <div class="meter"><span class="m-k">score</span><span class="m-bar"><b data-s-bar></b></span><span class="m-v" data-s-score>87/100</span></div>
+          <p class="s-meta" data-s-meta>4 tools · about 5662 tokens per agent turn</p>
+          <ul class="s-list" data-s-list></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="clients" id="clients" aria-labelledby="clients-title">
+    <div class="sec-head">
+      <p class="cmd"><span>$</span> mctop clients</p>
+      <h2 id="clients-title" class="reveal">Know which clients will cut it short.</h2>
+      <p class="reveal">Some clients read only the start of what a server tells them. mctop checks each one against its published limit. Unknown means the client publishes none, and it is never a pass.</p>
+    </div>
+    <div class="cl-panel">
+      <p class="cl-head"><span>What Microsoft Learn tells every agent when it connects</span><span>1545 characters</span></p>
+      <ul class="cl-list"><li class="c-works"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg><p class="cl-name"><b>Claude Code</b><span>Reads all of it.</span></p><span class="cl-dots" aria-hidden="true"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></span><span class="cl-st">works</span></li><li class="c-limit"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg><p class="cl-name"><b>Codex</b><span>Reads the first 512 characters.</span></p><span class="cl-dots" aria-hidden="true"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cl-st">limit</span></li><li class="c-limit"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"></path></svg><p class="cl-name"><b>ChatGPT</b><span>Reads the first 512 characters.</span></p><span class="cl-dots" aria-hidden="true"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cl-st">limit</span></li><li class="c-unknown"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"></path></svg><p class="cl-name"><b>claude.ai</b></p><span class="cl-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cl-st">unknown</span></li><li class="c-unknown"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M13.827 3.52h3.603L24 20h-3.603l-6.57-16.48zm-7.258 0h3.767L16.906 20h-3.674l-1.343-3.461H5.017l-1.344 3.46H0L6.57 3.522zm4.132 9.959L8.453 7.687 6.205 13.48H10.7z"></path></svg><p class="cl-name"><b>Messages API</b></p><span class="cl-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cl-st">unknown</span></li><li class="c-unknown"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="nonzero" aria-hidden="true"><path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z"/></svg><p class="cl-name"><b>VS Code</b></p><span class="cl-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cl-st">unknown</span></li><li class="c-unknown"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M22.106 5.68L12.5.135a.998.998 0 00-.998 0L1.893 5.68a.84.84 0 00-.419.726v11.186c0 .3.16.577.42.727l9.607 5.547a.999.999 0 00.998 0l9.608-5.547a.84.84 0 00.42-.727V6.407a.84.84 0 00-.42-.726zm-.603 1.176L12.228 22.92c-.063.108-.228.064-.228-.061V12.34a.59.59 0 00-.295-.51l-9.11-5.26c-.107-.062-.063-.228.062-.228h18.55c.264 0 .428.286.296.514z"></path></svg><p class="cl-name"><b>Cursor</b></p><span class="cl-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cl-st">unknown</span></li><li class="c-unknown"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M16.793 10.358v3.867L7.236 18.82v-2.8l7.751-3.728-7.75-3.728V5.763l9.556 4.595z"></path><path clip-rule="evenodd" d="M19.608 0A4.392 4.392 0 0124 4.392v15.216A4.392 4.392 0 0119.608 24H4.392A4.392 4.392 0 010 19.608V4.392A4.392 4.392 0 014.392 0h15.216zM4.26 1.444A2.816 2.816 0 001.444 4.26v15.48a2.816 2.816 0 002.816 2.816h15.48a2.816 2.816 0 002.816-2.816V4.26a2.816 2.816 0 00-2.816-2.816H4.26z"></path></svg><p class="cl-name"><b>Gemini CLI</b></p><span class="cl-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cl-st">unknown</span></li><li class="c-unknown"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M23.78 5.004h-.228a2.187 2.187 0 00-2.18 2.196v4.912c0 .98-.804 1.775-1.76 1.775a1.818 1.818 0 01-1.472-.773L13.168 5.95a2.197 2.197 0 00-1.81-.95c-1.134 0-2.154.972-2.154 2.173v4.94c0 .98-.797 1.775-1.76 1.775-.57 0-1.136-.289-1.472-.773L.408 5.098C.282 4.918 0 5.007 0 5.228v4.284c0 .216.066.426.188.604l5.475 7.889c.324.466.8.812 1.351.938 1.377.316 2.645-.754 2.645-2.117V11.89c0-.98.787-1.775 1.76-1.775h.002c.586 0 1.135.288 1.472.773l4.972 7.163a2.15 2.15 0 001.81.95c1.158 0 2.151-.973 2.151-2.173v-4.939c0-.98.787-1.775 1.76-1.775h.194c.122 0 .22-.1.22-.222V5.225a.221.221 0 00-.22-.222z"></path></svg><p class="cl-name"><b>Windsurf</b></p><span class="cl-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cl-st">unknown</span></li><li class="c-unknown"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="nonzero" aria-hidden="true"><path d="M2.25 1.5a.75.75 0 0 0-.75.75v16.5H0V2.25A2.25 2.25 0 0 1 2.25 0h20.095c1.002 0 1.504 1.212.795 1.92L10.764 14.298h3.486V12.75h1.5v1.922a1.125 1.125 0 0 1-1.125 1.125H9.264l-2.578 2.578h11.689V9h1.5v9.375a1.5 1.5 0 0 1-1.5 1.5H5.185L2.562 22.5H21.75a.75.75 0 0 0 .75-.75V5.25H24v16.5A2.25 2.25 0 0 1 21.75 24H1.655C.653 24 .151 22.788.86 22.08L13.19 9.75H9.75v1.5h-1.5V9.375A1.125 1.125 0 0 1 9.375 8.25h5.314l2.625-2.625H5.625V15h-1.5V5.625a1.5 1.5 0 0 1 1.5-1.5h13.19L21.438 1.5z"/></svg><p class="cl-name"><b>Zed</b></p><span class="cl-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cl-st">unknown</span></li><li class="c-unknown"><svg class="cl-logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M21.595 23.61c1.167-.254 2.405-.944 2.405-.944l-2.167-1.784a12.124 12.124 0 01-2.695-3.131 12.127 12.127 0 00-3.97-4.049l-.794-.462a1.115 1.115 0 01-.488-.815.844.844 0 01.154-.575c.413-.582 2.548-3.115 2.94-3.44.503-.416 1.065-.762 1.586-1.159.074-.056.148-.112.221-.17.003-.002.007-.004.009-.007.167-.131.325-.272.45-.438.453-.524.563-.988.59-1.193-.061-.197-.244-.639-.753-1.148.319.02.705.272 1.056.569.235-.376.481-.773.727-1.171.165-.266-.08-.465-.086-.471h-.001V3.22c-.007-.007-.206-.25-.471-.086-.567.35-1.134.702-1.639 1.021 0 0-.597-.012-1.305.599a2.464 2.464 0 00-.438.45l-.007.009c-.058.072-.114.147-.17.221-.397.521-.743 1.083-1.16 1.587-.323.391-2.857 2.526-3.44 2.94a.842.842 0 01-.574.153 1.115 1.115 0 01-.815-.488l-.462-.794a12.123 12.123 0 00-4.049-3.97 12.133 12.133 0 01-3.13-2.695L1.332 0S.643 1.238.39 2.405c.352.428 1.27 1.49 2.34 2.302C1.58 4.167.73 3.75.06 3.4c-.103.765-.063 1.92.043 2.816.726.317 1.961.806 3.219 1.066-1.006.236-2.11.278-2.961.262.15.554.358 1.119.64 1.688.119.263.25.52.39.77.452.125 2.222.383 3.164.171l-2.51.897a27.776 27.776 0 002.544 2.726c2.031-1.092 2.494-1.241 4.018-2.238-2.467 2.008-3.108 2.828-3.8 3.67l-.483.678c-.25.351-.469.725-.65 1.117-.61 1.31-1.47 4.1-1.47 4.1-.154.486.202.842.674.674 0 0 2.79-.861 4.1-1.47.392-.182.766-.4 1.118-.65l.677-.483c.227-.187.453-.37.701-.586 0 0 1.705 2.02 3.458 3.349l.896-2.511c-.211.942.046 2.712.17 3.163.252.142.509.272.772.392.569.28 1.134.49 1.688.64-.016-.853.026-1.956.261-2.962.26 1.258.75 2.493 1.067 3.219.895.106 2.051.146 2.816.043a73.87 73.87 0 01-1.308-2.67c.811 1.07 1.874 1.988 2.302 2.34h-.001z"></path></svg><p class="cl-name"><b>Goose</b></p><span class="cl-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cl-st">unknown</span></li></ul>
+    </div>
+  </section>
+
+  <section class="jobs" aria-label="More of what mctop does">
+    <article class="job job-flip">
+      <div class="job-copy">
+        <p class="cmd"><span>$</span> mctop test</p>
+        <h2 class="reveal">Fail the build when it drifts.</h2>
+        <p>A YAML contract in GitHub Actions. Exit 0 on pass, 1 on fail.</p>
+      </div>
+      <div class="frame job-frame drift">
+        <img class="frame-art" src="/img/test.jpg" srcset="/img/test-800.jpg 800w, /img/test.jpg 1200w" sizes="(min-width: 1280px) 1240px, 100vw" alt="" width="1200" height="800" loading="lazy">
+        <pre class="term"><span class="o-dim">$ mctop test drift.yaml</span>
+<span class="o-ok">PASS</span> tool lookup (present)
+<span class="o-bad">FAIL</span> tool convert (missing)
+<span class="o-ok">PASS</span> bad arguments come back as tool errors
+<span class="o-ok">PASS</span> tool list is the same on a second connection
+3 passed, 1 failed</pre>
+      </div>
+    </article>
+    <article class="job">
+      <div class="job-copy">
+        <p class="cmd"><span>$</span> mctop mcp</p>
+        <h2 class="reveal">Let your agent run the checks.</h2>
+        <p>Your coding agent can inspect, lint, call, test, eval and fix the server it is building.</p>
+      </div>
+      <div class="frame job-frame drift">
+        <img class="frame-art" src="/img/night.jpg" srcset="/img/night-800.jpg 800w, /img/night.jpg 1536w" sizes="(min-width: 1280px) 1240px, 100vw" alt="" width="1536" height="1024" loading="lazy">
+        <pre class="term"><span class="o-dim">$</span> claude mcp add mctop -- mctop mcp
+
+<span class="o-dim">tools</span>  inspect  lint  call_tool
+       run_spec  eval  fix</pre>
+      </div>
+    </article>
+  </section>
+
+  <section class="board" id="leaderboard" aria-labelledby="board-title">
+    <div class="sec-head">
+      <h2 id="board-title" class="reveal">How public servers score.</h2>
+    </div>
+    <div class="heat" role="table" aria-label="Runs passed by server and model">
+      <div class="h-row h-cols" role="row"><span role="columnheader">server</span><span role="columnheader">claude-haiku-5.5</span><span role="columnheader">gpt-5.4-mini</span><span role="columnheader">gemini-3.7-flash</span><span role="columnheader">deepseek-v4.1-flash</span></div>
+      <div class="h-row" role="row"><span role="rowheader">GitHub</span><span role="cell" class="p-full">30/30</span><span role="cell" class="p-high">29/30</span><span role="cell" class="p-full">30/30</span><span role="cell" class="p-high">28/30</span></div>
+      <div class="h-row" role="row"><span role="rowheader">DeepWiki</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span></div>
+      <div class="h-row" role="row"><span role="rowheader">Microsoft Learn</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-mid">12/15</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span></div>
+    </div>
+    <a class="btn btn-ghost" href="/leaderboard/">See the leaderboard</a>
+  </section>
+
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="reveal">Questions</h2>
+    <div class="faq-list">
+      <details class="qa"><summary>What is mctop?</summary><p>mctop is a free, open source terminal client for MCP servers. It lints a server&#x27;s tools, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.</p></details>
+      <details class="qa"><summary>Do I need an API key?</summary><p>Not for lint, clients or test. eval and fix call a model. Point them at OpenAI, OpenRouter, a local model on Ollama or llama.cpp, or anything else with an OpenAI-compatible API, using OPENAI_API_KEY and OPENAI_BASE_URL. Anthropic models use ANTHROPIC_API_KEY.</p></details>
+      <details class="qa"><summary>Which models can it test with?</summary><p>Any model behind an OpenAI-compatible API, including OpenRouter, Ollama and llama.cpp, plus Anthropic models. Pass --model more than once to compare them side by side.</p></details>
+      <details class="qa"><summary>Does mctop fix change my server?</summary><p>No. fix measures the rewrite against the original and keeps it only when the after range is wholly above the before range. It saves the patch to a file, and you apply it to your server&#x27;s code.</p></details>
+      <details class="qa"><summary>Where does it run?</summary><p>macOS and Linux, on Intel and ARM. Install it with the curl script, Homebrew, or go install. Windows builds are on the releases page.</p></details>
+      <details class="qa"><summary>What can it not do yet?</summary><p>fix refuses tasks that use expect.check. Most clients publish no limits, so clients reports unknown for them, and unknown is never a pass.</p></details>
+      <details class="qa"><summary>Is it free?</summary><p>Yes. mctop is open source under the MIT license.</p></details>
+    </div>
+  </section>
+
+
+  <section class="close" id="install" aria-labelledby="close-title">
+    <img class="close-art" src="/img/valley.jpg" srcset="/img/valley-800.jpg 800w, /img/valley.jpg 1536w" sizes="(min-width: 1280px) 1240px, 100vw" alt="" width="1536" height="1024" loading="lazy">
+    <div class="close-in">
+      <h2 id="close-title" class="reveal">Start with lint. It needs no API key.</h2>
+      <div class="install reveal" data-install><div class="inst-bar"><div class="inst-tabs" role="tablist" aria-label="Install with"><button role="tab" type="button" aria-selected="true" data-cmd="curl -fsSL https://mctop.org/install | sh">curl</button><button role="tab" type="button" aria-selected="false" data-cmd="brew install aloki-alok/tap/mctop">brew</button><button role="tab" type="button" aria-selected="false" data-cmd="go install github.com/aloki-alok/mctop@latest">go</button></div><button class="inst-copy" type="button" data-copy="curl -fsSL https://mctop.org/install | sh" aria-label="Copy the install command"><span class="ps">$</span><code data-inst-code>curl -fsSL https://mctop.org/install | sh</code><svg class="ico ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-cols">
+      <div class="foot-brand">
+        <p>A terminal client for MCP servers. Lint, eval, fix and test from your shell.</p>
+        <p class="ver">Latest release: <a href="https://github.com/aloki-alok/mctop/releases/tag/v0.21.0">v0.21.0, 11 Dec 2026</a></p>
+        <p class="ver">MIT license</p>
+      </div>
+      <nav aria-label="Product">
+        <p class="f-h">Product</p>
+        <ul><li><a href="/docs/">Docs</a></li><li><a href="/leaderboard/">Leaderboard</a></li><li><a href="/docs/#install">Install</a></li><li><a href="https://github.com/aloki-alok/mctop/blob/main/CHANGELOG.md">Changelog</a></li></ul>
+      </nav>
+      <nav aria-label="Project">
+        <p class="f-h">Project</p>
+        <ul><li><a href="https://github.com/aloki-alok/mctop">Source</a></li><li><a href="https://github.com/aloki-alok/mctop/releases">Releases</a></li><li><a href="https://github.com/aloki-alok/mctop/issues">Issues</a></li><li><a href="https://github.com/aloki-alok/mctop/blob/main/SECURITY.md">Security</a></li><li><a href="https://github.com/aloki-alok/mctop/blob/main/LICENSE">License</a></li></ul>
+      </nav>
+      <nav aria-label="Author">
+        <p class="f-h">Made by</p>
+        <ul><li><a href="https://alokranjan.me/" rel="me author">Alok Ranjan</a></li><li><a href="https://x.com/aloki_alok" rel="me">X</a></li><li><a href="https://github.com/aloki-alok" rel="me">GitHub</a></li><li><a href="https://linkedin.com/in/ryulore" rel="me">LinkedIn</a></li></ul>
+      </nav>
+    </div>
+    <div class="foot-mark" aria-hidden="true"><svg class="wm" viewBox="0 0 250 90" role="img" aria-label="mctop"><circle class="u" cx="5.0" cy="5.0" r="3.9"/><circle class="u" cx="15.0" cy="5.0" r="3.9"/><circle class="u" cx="25.0" cy="5.0" r="3.9"/><circle class="u" cx="35.0" cy="5.0" r="3.9"/><circle class="u" cx="45.0" cy="5.0" r="3.9"/><circle class="u" cx="55.0" cy="5.0" r="3.9"/><circle class="u" cx="65.0" cy="5.0" r="3.9"/><circle class="u" cx="75.0" cy="5.0" r="3.9"/><circle class="u" cx="85.0" cy="5.0" r="3.9"/><circle class="u" cx="95.0" cy="5.0" r="3.9"/><circle class="u" cx="105.0" cy="5.0" r="3.9"/><circle class="u" cx="115.0" cy="5.0" r="3.9"/><circle class="u" cx="135.0" cy="5.0" r="3.9"/><circle class="u" cx="145.0" cy="5.0" r="3.9"/><circle class="u" cx="155.0" cy="5.0" r="3.9"/><circle class="u" cx="165.0" cy="5.0" r="3.9"/><circle class="u" cx="175.0" cy="5.0" r="3.9"/><circle class="u" cx="185.0" cy="5.0" r="3.9"/><circle class="u" cx="195.0" cy="5.0" r="3.9"/><circle class="u" cx="205.0" cy="5.0" r="3.9"/><circle class="u" cx="215.0" cy="5.0" r="3.9"/><circle class="u" cx="225.0" cy="5.0" r="3.9"/><circle class="u" cx="235.0" cy="5.0" r="3.9"/><circle class="u" cx="245.0" cy="5.0" r="3.9"/><circle class="u" cx="5.0" cy="15.0" r="3.9"/><circle class="u" cx="15.0" cy="15.0" r="3.9"/><circle class="u" cx="25.0" cy="15.0" r="3.9"/><circle class="u" cx="35.0" cy="15.0" r="3.9"/><circle class="u" cx="45.0" cy="15.0" r="3.9"/><circle class="u" cx="55.0" cy="15.0" r="3.9"/><circle class="u" cx="65.0" cy="15.0" r="3.9"/><circle class="u" cx="75.0" cy="15.0" r="3.9"/><circle class="u" cx="85.0" cy="15.0" r="3.9"/><circle class="u" cx="95.0" cy="15.0" r="3.9"/><circle class="u" cx="105.0" cy="15.0" r="3.9"/><circle class="u" cx="115.0" cy="15.0" r="3.9"/><circle class="u" cx="135.0" cy="15.0" r="3.9"/><circle class="u" cx="145.0" cy="15.0" r="3.9"/><circle class="u" cx="155.0" cy="15.0" r="3.9"/><circle class="u" cx="165.0" cy="15.0" r="3.9"/><circle class="u" cx="175.0" cy="15.0" r="3.9"/><circle class="u" cx="185.0" cy="15.0" r="3.9"/><circle class="u" cx="195.0" cy="15.0" r="3.9"/><circle class="u" cx="205.0" cy="15.0" r="3.9"/><circle class="u" cx="215.0" cy="15.0" r="3.9"/><circle class="u" cx="225.0" cy="15.0" r="3.9"/><circle class="u" cx="235.0" cy="15.0" r="3.9"/><circle class="u" cx="245.0" cy="15.0" r="3.9"/><circle class="u" cx="45.0" cy="25.0" r="3.9"/><circle class="u" cx="55.0" cy="25.0" r="3.9"/><circle class="u" cx="65.0" cy="25.0" r="3.9"/><circle class="u" cx="105.0" cy="25.0" r="3.9"/><circle class="u" cx="155.0" cy="25.0" r="3.9"/><circle class="u" cx="165.0" cy="25.0" r="3.9"/><circle class="u" cx="195.0" cy="25.0" r="3.9"/><circle class="u" cx="205.0" cy="25.0" r="3.9"/><circle class="u" cx="245.0" cy="25.0" r="3.9"/><circle class="u" cx="15.0" cy="35.0" r="3.9"/><circle class="u" cx="35.0" cy="35.0" r="3.9"/><circle class="u" cx="55.0" cy="35.0" r="3.9"/><circle class="u" cx="75.0" cy="35.0" r="3.9"/><circle class="u" cx="85.0" cy="35.0" r="3.9"/><circle class="u" cx="95.0" cy="35.0" r="3.9"/><circle class="u" cx="105.0" cy="35.0" r="3.9"/><circle class="u" cx="115.0" cy="35.0" r="3.9"/><circle class="u" cx="135.0" cy="35.0" r="3.9"/><circle class="u" cx="145.0" cy="35.0" r="3.9"/><circle class="u" cx="155.0" cy="35.0" r="3.9"/><circle class="u" cx="175.0" cy="35.0" r="3.9"/><circle class="u" cx="185.0" cy="35.0" r="3.9"/><circle class="u" cx="205.0" cy="35.0" r="3.9"/><circle class="u" cx="225.0" cy="35.0" r="3.9"/><circle class="u" cx="235.0" cy="35.0" r="3.9"/><circle class="u" cx="15.0" cy="45.0" r="3.9"/><circle class="u" cx="35.0" cy="45.0" r="3.9"/><circle class="u" cx="55.0" cy="45.0" r="3.9"/><circle class="u" cx="75.0" cy="45.0" r="3.9"/><circle class="u" cx="85.0" cy="45.0" r="3.9"/><circle class="u" cx="95.0" cy="45.0" r="3.9"/><circle class="u" cx="105.0" cy="45.0" r="3.9"/><circle class="u" cx="115.0" cy="45.0" r="3.9"/><circle class="u" cx="135.0" cy="45.0" r="3.9"/><circle class="u" cx="145.0" cy="45.0" r="3.9"/><circle class="u" cx="155.0" cy="45.0" r="3.9"/><circle class="u" cx="175.0" cy="45.0" r="3.9"/><circle class="u" cx="185.0" cy="45.0" r="3.9"/><circle class="u" cx="205.0" cy="45.0" r="3.9"/><circle class="u" cx="225.0" cy="45.0" r="3.9"/><circle class="u" cx="235.0" cy="45.0" r="3.9"/><circle class="u" cx="15.0" cy="55.0" r="3.9"/><circle class="u" cx="35.0" cy="55.0" r="3.9"/><circle class="u" cx="55.0" cy="55.0" r="3.9"/><circle class="u" cx="75.0" cy="55.0" r="3.9"/><circle class="u" cx="85.0" cy="55.0" r="3.9"/><circle class="u" cx="95.0" cy="55.0" r="3.9"/><circle class="u" cx="105.0" cy="55.0" r="3.9"/><circle class="u" cx="115.0" cy="55.0" r="3.9"/><circle class="u" cx="135.0" cy="55.0" r="3.9"/><circle class="u" cx="145.0" cy="55.0" r="3.9"/><circle class="u" cx="155.0" cy="55.0" r="3.9"/><circle class="u" cx="175.0" cy="55.0" r="3.9"/><circle class="u" cx="185.0" cy="55.0" r="3.9"/><circle class="u" cx="205.0" cy="55.0" r="3.9"/><circle class="u" cx="225.0" cy="55.0" r="3.9"/><circle class="u" cx="235.0" cy="55.0" r="3.9"/><circle class="u" cx="15.0" cy="65.0" r="3.9"/><circle class="u" cx="35.0" cy="65.0" r="3.9"/><circle class="u" cx="55.0" cy="65.0" r="3.9"/><circle class="u" cx="65.0" cy="65.0" r="3.9"/><circle class="u" cx="105.0" cy="65.0" r="3.9"/><circle class="u" cx="115.0" cy="65.0" r="3.9"/><circle class="u" cx="125.0" cy="65.0" r="3.9"/><circle class="u" cx="155.0" cy="65.0" r="3.9"/><circle class="u" cx="165.0" cy="65.0" r="3.9"/><circle class="u" cx="195.0" cy="65.0" r="3.9"/><circle class="u" cx="205.0" cy="65.0" r="3.9"/><circle class="u" cx="245.0" cy="65.0" r="3.9"/><circle class="u" cx="5.0" cy="75.0" r="3.9"/><circle class="u" cx="15.0" cy="75.0" r="3.9"/><circle class="u" cx="25.0" cy="75.0" r="3.9"/><circle class="u" cx="35.0" cy="75.0" r="3.9"/><circle class="u" cx="45.0" cy="75.0" r="3.9"/><circle class="u" cx="55.0" cy="75.0" r="3.9"/><circle class="u" cx="65.0" cy="75.0" r="3.9"/><circle class="u" cx="75.0" cy="75.0" r="3.9"/><circle class="u" cx="85.0" cy="75.0" r="3.9"/><circle class="u" cx="95.0" cy="75.0" r="3.9"/><circle class="u" cx="105.0" cy="75.0" r="3.9"/><circle class="u" cx="115.0" cy="75.0" r="3.9"/><circle class="u" cx="125.0" cy="75.0" r="3.9"/><circle class="u" cx="135.0" cy="75.0" r="3.9"/><circle class="u" cx="145.0" cy="75.0" r="3.9"/><circle class="u" cx="155.0" cy="75.0" r="3.9"/><circle class="u" cx="165.0" cy="75.0" r="3.9"/><circle class="u" cx="175.0" cy="75.0" r="3.9"/><circle class="u" cx="185.0" cy="75.0" r="3.9"/><circle class="u" cx="195.0" cy="75.0" r="3.9"/><circle class="u" cx="205.0" cy="75.0" r="3.9"/><circle class="u" cx="225.0" cy="75.0" r="3.9"/><circle class="u" cx="235.0" cy="75.0" r="3.9"/><circle class="u" cx="245.0" cy="75.0" r="3.9"/><circle class="u" cx="5.0" cy="85.0" r="3.9"/><circle class="u" cx="15.0" cy="85.0" r="3.9"/><circle class="u" cx="25.0" cy="85.0" r="3.9"/><circle class="u" cx="35.0" cy="85.0" r="3.9"/><circle class="u" cx="45.0" cy="85.0" r="3.9"/><circle class="u" cx="55.0" cy="85.0" r="3.9"/><circle class="u" cx="65.0" cy="85.0" r="3.9"/><circle class="u" cx="75.0" cy="85.0" r="3.9"/><circle class="u" cx="85.0" cy="85.0" r="3.9"/><circle class="u" cx="95.0" cy="85.0" r="3.9"/><circle class="u" cx="105.0" cy="85.0" r="3.9"/><circle class="u" cx="115.0" cy="85.0" r="3.9"/><circle class="u" cx="125.0" cy="85.0" r="3.9"/><circle class="u" cx="135.0" cy="85.0" r="3.9"/><circle class="u" cx="145.0" cy="85.0" r="3.9"/><circle class="u" cx="155.0" cy="85.0" r="3.9"/><circle class="u" cx="165.0" cy="85.0" r="3.9"/><circle class="u" cx="175.0" cy="85.0" r="3.9"/><circle class="u" cx="185.0" cy="85.0" r="3.9"/><circle class="u" cx="195.0" cy="85.0" r="3.9"/><circle class="u" cx="205.0" cy="85.0" r="3.9"/><circle class="u" cx="225.0" cy="85.0" r="3.9"/><circle class="u" cx="235.0" cy="85.0" r="3.9"/><circle class="u" cx="245.0" cy="85.0" r="3.9"/><circle class="d" data-c="0" cx="5.0" cy="25.0" r="3.9"/><circle class="d" data-c="1" cx="15.0" cy="25.0" r="3.9"/><circle class="d" data-c="2" cx="25.0" cy="25.0" r="3.9"/><circle class="d" data-c="3" cx="35.0" cy="25.0" r="3.9"/><circle class="d" data-c="0" cx="5.0" cy="35.0" r="3.9"/><circle class="d" data-c="2" cx="25.0" cy="35.0" r="3.9"/><circle class="d" data-c="4" cx="45.0" cy="35.0" r="3.9"/><circle class="d" data-c="0" cx="5.0" cy="45.0" r="3.9"/><circle class="d" data-c="2" cx="25.0" cy="45.0" r="3.9"/><circle class="d" data-c="4" cx="45.0" cy="45.0" r="3.9"/><circle class="d" data-c="0" cx="5.0" cy="55.0" r="3.9"/><circle class="d" data-c="2" cx="25.0" cy="55.0" r="3.9"/><circle class="d" data-c="4" cx="45.0" cy="55.0" r="3.9"/><circle class="d" data-c="0" cx="5.0" cy="65.0" r="3.9"/><circle class="d" data-c="2" cx="25.0" cy="65.0" r="3.9"/><circle class="d" data-c="4" cx="45.0" cy="65.0" r="3.9"/><circle class="d" data-c="7" cx="75.0" cy="25.0" r="3.9"/><circle class="d" data-c="8" cx="85.0" cy="25.0" r="3.9"/><circle class="d" data-c="9" cx="95.0" cy="25.0" r="3.9"/><circle class="d" data-c="6" cx="65.0" cy="35.0" r="3.9"/><circle class="d" data-c="6" cx="65.0" cy="45.0" r="3.9"/><circle class="d" data-c="6" cx="65.0" cy="55.0" r="3.9"/><circle class="d" data-c="7" cx="75.0" cy="65.0" r="3.9"/><circle class="d" data-c="8" cx="85.0" cy="65.0" r="3.9"/><circle class="d" data-c="9" cx="95.0" cy="65.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="5.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="15.0" r="3.9"/><circle class="d" data-c="11" cx="115.0" cy="25.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="25.0" r="3.9"/><circle class="d" data-c="13" cx="135.0" cy="25.0" r="3.9"/><circle class="d" data-c="14" cx="145.0" cy="25.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="35.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="45.0" r="3.9"/><circle class="d" data-c="12" cx="125.0" cy="55.0" r="3.9"/><circle class="d" data-c="13" cx="135.0" cy="65.0" r="3.9"/><circle class="d" data-c="14" cx="145.0" cy="65.0" r="3.9"/><circle class="d o" data-c="17" cx="175.0" cy="25.0" r="3.9"/><circle class="d o" data-c="18" cx="185.0" cy="25.0" r="3.9"/><circle class="d o" data-c="16" cx="165.0" cy="35.0" r="3.9"/><circle class="d o" data-c="19" cx="195.0" cy="35.0" r="3.9"/><circle class="d o" data-c="16" cx="165.0" cy="45.0" r="3.9"/><circle class="d o" data-c="19" cx="195.0" cy="45.0" r="3.9"/><circle class="d o" data-c="16" cx="165.0" cy="55.0" r="3.9"/><circle class="d o" data-c="19" cx="195.0" cy="55.0" r="3.9"/><circle class="d o" data-c="17" cx="175.0" cy="65.0" r="3.9"/><circle class="d o" data-c="18" cx="185.0" cy="65.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="25.0" r="3.9"/><circle class="d" data-c="22" cx="225.0" cy="25.0" r="3.9"/><circle class="d" data-c="23" cx="235.0" cy="25.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="35.0" r="3.9"/><circle class="d" data-c="24" cx="245.0" cy="35.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="45.0" r="3.9"/><circle class="d" data-c="24" cx="245.0" cy="45.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="55.0" r="3.9"/><circle class="d" data-c="24" cx="245.0" cy="55.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="65.0" r="3.9"/><circle class="d" data-c="22" cx="225.0" cy="65.0" r="3.9"/><circle class="d" data-c="23" cx="235.0" cy="65.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="75.0" r="3.9"/><circle class="d" data-c="21" cx="215.0" cy="85.0" r="3.9"/></svg></div>
   </div>
-  <div class="tui-foot">enter open &middot; / search &middot; tab section &middot; ? keys</div>
-</div><p class="dim">Run <code>mctop &lt;target&gt;</code> with no subcommand to open the full-screen client: browse a server&#39;s tools, resources, and prompts, fill in a tool&#39;s arguments, and read the result.</p></section>
-<section class="sec"><div class="sec-h"><span class="eyebrow">commands</span></div><ul class="cmds">
-  <li><a class="m" href="/explore/">explore</a><code>mctop &lt;target&gt;</code><span class="d">Open the interactive client</span></li>
-  <li><a class="m" href="/script/">script</a><code>mctop ls &lt;target&gt;</code><span class="d">List tools, resources, and prompts</span></li>
-  <li><span class="m e"></span><code>mctop call &lt;target&gt; &lt;tool&gt;</code><span class="d">Call one tool and print the result</span></li>
-  <li><a class="m" href="/test/">test</a><code>mctop test &lt;spec.yaml&gt;</code><span class="d">Assert a contract in CI, fail on drift</span></li>
-  <li><span class="m e"></span><code>mctop record &lt;target&gt;</code><span class="d">Save a session&#39;s calls as a spec</span></li>
-  <li><span class="m u">login</span><code>mctop login &lt;url&gt;</code><span class="d">Log in to an OAuth server</span></li>
-  <li><span class="m u">upgrade</span><code>mctop upgrade</code><span class="d">Update in place</span></li>
-</ul><p class="dim">A target is a command to spawn (<code>"uvx mcp-server-time"</code>) or an <code>http(s)://</code> URL. Explore, script, and test each have a page; login and upgrade are utilities.</p></section>
-<section class="sec"><div class="sec-h"><span class="eyebrow">releases</span><a href="https://github.com/aloki-alok/mctop/releases">All releases &rarr;</a></div><ul class="rel"><li><span class="date">2026-06-28</span><a class="tag" href="https://github.com/aloki-alok/mctop/releases/tag/v0.15.0">v0.15.0</a></li><li><span class="date">2026-06-27</span><a class="tag" href="https://github.com/aloki-alok/mctop/releases/tag/v0.14.0">v0.14.0</a></li><li><span class="date">2026-06-22</span><a class="tag" href="https://github.com/aloki-alok/mctop/releases/tag/v0.13.2">v0.13.2</a></li><li><span class="date">2026-06-21</span><a class="tag" href="https://github.com/aloki-alok/mctop/releases/tag/v0.13.1">v0.13.1</a></li><li><span class="date">2026-06-21</span><a class="tag" href="https://github.com/aloki-alok/mctop/releases/tag/v0.13.0">v0.13.0</a></li><li><span class="date">2026-06-20</span><a class="tag" href="https://github.com/aloki-alok/mctop/releases/tag/v0.12.0">v0.12.0</a></li></ul></section>
-</div></main>
-<footer class="foot"><div class="wrap">
-  <div class="foot-cols">
-    <div class="foot-col"><h4>install</h4>
-      <a href="/install">Shell installer</a>
-      <a href="/download/#homebrew">Homebrew</a>
-      <a href="/download/#go">Go install</a></div>
-    <div class="foot-col"><h4>source</h4>
-      <a href="https://github.com/aloki-alok/mctop">GitHub</a>
-      <a href="https://github.com/aloki-alok/mctop/blob/main/README.md">Readme</a>
-      <a href="https://github.com/aloki-alok/mctop/issues">Issues</a></div>
-    <div class="foot-col"><h4>protocol</h4>
-      <a href="https://modelcontextprotocol.io">modelcontextprotocol.io</a>
-      <a href="https://github.com/modelcontextprotocol">MCP on GitHub</a></div>
-  </div>
-  <div class="foot-bot"><span>mctop.org</span>
-    <a href="https://alokranjan.me/" rel="me">Built by Alok Ranjan</a>
-    <a href="https://github.com/aloki-alok/mctop/blob/main/LICENSE">MIT License</a></div>
-</div></footer>
-<script src="/app.js"></script>
-</body></html>
+</footer>
+<p class="sr-only" aria-live="polite" data-status></p>
+</body>
+</html>

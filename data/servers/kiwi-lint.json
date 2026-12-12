@@ -1,0 +1,17 @@
+{
+  "score": 95,
+  "tokens": 4569,
+  "tool_tokens": {
+    "feedback-to-devs": 332,
+    "search-flight": 4237
+  },
+  "findings": [
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "search-flight",
+      "message": "this tool costs about 4237 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    }
+  ]
+}

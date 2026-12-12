@@ -1,0 +1,30 @@
+{
+  "score": 94,
+  "tokens": 669,
+  "tool_tokens": {
+    "web_fetch_exa": 287,
+    "web_search_exa": 382
+  },
+  "findings": [
+    {
+      "rule": "old-protocol",
+      "severity": "low",
+      "message": "the server speaks MCP 2025-11-25, the current spec is 2026-07-28",
+      "fix": "upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "web_search_exa",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "web_fetch_exa",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+kiwicom-flight-search · MCP 2026-07-28
+score 95/100 · 2 tools · about 4569 tokens per agent turn
+
+search-flight
+  medium  heavy-tool             this tool costs about 4237 tokens on every agent turn
+                                 fix: shorten the description and move examples into the parameter descriptions

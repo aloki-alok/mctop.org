@@ -1,0 +1,102 @@
+Jina AI Official MCP Server 1.12.1 · MCP 2025-11-25
+score 88/100 · 12 tools · about 1978 tokens per agent turn
+
+server
+  low     old-protocol           the server speaks MCP 2025-11-25, the current spec is 2026-07-28
+                                 fix: upgrade the server's MCP SDK: 2026-07-28 drops the handshake and session ids, so any replica can answer any request
+
+primer
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+guess_datetime_url
+  low     undocumented-params    parameters without a description: url
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+  low     open-url               parameter url takes any URL, so the server can be pointed at internal hosts
+                                 fix: constrain it with a pattern or allow-list if the tool has no reason to reach any host
+
+capture_screenshot_url
+  low     undocumented-params    parameters without a description: url
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+  low     open-url               parameter url takes any URL, so the server can be pointed at internal hosts
+                                 fix: constrain it with a pattern or allow-list if the tool has no reason to reach any host
+
+read_url
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+  low     open-url               parameter url takes any URL, so the server can be pointed at internal hosts
+                                 fix: constrain it with a pattern or allow-list if the tool has no reason to reach any host
+
+search_web
+  low     undocumented-params    parameters without a description: location, num, query
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+search_arxiv
+  low     undocumented-params    parameters without a description: num, query
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+search_ssrn
+  low     undocumented-params    parameters without a description: num, query
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+search_jina_blog
+  low     undocumented-params    parameters without a description: num, query
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+search_images
+  low     undocumented-params    parameters without a description: location, num, query
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+sort_by_relevance
+  low     undocumented-params    parameters without a description: query, top_n
+                                 fix: describe each parameter, with its format and an example value
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+deduplicate_strings
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+extract_pdf
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+  low     open-url               parameter url takes any URL, so the server can be pointed at internal hosts
+                                 fix: constrain it with a pattern or allow-list if the tool has no reason to reach any host

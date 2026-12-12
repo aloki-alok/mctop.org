@@ -1,0 +1,141 @@
+{
+  "server": "Model Context Protocol",
+  "version": "1.0.0",
+  "protocol": "2026-07-28",
+  "tools": 3,
+  "clients": [
+    {
+      "status": "works",
+      "client": "Claude Code",
+      "breaks": [],
+      "unknown": []
+    },
+    {
+      "status": "unknown",
+      "client": "claude.ai",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "Messages API",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "VS Code",
+      "breaks": [],
+      "unknown": [
+        "names",
+        "descriptions",
+        "instructions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "Cursor",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions"
+      ],
+      "note": "tool cap: 40 is often cited and 80+ reported working, neither confirmed"
+    },
+    {
+      "status": "limit",
+      "client": "Codex",
+      "breaks": [
+        {
+          "message": "instructions are 919 chars; Codex reads the first 512",
+          "fix": "put what an agent must know in the first 512 chars",
+          "source": "https://learn.chatgpt.com/docs/extend/mcp?surface=cli"
+        }
+      ],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions"
+      ]
+    },
+    {
+      "status": "limit",
+      "client": "ChatGPT",
+      "breaks": [
+        {
+          "message": "instructions are 919 chars; ChatGPT reads the first 512",
+          "fix": "put what an agent must know in the first 512 chars",
+          "source": "https://developers.openai.com/plugins/build/mcp-server"
+        }
+      ],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions"
+      ]
+    },
+    {
+      "status": "limit",
+      "client": "Gemini CLI",
+      "breaks": [
+        {
+          "message": "tool query_docs_filesystem_model_context_p... is 71 chars as mcp_Model Context Protocol_\u003ctool\u003e; Gemini CLI cuts it at 63",
+          "fix": "keep server and tool names together under 58 chars",
+          "source": "https://geminicli.com/docs/tools/mcp-server/"
+        }
+      ],
+      "unknown": [
+        "tools",
+        "descriptions",
+        "instructions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "Windsurf",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions",
+        "transport"
+      ],
+      "note": "its 100-tool cap left the docs when Windsurf became Devin Local"
+    },
+    {
+      "status": "unknown",
+      "client": "Zed",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions"
+      ]
+    },
+    {
+      "status": "unknown",
+      "client": "Goose",
+      "breaks": [],
+      "unknown": [
+        "tools",
+        "names",
+        "descriptions",
+        "instructions"
+      ]
+    }
+  ]
+}

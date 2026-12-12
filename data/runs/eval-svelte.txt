@@ -1,0 +1,28 @@
+playground-share  openai:openai/gpt-5.4-mini  run 1/5
+playground-share  openai:openai/gpt-5.4-mini  run 2/5
+playground-share  openai:openai/gpt-5.4-mini  run 3/5
+playground-share  openai:openai/gpt-5.4-mini  run 4/5
+playground-share  openai:openai/gpt-5.4-mini  run 5/5
+autofix-check  openai:openai/gpt-5.4-mini  run 1/5
+autofix-check  openai:openai/gpt-5.4-mini  run 2/5
+autofix-check  openai:openai/gpt-5.4-mini  run 3/5
+autofix-check  openai:openai/gpt-5.4-mini  run 4/5
+autofix-check  openai:openai/gpt-5.4-mini  run 5/5
+
+task              model                       passed  rate  95% range  polls  tokens in/out  cost       time
+playground-share  openai:openai/gpt-5.4-mini  3/5      60%  23-88%     0.0    37801/275      $0.029589  9.7s
+autofix-check     openai:openai/gpt-5.4-mini  0/5       0%  0-43%      0.0    33714/359      $0.026899  6.8s
+  FAIL  playground-share  openai:openai/gpt-5.4-mini run 2: wrong tool at step 1: called list-sections instead of playground-link
+        transcript: .mctop/eval/playground-share-openai_openai_gpt-5.4-mini-2.json
+  FAIL  playground-share  openai:openai/gpt-5.4-mini run 3: wrong tool at step 1: called list-sections instead of playground-link
+        transcript: .mctop/eval/playground-share-openai_openai_gpt-5.4-mini-3.json
+  FAIL  autofix-check  openai:openai/gpt-5.4-mini run 1: wrong tool at step 1: called list-sections instead of svelte-autofixer
+        transcript: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-1.json
+  FAIL  autofix-check  openai:openai/gpt-5.4-mini run 2: wrong tool at step 1: called list-sections instead of svelte-autofixer
+        transcript: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-2.json
+  FAIL  autofix-check  openai:openai/gpt-5.4-mini run 3: wrong tool at step 1: called list-sections instead of svelte-autofixer
+        transcript: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-3.json
+  FAIL  autofix-check  openai:openai/gpt-5.4-mini run 4: wrong tool at step 1: called list-sections instead of svelte-autofixer
+        transcript: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-4.json
+  FAIL  autofix-check  openai:openai/gpt-5.4-mini run 5: wrong tool at step 1: called list-sections instead of svelte-autofixer
+        transcript: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-5.json

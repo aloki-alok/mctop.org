@@ -1,0 +1,21 @@
+Microsoft Learn MCP Server 1.0.0 · MCP 2026-07-28 · 3 tools
+
+  works    Claude Code
+  unknown  claude.ai      no published limit for tools, names, descriptions, instructions
+  unknown  Messages API   no published limit for tools, names, descriptions, instructions
+  unknown  VS Code        no published limit for names, descriptions, instructions
+  unknown  Cursor         no published limit for tools, names, descriptions, instructions
+                          tool cap: 40 is often cited and 80+ reported working, neither confirmed
+  limit    Codex          instructions are 1545 chars; Codex reads the first 512
+                          fix: put what an agent must know in the first 512 chars
+                          no published limit for tools, names, descriptions
+  limit    ChatGPT        instructions are 1545 chars; ChatGPT reads the first 512
+                          fix: put what an agent must know in the first 512 chars
+                          no published limit for tools, names, descriptions
+  unknown  Gemini CLI     no published limit for tools, descriptions, instructions
+  unknown  Windsurf       no published limit for tools, names, descriptions, instructions, transport
+                          its 100-tool cap left the docs when Windsurf became Devin Local
+  unknown  Zed            no published limit for tools, names, descriptions, instructions
+  unknown  Goose          no published limit for tools, names, descriptions, instructions
+
+unknown is never a pass: it means the client has not published that limit

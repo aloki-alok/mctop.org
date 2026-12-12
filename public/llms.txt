@@ -1,0 +1,20 @@
+# mctop
+
+> mctop is a free, open source terminal client for MCP servers. It lints a server's tools, checks which MCP clients will cut them short, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.
+
+## Docs
+
+- [Docs](https://mctop.org/docs/): every command with real output: install, lint, clients, eval, fix, test, explore, call and mcp.
+- [README](https://github.com/aloki-alok/mctop#readme): the full reference.
+- [Changelog](https://github.com/aloki-alok/mctop/blob/main/CHANGELOG.md)
+
+## Data
+
+- [Leaderboard](https://mctop.org/leaderboard/): agent pass rates on the GitHub, DeepWiki and Microsoft Learn MCP servers, and lint scores for 19 public MCP servers.
+- [Lint scores as JSON](https://mctop.org/leaderboard/lint-scores.json)
+
+## Install
+
+- `curl -fsSL https://mctop.org/install | sh`
+- `brew install aloki-alok/tap/mctop`
+- `go install github.com/aloki-alok/mctop@latest`
