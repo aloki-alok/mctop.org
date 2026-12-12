@@ -180,10 +180,10 @@ def head(
     extra='',
 ):
     links = '\n'.join(
-        f'<link rel="stylesheet" href="/assets/{c}">' for c in ['site.css', *css]
+        f'<link rel="stylesheet" href="{versioned(f'/assets/{c}')}">' for c in ['site.css', *css]
     )
     scripts = '\n'.join(
-        f'<script type="module" src="/assets/{j}"></script>' for j in ['site.js', *js]
+        f'<script type="module" src="{versioned(f'/assets/{j}')}"></script>' for j in ['site.js', *js]
     )
     name = preload_img and pathlib.Path(preload_img).stem
     preload = (
