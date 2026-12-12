@@ -1,4 +1,5 @@
 import datetime
+import hashlib
 import html
 import pathlib
 import re
@@ -27,6 +28,11 @@ def latest_release():
         )
     tag, day = RELEASES.read_text().split('\n')[0].split('|')[:2]
     return tag, datetime.date.fromisoformat(day)
+
+
+def versioned(path):
+    digest = hashlib.sha256((OUT / path.lstrip('/')).read_bytes()).hexdigest()[:8]
+    return f'{path}?v={digest}'
 
 
 def srcset(name):
@@ -203,15 +209,15 @@ def head(
 <meta property="og:site_name" content="mctop">
 <meta property="og:title" content="{esc(og_title or title)}">
 <meta property="og:description" content="{esc(og_desc or desc)}">
-<meta property="og:image" content="{SITE}/brand/{og_image}.jpg">
+<meta property="og:image" content="{SITE}{versioned(f'/brand/{og_image}.jpg')}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{esc(og_title or title)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@aloki_alok">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/brand/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/brand/icon-180.png">
+<link rel="icon" href="{versioned('/favicon.ico')}" sizes="32x32">
+<link rel="icon" href="{versioned('/brand/icon.svg')}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{versioned('/brand/icon-180.png')}">
 <link rel="author" href="https://alokranjan.me/">
 <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>{preload}
 {links}
