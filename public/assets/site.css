@@ -186,6 +186,9 @@ section { scroll-margin-top: 88px; }
   .foot-cols { grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 719px) {
+  html { scroll-padding-top: 16px; }
+  section { scroll-margin-top: 16px; }
+  .nav { position: relative; background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .nav-in { gap: 4px 8px; padding-bottom: 8px; }
   .brand { margin-right: auto; }
   nav[aria-label="Main"] { order: 3; flex: 1 0 100%; margin: 0 -12px; overflow-x: auto; scrollbar-width: none; }
