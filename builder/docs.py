@@ -68,6 +68,7 @@ SECTIONS = [
     ('install', 'Install'),
     ('lint', 'Lint'),
     ('clients', 'Clients'),
+    ('auth', 'Auth'),
     ('eval', 'Eval'),
     ('fix', 'Fix'),
     ('test', 'Test'),
@@ -89,6 +90,12 @@ def clients_out():
     return '$ mctop clients https://learn.microsoft.com/api/mcp\n' + '\n'.join(
         lines[0:5] + ['  ...'] + lines[8:14] + ['  ...']
     )
+
+
+def auth_out():
+    lines = (RUNS / 'auth-github.txt').read_text().rstrip('\n').split('\n')
+    keep = [x for i, x in enumerate(lines) if i < 3 or ' fail ' in x or (i and ' fail ' in lines[i - 1])]
+    return '$ mctop auth https://api.githubcopilot.com/mcp/\n' + '\n'.join(keep[:3] + ['  ...'] + keep[3:])
 
 
 def eval_out():
@@ -269,6 +276,25 @@ def clients_section():
     )
 
 
+def auth_section():
+    return section(
+        'auth',
+        'mctop auth &lt;url&gt;',
+        'See whether clients can sign in.',
+        'auth reads a server\'s sign-in metadata the way a client does: '
+        'registration, PKCE, HTTPS, refresh tokens and the issuer check. '
+        'It ends with whether claude.ai can sign in on its own. It never registers a client or signs in.',
+        out(auth_out(), 'Auth output'),
+        terms(
+            [
+                ('pass', 'A client finds what it needs.'),
+                ('warn', 'Sign-in works, but a client loses something, such as refresh tokens or the issuer check.'),
+                ('fail', 'A client cannot sign in on its own. auth exits 1, so it can gate CI.'),
+            ]
+        ),
+    )
+
+
 def eval_section():
     return section(
         'eval',
@@ -409,6 +435,7 @@ BUILDERS = [
     install_section,
     lint_section,
     clients_section,
+    auth_section,
     eval_section,
     fix_section,
     test_section,

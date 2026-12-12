@@ -1,0 +1,18 @@
+https://api.githubcopilot.com/mcp/
+
+  pass  challenge           401 names its metadata: https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/
+  pass  protected-resource  protected resource metadata at https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/
+  pass  resource-match      resource is the server URL
+  pass  auth-server         authorization server metadata for https://github.com/login/oauth
+  warn  dcr                 no registration_endpoint, so clients cannot register themselves with DCR
+                            fix: offer RFC 7591 registration, or rely on client ID metadata documents
+  warn  cimd                client ID metadata documents not offered
+                            fix: set client_id_metadata_document_supported: true and accept an https client_id URL
+  fail  registration        a new client cannot register: no DCR and no usable client ID metadata documents
+                            fix: offer DCR or client ID metadata documents; otherwise every user must paste a client ID by hand
+  pass  pkce                PKCE S256 advertised
+  pass  https               token and authorization endpoints use HTTPS
+  pass  refresh             refresh_token grant and offline_access scope offered
+  pass  iss                 RFC 9207 iss returned with the code
+  fail  claude.ai           claude.ai cannot sign in on its own: it needs DCR or client ID metadata documents
+                            fix: fix the registration check above
