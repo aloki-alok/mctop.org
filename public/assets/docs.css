@@ -81,6 +81,7 @@ code, kbd { font-size: .88em; }
   .xp-fields { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); }
 }
 @media (max-width: 719px) {
+  .doc { scroll-margin-top: 16px; }
   .xp .tui-tools { display: block; padding: 10px; border-right: 0; border-bottom: 1px solid rgb(230 234 242 / .07); }
   .xp .tui-tools p.t-head:not(:first-child) { display: none; }
   .xp .tui-body, .xp-out { min-height: 0; }
