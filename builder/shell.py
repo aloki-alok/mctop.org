@@ -46,6 +46,7 @@ REDIRECTS = [
     ('/script/', '/docs/#call'),
     ('/test/', '/docs/#test'),
     ('/download/', '/docs/#install'),
+    ('/brand/og.png', '/brand/og.jpg'),
 ]
 
 

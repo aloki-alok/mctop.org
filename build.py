@@ -228,7 +228,7 @@ def sitemap():
 def redirects():
     lines = []
     for old, new in shell.REDIRECTS:
-        lines += [f'{old} {new} 301', f'{old.rstrip("/")} {new} 301']
+        lines += [f'{form} {new} 301' for form in dict.fromkeys([old, old.rstrip('/')])]
     return '\n'.join(lines) + '\n'
 
 

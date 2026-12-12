@@ -6,3 +6,4 @@
 /test /docs/#test 301
 /download/ /docs/#install 301
 /download /docs/#install 301
+/brand/og.png /brand/og.jpg 301
