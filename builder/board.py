@@ -186,5 +186,15 @@ def page(close):
 {close}'''
 
 
+def ran_on():
+    days = sorted({r['ran_at'][:10] for *_, r in load()})
+    if len(days) == 1:
+        day = days[0]
+        y, m, d = day.split('-')
+        months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+        return f'Agent runs on {int(d)} {months[int(m) - 1]} {y}. A run passes only when the agent calls the right tools and gives the right answer.'
+    return 'Agent run dates are in the leaderboard results. A run passes only when the agent calls the right tools and gives the right answer.'
+
+
 def home_heat():
     return heat(load())

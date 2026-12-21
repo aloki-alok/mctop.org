@@ -88,11 +88,7 @@ def install(hero=False):
         f'<button role="tab" type="button" aria-selected="{str(i == 0).lower()}" data-cmd="{esc(c)}">{n}</button>'
         for i, (n, c) in enumerate(INSTALLS)
     )
-    tablist = (
-        ''
-        if hero
-        else f'<div class="inst-tabs" role="tablist" aria-label="Install with">{tabs}</div>'
-    )
+    tablist = f'<div class="inst-tabs" role="tablist" aria-label="Install with">{tabs}</div>'
     link = (
         f'<a class="btn btn-ghost inst-star" href="{REPO}">{GH}Star on GitHub</a>'
         if hero
@@ -109,9 +105,8 @@ def install(hero=False):
 def close(title, art='/img/valley.jpg'):
     return (
         f'  <section class="close" id="install" aria-labelledby="close-title">\n'
-        f'    <img class="close-art" src="{art}" alt="" width="1536" height="1024" loading="lazy">\n'
         f'    <div class="close-in">\n'
-        f'      <h2 id="close-title" class="reveal">{title}</h2>\n'
+        f'      <h2 id="close-title">{title}</h2>\n'
         f'      {install()}\n'
         f'    </div>\n'
         f'  </section>'
@@ -125,6 +120,17 @@ def nav(current):
     )
     items += f'<li class="wide"><a href="{CHANGELOG}">Changelog</a></li>'
     install_to = '#install' if current == '/' else '/docs/#install'
+    if current == '/':
+        return (
+            '<div class="spine" aria-hidden="true"><span>mctop, one go binary, mit</span></div>\n'
+            '<header class="nav" id="top">\n'
+            '  <div class="nav-in">\n'
+            '    <a class="brand" href="/" aria-label="mctop home">mctop</a>\n'
+            f'    <nav aria-label="Main"><ul class="links">{items}'
+            f'<li><a href="{REPO}">GitHub</a></li></ul></nav>\n'
+            '  </div>\n'
+            '</header>'
+        )
     return (
         f'<header class="nav" id="top">\n'
         f'  <div class="nav-in">\n'
@@ -144,7 +150,7 @@ def foot():
   <div class="foot-in">
     <div class="foot-cols">
       <div class="foot-brand">
-        <p>A terminal client for MCP servers. Lint, eval, fix and test from your shell.</p>
+        <p>One Go binary that lints, tests, and evals MCP servers from your shell.</p>
         <p class="ver">Latest release: <a href="{REPO}/releases/tag/{tag}">{tag}, {day.day} {day:%b %Y}</a></p>
         <p class="ver">MIT license</p>
       </div>
@@ -245,6 +251,18 @@ def write(path, title, desc, main, css=(), js=(), preload_img=None, **kw):
         + foot()
         + '\n</body>\n</html>\n'
     )
+    if path == '/':
+        doc = doc.replace('<body>', '<body class="home">', 1)
+        doc = doc.replace(
+            '<meta name="theme-color" content="#eceef1">',
+            '<meta name="theme-color" content="#fbfaf7">',
+            1,
+        )
+        doc = doc.replace(
+            '<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>',
+            '<link rel="preload" href="/fonts/HostGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>',
+            1,
+        )
     dest = (
         OUT / '404.html'
         if path == '/404.html'

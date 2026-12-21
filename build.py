@@ -20,7 +20,7 @@ LICENSE = f'{shell.REPO}/blob/main/LICENSE'
 FAQ = [
     (
         'What is mctop?',
-        "mctop is a free, open source terminal client for MCP servers. It lints a server's tools, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.",
+        'mctop is one free, open source Go binary. It lints an MCP server with no API key, checks clients and sign-in, tests the contract in CI, and evals how often a model picks the right tool.',
     ),
     (
         'Do I need an API key?',
@@ -98,7 +98,7 @@ def home_nodes():
             'applicationCategory': 'DeveloperApplication',
             'operatingSystem': 'macOS, Linux, Windows',
             'softwareVersion': tag.removeprefix('v'),
-            'description': "A terminal client for MCP servers. It lints a server's tools, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.",
+            'description': 'One Go binary that lints, tests, and evals MCP servers. Lint needs no API key.',
             'downloadUrl': f'{SITE}/install',
             'license': LICENSE,
             'isAccessibleForFree': True,
@@ -166,29 +166,33 @@ def faq_html():
 
 
 def home():
+    tabs, panels = parts.demo()
     main = (
         (HERE / 'home.html')
         .read_text()
-        .replace('%STORY%', parts.story())
-        .replace('%CLIENTS%', parts.clients())
-        .replace('%INSTALL_STAR%', shell.install(hero=True))
+        .replace('%CARDS%', parts.cards())
+        .replace('%DOCK%', parts.dock())
+        .replace('%DEMO_TABS%', tabs)
+        .replace('%DEMO_PANELS%', panels)
+        .replace('%PROOF%', parts.proof())
+        .replace('%JOBS%', parts.jobs())
+        .replace('%COMPARE%', parts.compare())
+        .replace('%BOARD_DATE%', board.ran_on())
         .replace('%HEAT%', board.home_heat())
         .replace('%FAQ%', faq_html())
-        .replace('%REPLAY%', shell.REPLAY)
         + '\n'
         + shell.close('Start with lint. It needs no API key.')
     )
     return shell.write(
         '/',
-        'mctop: lint, test and fix MCP servers for AI agents',
-        'Free, open source CLI for MCP servers: lint the tools, measure how often real models use them right, '
-        'fix the descriptions they trip on, and test in CI.',
+        'mctop: lint, test, and eval MCP servers',
+        'One Go binary that lints, tests, and evals any MCP server. Lint needs no API key. '
+        'Then check clients, fail CI on drift, and measure how often a model picks the right tool.',
         main,
         css=['home.css'],
         js=['home.js'],
-        preload_img='/img/riso.jpg',
-        og_title='mctop: test and fix your MCP server for AI agents',
-        og_desc='Lint, eval, fix and test any MCP server from your shell. Free and open source.',
+        og_title='mctop: lint, test, and eval MCP servers',
+        og_desc='One Go binary. Lint any MCP server with no API key, then test and eval it from your shell.',
         extra=ld(home_nodes()),
     )
 
@@ -202,7 +206,7 @@ def write_text(name, text):
 def llms():
     return f"""# mctop
 
-> mctop is a free, open source terminal client for MCP servers. It lints a server's tools, checks which MCP clients will cut them short, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.
+> mctop is one free, open source Go binary. It lints an MCP server's tools with no API key, checks which MCP clients will cut them short, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.
 
 ## Docs
 

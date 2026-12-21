@@ -67,7 +67,7 @@ jobs:
       - name: Verify live
         run: |
           live() {
-            curl -sf https://mctop.org/ | grep -q 'terminal client' &&
+            curl -sf https://mctop.org/ | grep -q 'Make AI agents actually' &&
             curl -sf https://mctop.org/docs/ | grep -q 'Every mctop command' &&
             curl -sf https://mctop.org/install | head -1 | grep -qx '#!/bin/sh' &&
             curl -sf https://mctop.org/leaderboard/ | grep -q 'Can an agent finish the job' &&
