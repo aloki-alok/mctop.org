@@ -99,13 +99,8 @@ KEYS = [
 ]
 
 
-def frame(art, inner, cls=''):
-    return (
-        f'  <div class="frame page-frame drift {cls}">\n'
-        f'    <img class="frame-art" src="{art}" alt="" width="1536" height="1024" fetchpriority="high">\n'
-        f'{inner}\n'
-        f'  </div>'
-    )
+def frame(inner, cls=''):
+    return f'  <div class="panel page-frame {cls}">\n{inner}\n  </div>'
 
 
 def fields(rows):
@@ -140,7 +135,7 @@ def detail(tool):
         for n, t, req, d in tool['args']
     )
     return (
-        f'<p class="xp-name">{tool["name"]}</p><p class="xp-desc">{esc(tool["desc"])}</p>'
+        f'<p class="xp-name">{esc(tool["name"])}</p><p class="xp-desc">{esc(tool["desc"])}</p>'
         f'<p class="xp-gh">arguments</p>{args}'
     )
 
@@ -189,14 +184,12 @@ def not_found():
         ('GitHub', REPO),
     ]
     items = ''.join(
-        f'<li><a class="btn btn-paper" href="{u}">{n}</a></li>' for n, u in links
+        f'<li><a class="btn btn-ghost" href="{u}">{n}</a></li>' for n, u in links
     )
-    return '\n'.join(
-        [
-            '  <section class="phero" aria-labelledby="hero-title">\n'
-            '    <h1 id="hero-title">This page is not here.</h1>\n'
-            '    <p class="lede">It moved, or it never existed. Pick up from one of these.</p>\n'
-            '  </section>',
-            frame('/img/fix.jpg', f'    <ul class="nf-links">{items}</ul>', 'frame-nf'),
-        ]
+    return (
+        '  <section class="phero" aria-labelledby="hero-title">\n'
+        '    <h1 id="hero-title">This page is not here.</h1>\n'
+        '    <p class="lede">It moved, or it never existed. Pick up from one of these.</p>\n'
+        f'    <ul class="nf-links">{items}</ul>\n'
+        '  </section>'
     )

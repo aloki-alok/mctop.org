@@ -23,16 +23,28 @@
     <p class="demo-note">Also in the same binary: <a href="/docs/#explore">mctop &lt;url&gt;</a> opens the TUI, and <a href="/docs/#call">mctop ls</a> and <a href="/docs/#call">mctop call</a> script a server.</p>
   </section>
 
-  <section class="proof" aria-labelledby="proof-title">
+  <section class="seen" id="servers" aria-labelledby="seen-title">
+    <div class="sec-head">
+      <h2 id="seen-title">What lint finds on servers you know</h2>
+      <p>Five saved lint runs. Open a server to read the score, the token cost, and the findings with their fixes.</p>
+    </div>
+    <div class="seen-tabs" role="tablist" aria-label="Server">
+        %SEEN_TABS%
+    </div>
+    <div class="seen-stage">
+        %SEEN_PANELS%
+    </div>
+  </section>
+
+  <section class="proof" id="proof" aria-labelledby="proof-title">
     <h2 id="proof-title">What lint found on 19 public servers</h2>
-    <p>%PROOF%</p>
-    <p class="src">From the lint runs saved in this site's <code>data/servers</code> files, committed 12 Dec 2026. <a href="/leaderboard/#lint-scores">Open the scores</a>.</p>
+    %PROOF%
   </section>
 
   <section class="jobs" id="how" aria-labelledby="how-title">
     <div class="sec-head">
       <h2 id="how-title">Four commands, in the order to run them</h2>
-      <p>Start with lint. It needs no model. Add a key only when you want eval or fix.</p>
+      <p>Start by opening the server. Lint needs no model. Add a key only when you want eval or fix.</p>
     </div>
     %JOBS%
   </section>
@@ -44,6 +56,15 @@
     </div>
     %COMPARE%
     <p class="src">Inspector facts from its README and CLI docs. MCPJam facts from its README and CLI overview. Read 21 Dec 2026. A blank cell means that README did not document the check, not that the tool cannot grow it.</p>
+  </section>
+
+  <section class="mcp" id="mcp" aria-labelledby="mcp-title">
+    <div class="sec-head">
+      <p class="cmd"><span>$</span> mctop mcp</p>
+      <h2 id="mcp-title">Let your agent run the checks</h2>
+      <p>mctop mcp serves inspect, lint, call, test, eval, and fix as MCP tools, so a coding agent can check the server it is building.</p>
+    </div>
+    %MCP%
   </section>
 
   <section class="board" id="leaderboard" aria-labelledby="board-title">

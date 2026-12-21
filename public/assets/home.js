@@ -1,58 +1,53 @@
 import { q, qa } from "./site.js";
 
 function cards() {
-  const all = qa("[data-card]");
-  if (!all.length) return;
+  const hits = qa("[data-card]");
+  if (!hits.length) return;
 
-  function open(card) {
-    all.forEach((item) => {
-      const on = item === card;
-      item.classList.toggle("open", on);
+  function open(hit) {
+    hits.forEach((item) => {
+      const on = item === hit;
+      item.closest(".card").classList.toggle("open", on);
       item.setAttribute("aria-expanded", String(on));
     });
   }
 
-  all.forEach((card) => {
-    card.addEventListener("click", () => open(card));
-    card.addEventListener("focus", () => open(card));
+  hits.forEach((hit) => {
+    const card = hit.closest(".card");
+    hit.addEventListener("click", () => open(hit));
+    hit.addEventListener("focus", () => open(hit));
     card.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "mouse") open(card);
-    });
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        open(card);
-      }
+      if (e.pointerType === "mouse") open(hit);
     });
   });
 }
 
-function demo() {
-  const tabs = qa("[data-demo]");
-  const panels = qa("[data-panel]");
+function tabs(listSel, tabSel, panelSel, key) {
+  const tabs = qa(tabSel);
+  const panels = qa(panelSel);
   if (!tabs.length) return;
 
-  function show(key) {
+  function show(id) {
     tabs.forEach((tab) => {
-      const on = tab.dataset.demo === key;
+      const on = tab.dataset[key] === id;
       tab.setAttribute("aria-selected", String(on));
       tab.tabIndex = on ? 0 : -1;
     });
     panels.forEach((panel) => {
-      const on = panel.dataset.panel === key;
+      const on = panel.dataset[key === "demo" ? "panel" : "seenPanel"] === id;
       panel.classList.toggle("is-on", on);
       panel.hidden = !on;
     });
   }
 
-  tabs.forEach((tab) => tab.addEventListener("click", () => show(tab.dataset.demo)));
-  q(".demo-tabs").addEventListener("keydown", (e) => {
+  tabs.forEach((tab) => tab.addEventListener("click", () => show(tab.dataset[key])));
+  q(listSel).addEventListener("keydown", (e) => {
     const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!move) return;
     e.preventDefault();
     const i = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
     const next = tabs[(i + move + tabs.length) % tabs.length];
-    show(next.dataset.demo);
+    show(next.dataset[key]);
     next.focus();
   });
 }
@@ -67,5 +62,6 @@ function copyLabel() {
 }
 
 cards();
-demo();
+tabs(".demo-tabs", "[data-demo]", "[data-panel]", "demo");
+tabs(".seen-tabs", "[data-seen]", "[data-seen-panel]", "seen");
 copyLabel();

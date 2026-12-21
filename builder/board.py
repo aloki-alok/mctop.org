@@ -135,7 +135,7 @@ def server(key, name, url, scope, r, ms):
     n = sum(s['runs'] for s in r['stats'])
     return f'''  <section class="srv" id="{key}" aria-labelledby="{key}-title">
     <div class="srv-copy">
-      <h2 id="{key}-title" class="reveal">{esc(name)}</h2>
+      <h2 id="{key}-title">{esc(name)}</h2>
       <p>Tasks: {esc(scope)}. {p} of {n} runs passed.</p>
       <a class="text-link" href="{url}">About this server</a>
     </div>
@@ -157,12 +157,12 @@ def page(close):
         '<span class="ln"><span class="o-dim">$</span> OPENROUTER_API_KEY=... ./leaderboard/run.sh</span>'
     )
     return f'''  <section class="phero board-hero" aria-labelledby="hero-title">
-    <h1 id="hero-title" class="reveal">How well do MCP servers work for agents?</h1>
-    <p class="lede reveal">Two measures for well-known servers: how often a real agent finishes the job, and how the tool list scores on lint. Every number comes from a run you can repeat.</p>
+    <h1 id="hero-title">How well do MCP servers work for agents?</h1>
+    <p class="lede">Two measures for well-known servers: how often a real agent finishes the job, and how the tool list scores on lint. Every number comes from a run you can repeat.</p>
   </section>
 
   <section class="phero board-hero board-agents" id="agents" aria-labelledby="agents-title">
-    <h2 id="agents-title" class="reveal">Can an agent finish the job?</h2>
+    <h2 id="agents-title">Can an agent finish the job?</h2>
 {heat(results, link_rows=True)}
     <p class="heat-note">A run passes only when the agent calls the right tools and gives the right answer. For a write, mctop then reads GitHub to check the change happened. {runs} runs per task and model, ${spent:.2f} in model cost.</p>
   </section>
@@ -173,11 +173,10 @@ def page(close):
 
   <section class="rerun" aria-labelledby="rerun-title">
     <div class="sec-head">
-      <h2 id="rerun-title" class="reveal">Rerun it yourself.</h2>
+      <h2 id="rerun-title">Rerun it yourself.</h2>
       <p>Lint needs no key: run <code>mctop lint &lt;url&gt;</code> on any server above. The agent runs use <code>mctop eval</code> on each server's task file through OpenRouter, and stop once they have spent $25.</p>
     </div>
-    <div class="frame page-frame drift">
-      <img class="frame-art" src="/img/night.jpg" alt="" width="1536" height="1024" loading="lazy">
+    <div class="panel">
       <pre class="term">{rerun}</pre>
     </div>
     <p class="rerun-note">The GitHub tasks need <code>gh</code> logged in, and they write to <a href="https://github.com/aloki-alok/mctop-leaderboard-sandbox">a sandbox repo</a>. Point them at your own copy first. Task files, results and the script live in <a href="{LB_TREE.replace('/blob/', '/tree/')}">leaderboard/</a>.</p>

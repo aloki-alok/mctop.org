@@ -86,32 +86,23 @@ def lint_out():
 
 
 def clients_out():
-    lines = (RUNS / 'clients-mslearn.txt').read_text().split('\n')
-    return '$ mctop clients https://learn.microsoft.com/api/mcp\n' + '\n'.join(
-        lines[0:5] + ['  ...'] + lines[8:14] + ['  ...']
+    return (
+        '$ mctop clients https://learn.microsoft.com/api/mcp\n'
+        + (RUNS / 'clients-mslearn.txt').read_text().rstrip('\n')
     )
 
 
 def auth_out():
-    lines = (RUNS / 'auth-github.txt').read_text().rstrip('\n').split('\n')
-    keep = [x for i, x in enumerate(lines) if i < 3 or ' fail ' in x or (i and ' fail ' in lines[i - 1])]
-    return '$ mctop auth https://api.githubcopilot.com/mcp/\n' + '\n'.join(keep[:3] + ['  ...'] + keep[3:])
+    return (
+        '$ mctop auth https://api.githubcopilot.com/mcp/\n'
+        + (RUNS / 'auth-github.txt').read_text().rstrip('\n')
+    )
 
 
 def eval_out():
-    lines = (RUNS / 'eval-svelte.txt').read_text().split('\n')
-    table = [
-        x
-        for x in lines
-        if x.startswith(('task ', 'playground-share  openai', 'autofix-check  openai'))
-        and 'run ' not in x
-    ]
-    fails = [x for x in lines if x.strip().startswith('FAIL')]
     return (
         '$ mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini\n'
-        + '\n'.join(table)
-        + '\n'
-        + '\n'.join([fails[0], fails[2], '  ...'])
+        + (RUNS / 'eval-svelte.txt').read_text().rstrip('\n')
     )
 
 
@@ -381,7 +372,7 @@ def explore_section():
         'Open any server and try its tools.',
         "Browse a server's tools, resources and prompts, fill in a tool's arguments, run it, "
         'and read the result as fields and tables. Try it here: pick a tool and call it.',
-        frame('/img/lint.jpg', explorer(), 'frame-xp').strip(),
+        frame(explorer(), 'frame-xp').strip(),
         keys_inline(),
     )
 
@@ -449,8 +440,8 @@ BUILDERS = [
 def docs(close):
     hero = (
         '  <section class="phero docs-hero" aria-labelledby="hero-title">\n'
-        '    <h1 id="hero-title" class="reveal">Every mctop command, with real output.</h1>\n'
-        '    <p class="lede reveal">Install it, then lint, check, measure, fix and test any MCP server from your shell.</p>\n'
+        '    <h1 id="hero-title">Every mctop command, with real output.</h1>\n'
+        '    <p class="lede">Install it, then lint, check, measure, fix and test any MCP server from your shell.</p>\n'
         '  </section>'
     )
     body = '\n'.join(build() for build in BUILDERS)

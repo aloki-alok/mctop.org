@@ -75,6 +75,17 @@ def host(url):
     return url.removeprefix('https://').rstrip('/')
 
 
+def score_level(score):
+    n = int(score)
+    if n >= 97:
+        return 'p-full'
+    if n >= 93:
+        return 'p-high'
+    if n >= 89:
+        return 'p-mid'
+    return 'p-low'
+
+
 def row(r):
     sev = Counter(f['severity'] for f in r['findings'])
     found = ', '.join(
@@ -87,10 +98,11 @@ def row(r):
         for b in c['breaks']
     )
     limit_list = f'<ul class="ls-limits">{limits}</ul>' if limits else ''
+    heat = score_level(r['score'])
     return f"""      <details class="ls-row" id="ls-{r['key']}">
         <summary>
           <span class="ls-name"><b>{esc(r['name'])}</b><span>{esc(host(r['url']))}</span></span>
-          <span class="ls-score" aria-label="score">{r['score']}</span>
+          <span class="ls-score {heat}" aria-label="score {r['score']}">{r['score']}</span>
           <span class="ls-num"><span class="ls-k">tools</span> {r['tools']}</span>
           <span class="ls-num"><span class="ls-k">tokens per turn</span> {r['tokens']:,}</span>
           <span class="ls-num"><span class="ls-k">findings</span> {found}</span>
@@ -108,7 +120,7 @@ def section():
     )
     return f"""  <section class="lint-scores" id="lint-scores" aria-labelledby="ls-title">
     <div class="sec-head">
-      <h2 id="ls-title" class="reveal">How {len(rows)} public servers score on lint.</h2>
+      <h2 id="ls-title">How {len(rows)} public servers score on lint.</h2>
       <p>{summary(rows)} Open a row for every finding and its fix, or <a href="{JSON_PATH}">get the data as JSON</a>.</p>
     </div>
     <div class="ls-table">

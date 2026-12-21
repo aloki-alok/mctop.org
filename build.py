@@ -167,6 +167,7 @@ def faq_html():
 
 def home():
     tabs, panels = parts.demo()
+    seen_tabs, seen_panels = parts.seen()
     main = (
         (HERE / 'home.html')
         .read_text()
@@ -174,9 +175,12 @@ def home():
         .replace('%DOCK%', parts.dock())
         .replace('%DEMO_TABS%', tabs)
         .replace('%DEMO_PANELS%', panels)
-        .replace('%PROOF%', parts.proof())
+        .replace('%SEEN_TABS%', seen_tabs)
+        .replace('%SEEN_PANELS%', seen_panels)
+        .replace('%PROOF%', parts.findings_board())
         .replace('%JOBS%', parts.jobs())
         .replace('%COMPARE%', parts.compare())
+        .replace('%MCP%', parts.mcp())
         .replace('%BOARD_DATE%', board.ran_on())
         .replace('%HEAT%', board.home_heat())
         .replace('%FAQ%', faq_html())
@@ -308,7 +312,6 @@ built = [
         'The page you are looking for does not exist.',
         pages.not_found(),
         css=['docs.css'],
-        preload_img='/img/fix.jpg',
     ),
     write_text(lintboard.JSON_PATH.lstrip('/'), lintboard.json_export()),
     write_text('llms.txt', llms()),
