@@ -170,7 +170,8 @@ def home():
     main = (
         (HERE / 'home.html')
         .read_text()
-        .replace('%INSTALL_STAR%', shell.install(hero=True))
+        .replace('%CARDS%', parts.cards())
+        .replace('%DOCK%', parts.dock())
         .replace('%DEMO_TABS%', tabs)
         .replace('%DEMO_PANELS%', panels)
         .replace('%PROOF%', parts.proof())

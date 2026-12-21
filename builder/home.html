@@ -1,19 +1,26 @@
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <h1 id="hero-title">Lint, test, and eval any MCP server</h1>
-      <p class="lede">mctop is one Go binary. Lint scores a server's tools with no API key. Then check clients and sign-in, fail CI when the contract drifts, and measure how often a model picks the right tool.</p>
-      %INSTALL_STAR%
-      <p class="free">Free and open source. macOS, Linux, and Windows builds. <a href="/docs/">Read the docs</a>.</p>
+    <div class="head">
+      <h1 id="hero-title"><span class="ln">Make AI agents</span><span class="ln">actually <span class="hl">pick</span> <span class="u">your tools.</span></span></h1>
+      <p class="sub"><b>mctop</b> lints, tests, and evals any MCP server, and shows you what each tool costs an agent on every turn. Lint needs no API key.</p>
     </div>
-    <div class="demo" id="demo">
-      <div class="demo-tabs" role="tablist" aria-label="mctop commands">
+    <div class="cards" id="cards">
+        %CARDS%
+    </div>
+    %DOCK%
+  </section>
+
+  <section class="demo" id="demo" aria-labelledby="demo-title">
+    <div class="sec-head">
+      <h2 id="demo-title">Run the same checks from your shell</h2>
+      <p>lint needs no API key. clients, auth, and test also run without a model. eval and fix call a model.</p>
+    </div>
+    <div class="demo-tabs" role="tablist" aria-label="mctop commands">
         %DEMO_TABS%
-      </div>
-      <div class="demo-stage">
-        %DEMO_PANELS%
-      </div>
-      <p class="demo-note">Also in the same binary: <a href="/docs/#explore">mctop &lt;url&gt;</a> opens the TUI, and <a href="/docs/#call">mctop ls</a> and <a href="/docs/#call">mctop call</a> script a server.</p>
     </div>
+    <div class="demo-stage">
+        %DEMO_PANELS%
+    </div>
+    <p class="demo-note">Also in the same binary: <a href="/docs/#explore">mctop &lt;url&gt;</a> opens the TUI, and <a href="/docs/#call">mctop ls</a> and <a href="/docs/#call">mctop call</a> script a server.</p>
   </section>
 
   <section class="proof" aria-labelledby="proof-title">
@@ -24,7 +31,7 @@
 
   <section class="jobs" id="how" aria-labelledby="how-title">
     <div class="sec-head">
-      <h2 id="how-title">Run the checks in the order they pay off</h2>
+      <h2 id="how-title">Four commands, in the order to run them</h2>
       <p>Start with lint. It needs no model. Add a key only when you want eval or fix.</p>
     </div>
     %JOBS%

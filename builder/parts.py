@@ -68,6 +68,74 @@ def clip(name, keep):
     return '\n'.join(lines[:keep] + ['...'])
 
 
+CARD_BREAK = {
+    'get-documentation': ('get-', 'documentation'),
+    'list-sections': ('list-', 'sections'),
+    'playground-link': ('playground-', 'link'),
+    'svelte-autofixer': ('svelte-', 'autofixer'),
+}
+
+
+def cards():
+    lint = json.loads((SERVERS / 'svelte-lint.json').read_text())
+    by_tool = {}
+    for finding in lint['findings']:
+        by_tool.setdefault(finding['tool'], []).append(finding)
+    articles = []
+    names = list(CARD_BREAK)
+    for i, name in enumerate(names):
+        findings = by_tool[name]
+        open_ = i == len(names) - 1
+        left, right = CARD_BREAK[name]
+        dots = ''.join(
+            f'<i class="{esc(f["severity"])}"></i>' for f in findings
+        )
+        items = ''.join(
+            '<div class="f">'
+            f'<div class="r"><span class="sev {esc(f["severity"])}">{esc(f["severity"])}</span>'
+            f'<span class="nm">{esc(f["rule"])}</span></div>'
+            f'<p>{esc(f["message"])}</p>'
+            f'<p class="fix"><b>Fix:</b> {esc(f["fix"])}</p>'
+            '</div>'
+            for f in findings
+        )
+        n = len(findings)
+        articles.append(
+            f'<article class="card{" open" if open_ else ""}" data-card="{i}" tabindex="0" '
+            f'aria-expanded="{str(open_).lower()}">'
+            f'<div class="top"><span class="num">0{i + 1} / 04</span><span class="plus" aria-hidden="true">+</span></div>'
+            f'<h2><span>{esc(left)}</span><span>{esc(right)}</span></h2>'
+            f'<div class="tok"><b>{lint["tool_tokens"][name]:,}</b><span>tokens/turn</span></div>'
+            f'<div class="dots" aria-hidden="true">{dots}</div>'
+            f'<div class="fx"><h3>{n} finding{"s" if n != 1 else ""}</h3>{items}</div>'
+            f'</article>'
+        )
+    return '\n        '.join(articles)
+
+
+def dock():
+    first = 'curl -fsSL https://mctop.org/install | sh'
+    tabs = ''.join(
+        f'<button type="button" role="tab" aria-selected="{str(i == 0).lower()}" data-cmd="{esc(cmd)}">{esc(name)}</button>'
+        for i, (name, cmd) in enumerate(
+            [
+                ('curl', first),
+                ('brew', 'brew install aloki-alok/tap/mctop'),
+                ('go', 'go install github.com/aloki-alok/mctop@latest'),
+            ]
+        )
+    )
+    return (
+        f'<div class="dock" data-install>'
+        f'<span class="lbl">Install</span>'
+        f'<div class="seg" role="tablist" aria-label="Install with">{tabs}</div>'
+        f'<code><span class="p">$</span> <span data-inst-code>{esc(first)}</span></code>'
+        f'<span class="note">mcp.svelte.dev/mcp scores 87/100</span>'
+        f'<button class="copy" type="button" data-copy="{esc(first)}" aria-label="Copy the install command">Copy</button>'
+        f'</div>'
+    )
+
+
 def demo():
     tabs = []
     panels = []

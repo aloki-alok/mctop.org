@@ -1,5 +1,32 @@
 import { q, qa } from "./site.js";
 
+function cards() {
+  const all = qa("[data-card]");
+  if (!all.length) return;
+
+  function open(card) {
+    all.forEach((item) => {
+      const on = item === card;
+      item.classList.toggle("open", on);
+      item.setAttribute("aria-expanded", String(on));
+    });
+  }
+
+  all.forEach((card) => {
+    card.addEventListener("click", () => open(card));
+    card.addEventListener("focus", () => open(card));
+    card.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") open(card);
+    });
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open(card);
+      }
+    });
+  });
+}
+
 function demo() {
   const tabs = qa("[data-demo]");
   const panels = qa("[data-panel]");
@@ -30,4 +57,15 @@ function demo() {
   });
 }
 
+function copyLabel() {
+  const btn = q(".dock .copy");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    btn.textContent = "Copied";
+    setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+  });
+}
+
+cards();
 demo();
+copyLabel();

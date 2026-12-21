@@ -120,6 +120,17 @@ def nav(current):
     )
     items += f'<li class="wide"><a href="{CHANGELOG}">Changelog</a></li>'
     install_to = '#install' if current == '/' else '/docs/#install'
+    if current == '/':
+        return (
+            '<div class="spine" aria-hidden="true"><span>mctop, one go binary, mit</span></div>\n'
+            '<header class="nav" id="top">\n'
+            '  <div class="nav-in">\n'
+            '    <a class="brand" href="/" aria-label="mctop home">mctop</a>\n'
+            f'    <nav aria-label="Main"><ul class="links">{items}'
+            f'<li><a href="{REPO}">GitHub</a></li></ul></nav>\n'
+            '  </div>\n'
+            '</header>'
+        )
     return (
         f'<header class="nav" id="top">\n'
         f'  <div class="nav-in">\n'
@@ -240,6 +251,18 @@ def write(path, title, desc, main, css=(), js=(), preload_img=None, **kw):
         + foot()
         + '\n</body>\n</html>\n'
     )
+    if path == '/':
+        doc = doc.replace('<body>', '<body class="home">', 1)
+        doc = doc.replace(
+            '<meta name="theme-color" content="#eceef1">',
+            '<meta name="theme-color" content="#fbfaf7">',
+            1,
+        )
+        doc = doc.replace(
+            '<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>',
+            '<link rel="preload" href="/fonts/HostGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>',
+            1,
+        )
     dest = (
         OUT / '404.html'
         if path == '/404.html'
