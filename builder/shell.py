@@ -88,11 +88,7 @@ def install(hero=False):
         f'<button role="tab" type="button" aria-selected="{str(i == 0).lower()}" data-cmd="{esc(c)}">{n}</button>'
         for i, (n, c) in enumerate(INSTALLS)
     )
-    tablist = (
-        ''
-        if hero
-        else f'<div class="inst-tabs" role="tablist" aria-label="Install with">{tabs}</div>'
-    )
+    tablist = f'<div class="inst-tabs" role="tablist" aria-label="Install with">{tabs}</div>'
     link = (
         f'<a class="btn btn-ghost inst-star" href="{REPO}">{GH}Star on GitHub</a>'
         if hero
@@ -109,9 +105,8 @@ def install(hero=False):
 def close(title, art='/img/valley.jpg'):
     return (
         f'  <section class="close" id="install" aria-labelledby="close-title">\n'
-        f'    <img class="close-art" src="{art}" alt="" width="1536" height="1024" loading="lazy">\n'
         f'    <div class="close-in">\n'
-        f'      <h2 id="close-title" class="reveal">{title}</h2>\n'
+        f'      <h2 id="close-title">{title}</h2>\n'
         f'      {install()}\n'
         f'    </div>\n'
         f'  </section>'
@@ -144,7 +139,7 @@ def foot():
   <div class="foot-in">
     <div class="foot-cols">
       <div class="foot-brand">
-        <p>A terminal client for MCP servers. Lint, eval, fix and test from your shell.</p>
+        <p>One Go binary that lints, tests, and evals MCP servers from your shell.</p>
         <p class="ver">Latest release: <a href="{REPO}/releases/tag/{tag}">{tag}, {day.day} {day:%b %Y}</a></p>
         <p class="ver">MIT license</p>
       </div>

@@ -32,6 +32,6 @@ Safari and WebKit stall on `wrangler dev`, because the security policy upgrades 
 ## Design rules
 
 - Cool grey paper (#eceef1, #f7f8fa), cobalt ink (#1d3f7c) and one orange accent (#df6a22). Orange text is #a8470f. Code sits on one night surface (#0f1a33).
-- Instrument Serif for headlines, Instrument Sans for text, JetBrains Mono only for code and numbers.
+- Instrument Sans for home headlines and text, Instrument Serif for docs and leaderboard headlines, JetBrains Mono only for code and numbers.
 - Numbers on the site come from real runs saved in `data/`. No "recorded on" footnotes.
 - No inline `style=` attributes and no inline scripts: the security policy blocks them.

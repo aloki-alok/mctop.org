@@ -1,124 +1,186 @@
 import json
 import pathlib
+import re
 
-ICONS = json.loads(pathlib.Path(__file__).with_name('icons.json').read_text())
+from docs import out
+from shell import esc
 
+RUNS = pathlib.Path(__file__).resolve().parent.parent / 'data'
+SERVERS = RUNS / 'servers'
 
-def dots(lit, total=20, tone=''):
-    cells = ''.join(
-        '<i class="on"></i>' if k < lit else '<i></i>' for k in range(total)
-    )
-    return f'<span class="dm {tone}">{cells}</span>'
-
-
-STEPS = [
+DEMOS = [
     (
         'lint',
-        '/img/lint2.jpg',
-        'See your tools the way an agent reads them.',
-        'Scores names, descriptions and schemas, and counts the tokens each tool costs on every turn. No model, no key.',
-        '<span class="o-dim">Svelte MCP, 4 tools</span>\nscore <b>87/100</b>, about 5662 tokens per turn\n'
-        '<span class="o-warn">medium</span>  heavy-tool  svelte-autofixer\n        costs about 1513 tokens every turn',
+        'lint',
+        'mctop lint https://mcp.svelte.dev/mcp',
+        'lint-svelte.txt',
+        'No API key. Scores names, descriptions, schemas, and the tokens each tool costs on every turn.',
+    ),
+    (
+        'clients',
+        'clients',
+        'mctop clients https://learn.microsoft.com/api/mcp',
+        'clients-mslearn.txt',
+        'Checks the server against the limits each client publishes. Unknown is never a pass.',
+    ),
+    (
+        'auth',
+        'auth',
+        'mctop auth https://api.githubcopilot.com/mcp/',
+        'auth-github.txt',
+        'Reads sign-in metadata the way a client does. It never registers a client or signs in.',
+    ),
+    (
+        'test',
+        'test',
+        'mctop test time.yaml',
+        'test-time.txt',
+        'A YAML contract. Exit 0 on pass, 1 on fail, so a renamed tool fails the build.',
     ),
     (
         'eval',
-        '/img/eval2.jpg',
-        'Watch real models pick the wrong tool.',
-        'Each task runs several times per model, so a failure that happens 1 time in 5 shows up as a number.',
-        '<span class="o-dim">Svelte MCP, gpt-5.4-mini, 5 runs</span>\nautofix-check  '
-        + dots(0, 5)
-        + '  <b>0/5</b>\n'
-        '<span class="o-bad">FAIL</span> wrong tool at step 1: called\nlist-sections instead of svelte-autofixer',
+        'eval',
+        'mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini',
+        'eval-svelte.txt',
+        'Runs a real model several times per task and reports the pass rate with a 95% range. Needs a model key.',
     ),
     (
         'fix',
-        '/img/fix2.jpg',
-        'Rewrite the description, and prove it worked.',
-        'mctop reruns every task on the rewrite and keeps it only when the pass rate rises clear of chance.',
-        '<span class="o-dim">Svelte MCP, gpt-5.4-mini, 20 runs</span>\nbefore  '
-        + dots(1)
-        + '   1/20\n'
-        'after   '
-        + dots(20, 20, 'ok')
-        + '  <b>20/20</b>\n<span class="o-ok">accepted</span>: saved to svelte-patch.json',
+        'fix',
+        'mctop fix svelte.yaml --model openai:openai/gpt-5.4-mini --runs 20',
+        'fix-svelte.txt',
+        'Proposes a rewrite, reruns the tasks, and keeps the patch only when the after range sits above the before range.',
     ),
 ]
 
-CLIENTS = [
-    ('Claude Code', 'claudecode', 'works', 20, 'Reads all of it.'),
-    ('Codex', 'codex', 'limit', 7, 'Reads the first 512 characters.'),
-    ('ChatGPT', 'openai', 'limit', 7, 'Reads the first 512 characters.'),
-    ('claude.ai', 'claude', 'unknown', 0, ''),
-    ('Messages API', 'anthropic', 'unknown', 0, ''),
-    ('VS Code', 'vscode', 'unknown', 0, ''),
-    ('Cursor', 'cursor', 'unknown', 0, ''),
-    ('Gemini CLI', 'geminicli', 'unknown', 0, ''),
-    ('Windsurf', 'windsurf', 'unknown', 0, ''),
-    ('Zed', 'zed', 'unknown', 0, ''),
-    ('Goose', 'goose', 'unknown', 0, ''),
+
+def clip(name, keep):
+    lines = (RUNS / 'runs' / name).read_text().rstrip('\n').split('\n')
+    if name == 'eval-svelte.txt':
+        start = next(i for i, line in enumerate(lines) if line.startswith('task '))
+        lines = lines[start:]
+    if name == 'fix-svelte.txt':
+        start = next(i for i, line in enumerate(lines) if line.startswith('before '))
+        lines = lines[start:]
+    lines = [re.sub(r' {2,}', '  ', line).rstrip() for line in lines]
+    if len(lines) <= keep:
+        return '\n'.join(lines)
+    return '\n'.join(lines[:keep] + ['...'])
+
+
+def demo():
+    tabs = []
+    panels = []
+    for i, (key, label, cmd, src, note) in enumerate(DEMOS):
+        on = i == 0
+        tabs.append(
+            f'<button type="button" role="tab" id="demo-{key}" aria-controls="panel-{key}" '
+            f'aria-selected="{str(on).lower()}" tabindex="{0 if on else -1}" data-demo="{key}">{label}</button>'
+        )
+        body = clip(src, 16 if key != 'fix' else 22)
+        panels.append(
+            f'<div class="demo-panel{" is-on" if on else ""}" role="tabpanel" id="panel-{key}" '
+            f'aria-labelledby="demo-{key}" data-panel="{key}"{"" if on else " hidden"}>'
+            f'<p class="demo-cmd">{esc(note)}</p>'
+            f'{out("$ " + cmd + chr(10) + body, label + " output")}'
+            f'</div>'
+        )
+    return '\n        '.join(tabs), '\n        '.join(panels)
+
+
+def proof():
+    urls = json.loads((SERVERS / 'urls.json').read_text())
+    no_schema_servers = 0
+    no_schema_tools = 0
+    heavy_servers = 0
+    heavy_tools = 0
+    for key in urls:
+        findings = json.loads((SERVERS / f'{key}-lint.json').read_text())['findings']
+        schema = [f for f in findings if f['rule'] == 'no-output-schema']
+        heavy = [f for f in findings if f['rule'] == 'heavy-tool']
+        if schema:
+            no_schema_servers += 1
+            no_schema_tools += len(schema)
+        if heavy:
+            heavy_servers += 1
+            heavy_tools += len(heavy)
+    n = len(urls)
+    return (
+        f'{no_schema_servers} of {n} servers have at least one tool with no outputSchema, '
+        f'{no_schema_tools} tools in total. {heavy_servers} servers have a tool that costs '
+        f'over 1,000 tokens on every agent turn, {heavy_tools} tools in total.'
+    )
+
+
+JOBS = [
+    (
+        'mctop lint',
+        'See the tool list the way an agent reads it.',
+        'lint scores the server out of 100 and names a fix for each finding. The Svelte server scores 87/100, and svelte-autofixer costs about 1513 tokens on every turn.',
+        '/docs/#lint',
+    ),
+    (
+        'mctop clients and mctop auth',
+        'Find the client that will cut the server short.',
+        'Microsoft Learn sends 1545 characters of instructions. Codex and ChatGPT read the first 512. auth checks whether a new client can register, including claude.ai.',
+        '/docs/#clients',
+    ),
+    (
+        'mctop test',
+        'Fail the build when the contract drifts.',
+        'Write the tools a server must have and how its calls must behave. test exits 0 on pass and 1 on fail.',
+        '/docs/#test',
+    ),
+    (
+        'mctop eval and mctop fix',
+        'Measure the miss, then keep a rewrite only if it wins.',
+        'On the saved Svelte run, gpt-5.4-mini called list-sections instead of svelte-autofixer on 5 of 5 tries. fix took that task from 1/20 to 20/20 and saved svelte-patch.json. The server itself is unchanged.',
+        '/docs/#eval',
+    ),
 ]
 
 
-def on(flag):
-    return ' class="is-on"' if flag else ''
+def jobs():
+    rows = []
+    for i, (cmd, title, copy, href) in enumerate(JOBS):
+        flip = ' job-flip' if i % 2 else ''
+        rows.append(
+            f'    <article class="job{flip}">\n'
+            f'      <div class="job-copy">\n'
+            f'        <p class="cmd"><span>$</span> {esc(cmd)}</p>\n'
+            f'        <h3>{esc(title)}</h3>\n'
+            f'        <p>{esc(copy)} <a href="{href}">Docs</a>.</p>\n'
+            f'      </div>\n'
+            f'    </article>'
+        )
+    return '\n'.join(rows)
 
 
-def lines(out):
-    return ''.join(f'<span class="ln">{line}</span>' for line in out.split('\n'))
+COMPARE = [
+    ('How you run it', 'One Go binary. curl, Homebrew, or go install', 'npx, and a Node runtime', 'Hosted app, desktop app, or npx'),
+    ('Inspect and call tools', 'TUI, ls, and call', 'Web UI, CLI, and TUI', 'Playground, and CLI tools list and call'),
+    ('Score tool descriptions for agents', 'lint, no API key', 'CLI --strict reports schema portability', 'server doctor checks connectivity'),
+    ('Published client limits', 'clients', 'Not in the Inspector README', 'compat checks hosts'),
+    ('OAuth metadata, no sign-in required', 'auth', 'OAuth login and debug', 'OAuth debugger and conformance'),
+    ('CI contract', 'test exits 0 or 1', 'CLI smoke tests and exit codes', 'CI for conformance, E2E tests, and evals'),
+    ('Agent evals', 'eval, with a 95% range', 'Not the job the Inspector README describes', 'Evals across models'),
+    ('Rewrite a description and remeasure', 'fix writes a patch file', 'Not in the Inspector README', 'Not in the MCPJam README'),
+]
 
 
-def story():
-    pics = ''.join(
-        f'<img src="{s[1]}" alt="" width="1200" height="800" loading="lazy" data-pic="{i}"{on(i == 0)}>'
-        for i, s in enumerate(STEPS)
-    )
-    tabs = ''.join(
-        f'<button type="button" role="tab" id="st-{i}" aria-controls="sp-{i}" aria-selected="{str(i == 0).lower()}" '
-        f'tabindex="{0 if i == 0 else -1}" data-tab="{i}"><span>mctop {n}</span><i class="bar"><b></b></i></button>'
-        for i, (n, *_) in enumerate(STEPS)
-    )
-    panels = ''.join(
-        f'<div class="s-step{" is-on" if i == 0 else ""}" role="tabpanel" id="sp-{i}" aria-labelledby="st-{i}" data-idx="{i}"{"" if i == 0 else " inert"}>'
-        f'<h3>{h}</h3><p class="s-copy">{c}</p><pre class="out">{lines(o)}</pre></div>'
-        for i, (n, src, h, c, o) in enumerate(STEPS)
+def compare():
+    head = '<tr><th scope="col">Check</th><th scope="col">mctop</th><th scope="col">MCP Inspector v2</th><th scope="col">MCPJam</th></tr>'
+    body = ''.join(
+        '<tr>'
+        f'<th scope="row">{esc(name)}</th>'
+        f'<td data-label="mctop">{esc(a)}</td>'
+        f'<td data-label="MCP Inspector v2">{esc(b)}</td>'
+        f'<td data-label="MCPJam">{esc(c)}</td>'
+        '</tr>'
+        for name, a, b, c in COMPARE
     )
     return (
-        f'    <div class="story"><div class="story-frame" aria-hidden="true">{pics}</div>'
-        f'<div class="story-side"><div class="story-tabs" role="tablist" aria-label="Three commands">{tabs}</div>'
-        f'<div class="story-panels">{panels}</div></div></div>'
-    )
-
-
-def logo(key):
-    i = ICONS[key]
-    return (
-        f'<svg class="cl-logo" viewBox="{i["vb"]}" fill="currentColor" fill-rule="{i["rule"]}" aria-hidden="true">'
-        f'{i["inner"]}</svg>'
-    )
-
-
-def client_row(name, key, status, read, note):
-    dots = ''.join('<i class="r"></i>' if n < read else '<i></i>' for n in range(20))
-    sub = f'<span>{note}</span>' if note else ''
-    return (
-        f'<li class="c-{status}">{logo(key)}<p class="cl-name"><b>{name}</b>{sub}</p>'
-        f'<span class="cl-dots" aria-hidden="true">{dots}</span><span class="cl-st">{status}</span></li>'
-    )
-
-
-def clients():
-    rows = ''.join(client_row(*c) for c in CLIENTS)
-    return (
-        '  <section class="clients" id="clients" aria-labelledby="clients-title">\n'
-        '    <div class="sec-head">\n'
-        '      <p class="cmd"><span>$</span> mctop clients</p>\n'
-        '      <h2 id="clients-title" class="reveal">Know which clients will cut it short.</h2>\n'
-        '      <p class="reveal">Some clients read only the start of what a server tells them. '
-        'mctop checks each one against its published limit. Unknown means the client publishes none, and it is never a pass.</p>\n'
-        '    </div>\n'
-        '    <div class="cl-panel">\n'
-        '      <p class="cl-head"><span>What Microsoft Learn tells every agent when it connects</span><span>1545 characters</span></p>\n'
-        f'      <ul class="cl-list">{rows}</ul>\n'
-        '    </div>\n'
-        '  </section>'
+        '    <div class="cmp-scroll">\n'
+        f'      <table class="cmp"><thead>{head}</thead><tbody>{body}</tbody></table>\n'
+        '    </div>'
     )
