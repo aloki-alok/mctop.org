@@ -33,8 +33,19 @@ SERVERS = [
 ]
 
 
-def model_name(ref):
+def model_name(ref: str) -> str:
     return ref.removeprefix('openai:').split('/', 1)[-1]
+
+
+def model_label(ref: str) -> str:
+    name = model_name(ref)
+    vendor, sep, rest = name.partition('-')
+    if not sep:
+        return esc(name)
+    return (
+        f'<span class="mn"><span class="mn-a">{esc(vendor)}</span>'
+        f'<span class="mn-hy">-</span><span class="mn-b">{esc(rest)}</span></span>'
+    )
 
 
 def load():
@@ -71,9 +82,9 @@ def level(passes, runs):
     return 'p-low'
 
 
-def heat(results, link_rows=False):
+def heat(results: list[tuple], link_rows: bool = False) -> str:
     ms = models(results)
-    cols = ''.join(f'<span role="columnheader">{esc(model_name(m))}</span>' for m in ms)
+    cols = ''.join(f'<span role="columnheader">{model_label(m)}</span>' for m in ms)
     rows = []
     for key, name, _, _, r in results:
         label = f'<a href="#{key}">{esc(name)}</a>' if link_rows else esc(name)
@@ -92,9 +103,9 @@ def heat(results, link_rows=False):
     )
 
 
-def task_table(key, r, ms):
+def task_table(key: str, r: dict, ms: list[str]) -> str:
     by = {(s['task'], s['model']): s for s in r['stats']}
-    head = ''.join(f'<th scope="col">{esc(model_name(m))}</th>' for m in ms)
+    head = ''.join(f'<th scope="col">{model_label(m)}</th>' for m in ms)
     body = []
     for task in dict.fromkeys(s['task'] for s in r['stats']):
         cells = []
@@ -114,7 +125,7 @@ def task_table(key, r, ms):
     )
 
 
-def failures(r):
+def failures(r: dict) -> str:
     groups = {}
     for f in r['failures']:
         groups.setdefault((f['task'], f['model'], f['kind']), []).append(f)
@@ -124,10 +135,10 @@ def failures(r):
     for (task, model, kind), fs in sorted(groups.items()):
         times = f' x{len(fs)}' if len(fs) > 1 else ''
         lines.append(
-            f'<span class="ln"><span class="o-bad">FAIL</span> {esc(task)}  <span class="o-dim">{esc(model_name(model))}</span>  {esc(kind)}{times}</span>'
+            f'<span class="ln"><span class="o-bad">FAIL</span> {esc(task)}  <span class="o-dim">{esc(model_name(model))}</span>  <span class="fail-kind">{esc(kind)}{times}</span></span>\n'
             f'<span class="ln">     {esc(fs[0]["detail"][:220])}</span>'
         )
-    return f'<pre class="out fails" aria-label="Failed runs">{"".join(lines)}</pre>'
+    return f'<pre class="out fails" aria-label="Failed runs">{"\n".join(lines)}</pre>'
 
 
 def server(key, name, url, scope, r, ms):
@@ -153,7 +164,7 @@ def page(close):
     runs = first['stats'][0]['runs']
     spent = sum(totals(r['stats'], m)[2] for *_, r in results for m in ms)
     rerun = (
-        '<span class="ln"><span class="o-dim">$</span> git clone https://github.com/aloki-alok/mctop &amp;&amp; cd mctop</span>'
+        '<span class="ln"><span class="o-dim">$</span> git clone https://github.com/aloki-alok/mctop &amp;&amp; cd mctop</span>\n'
         '<span class="ln"><span class="o-dim">$</span> OPENROUTER_API_KEY=... ./leaderboard/run.sh</span>'
     )
     return f'''  <section class="phero board-hero" aria-labelledby="hero-title">

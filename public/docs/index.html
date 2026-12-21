@@ -24,8 +24,8 @@
 <link rel="author" href="https://alokranjan.me/">
 <link rel="preload" href="/fonts/HostGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=36586b4f">
-<link rel="stylesheet" href="/assets/docs.css?v=5b90eec3">
+<link rel="stylesheet" href="/assets/site.css?v=3c483c48">
+<link rel="stylesheet" href="/assets/docs.css?v=8ac10810">
 <script type="module" src="/assets/site.js?v=a385ae8b"></script>
 <script type="module" src="/assets/explore.js?v=8057d388"></script>
 <script type="module" src="/assets/toc.js?v=9ebc5888"></script>
@@ -57,41 +57,152 @@
   <section class="doc" id="lint" aria-labelledby="lint-title">
     <p class="cmd"><span>$</span> mctop lint &lt;target&gt;</p><h2 id="lint-title">Score the tools the way an agent reads them.</h2>
     <p class="intro">lint reads the tool list and scores it out of 100. Each finding names its tool and a fix. It needs no model and no API key.</p>
-    <pre class="out" aria-label="Lint output"><span class="ln"><span class="o-dim">$ </span><b>mctop lint https://mcp.svelte.dev/mcp</b></span><span class="ln">Svelte MCP 0.0.1 · MCP 2026-07-28</span><span class="ln">score 87/100 · 4 tools · about 5662 tokens per agent turn</span><span class="ln"></span><span class="ln">svelte-autofixer</span><span class="ln">  <span class="o-dim">low</span>     undocumented-params    parameters without a description: code</span><span class="ln">                                 <span class="o-dim">fix: describe each parameter, with its format and an example value</span></span><span class="ln">  <span class="o-warn">medium</span>  heavy-tool             this tool costs about 1513 tokens on every agent turn</span><span class="ln">                                 <span class="o-dim">fix: shorten the description and move examples into the parameter descriptions</span></span></pre>
+    <pre class="out" aria-label="Lint output"><span class="ln"><span class="o-dim">$ </span><b>mctop lint https://mcp.svelte.dev/mcp</b></span>
+<span class="ln">Svelte MCP 0.0.1 · MCP 2026-07-28</span>
+<span class="ln">score 87/100 · 4 tools · about 5662 tokens per agent turn</span>
+<span class="ln"></span>
+<span class="ln">svelte-autofixer</span>
+<span class="ln">  <span class="o-dim">low</span>  undocumented-params  parameters without a description: code</span>
+<span class="ln">  <span class="o-dim">fix: describe each parameter, with its format and an example value</span></span>
+<span class="ln">  <span class="o-warn">medium</span>  heavy-tool  this tool costs about 1513 tokens on every agent turn</span>
+<span class="ln">  <span class="o-dim">fix: shorten the description and move examples into the parameter descriptions</span></span></pre>
     <ul class="facts"><li>It flags short or missing descriptions, undocumented parameters, a missing <code>outputSchema</code> or annotations, and tools that cost over 1,000 tokens on every agent turn.</li><li>It flags read tools with no way to choose how much comes back, duplicate or overlapping tools, and a tool list over 10,000 tokens.</li><li>It flags an old protocol version, invalid JSON Schema, injection phrases, hidden Unicode, leaked keys, and free-form command, code and URL parameters.</li><li><code>--min-score N</code> exits 1 below N, so lint can gate CI. <code>--report json</code> prints the report as JSON.</li><li><a href="/leaderboard/#lint-scores">See how 19 public servers score</a>.</li></ul>
   </section>
   <section class="doc" id="clients" aria-labelledby="clients-title">
     <p class="cmd"><span>$</span> mctop clients &lt;target&gt;</p><h2 id="clients-title">See which clients will cut it short.</h2>
     <p class="intro">Each MCP client has its own limits on tool counts, names, descriptions, instructions and transports. clients checks a server against the limits each client publishes.</p>
-    <pre class="out" aria-label="Clients output"><span class="ln"><span class="o-dim">$ </span><b>mctop clients https://learn.microsoft.com/api/mcp</b></span><span class="ln">Microsoft Learn MCP Server 1.0.0 · MCP 2026-07-28 · 3 tools</span><span class="ln"></span><span class="ln">  <span class="o-ok">works</span>    Claude Code</span><span class="ln">  <span class="o-dim">unknown</span>  claude.ai      no published limit for tools, names, descriptions, instructions</span><span class="ln">  <span class="o-dim">unknown</span>  Messages API   no published limit for tools, names, descriptions, instructions</span><span class="ln">  <span class="o-dim">unknown</span>  VS Code        no published limit for names, descriptions, instructions</span><span class="ln">  <span class="o-dim">unknown</span>  Cursor         no published limit for tools, names, descriptions, instructions</span><span class="ln">                          tool cap: 40 is often cited and 80+ reported working, neither confirmed</span><span class="ln">  <span class="o-bad">limit</span>    Codex          instructions are 1545 chars; Codex reads the first 512</span><span class="ln">                          <span class="o-dim">fix: put what an agent must know in the first 512 chars</span></span><span class="ln">                          no published limit for tools, names, descriptions</span><span class="ln">  <span class="o-bad">limit</span>    ChatGPT        instructions are 1545 chars; ChatGPT reads the first 512</span><span class="ln">                          <span class="o-dim">fix: put what an agent must know in the first 512 chars</span></span><span class="ln">                          no published limit for tools, names, descriptions</span><span class="ln">  <span class="o-dim">unknown</span>  Gemini CLI     no published limit for tools, descriptions, instructions</span><span class="ln">  <span class="o-dim">unknown</span>  Windsurf       no published limit for tools, names, descriptions, instructions, transport</span><span class="ln">                          its 100-tool cap left the docs when Windsurf became Devin Local</span><span class="ln">  <span class="o-dim">unknown</span>  Zed            no published limit for tools, names, descriptions, instructions</span><span class="ln">  <span class="o-dim">unknown</span>  Goose          no published limit for tools, names, descriptions, instructions</span><span class="ln"></span><span class="ln"><span class="o-dim">unknown</span> is never a pass: it means the client has not published that limit</span></pre>
+    <pre class="out" aria-label="Clients output"><span class="ln"><span class="o-dim">$ </span><b>mctop clients https://learn.microsoft.com/api/mcp</b></span>
+<span class="ln">Microsoft Learn MCP Server 1.0.0 · MCP 2026-07-28 · 3 tools</span>
+<span class="ln"></span>
+<span class="ln">  <span class="o-ok">works</span>    Claude Code</span>
+<span class="ln">  <span class="o-dim">unknown</span>  claude.ai      no published limit for tools, names, descriptions, instructions</span>
+<span class="ln">  <span class="o-dim">unknown</span>  Messages API   no published limit for tools, names, descriptions, instructions</span>
+<span class="ln">  <span class="o-dim">unknown</span>  VS Code        no published limit for names, descriptions, instructions</span>
+<span class="ln">  <span class="o-dim">unknown</span>  Cursor         no published limit for tools, names, descriptions, instructions</span>
+<span class="ln">                          tool cap: 40 is often cited and 80+ reported working, neither confirmed</span>
+<span class="ln">  <span class="o-bad">limit</span>    Codex          instructions are 1545 chars; Codex reads the first 512</span>
+<span class="ln">  <span class="o-dim">fix: put what an agent must know in the first 512 chars</span></span>
+<span class="ln">                          no published limit for tools, names, descriptions</span>
+<span class="ln">  <span class="o-bad">limit</span>    ChatGPT        instructions are 1545 chars; ChatGPT reads the first 512</span>
+<span class="ln">  <span class="o-dim">fix: put what an agent must know in the first 512 chars</span></span>
+<span class="ln">                          no published limit for tools, names, descriptions</span>
+<span class="ln">  <span class="o-dim">unknown</span>  Gemini CLI     no published limit for tools, descriptions, instructions</span>
+<span class="ln">  <span class="o-dim">unknown</span>  Windsurf       no published limit for tools, names, descriptions, instructions, transport</span>
+<span class="ln">                          its 100-tool cap left the docs when Windsurf became Devin Local</span>
+<span class="ln">  <span class="o-dim">unknown</span>  Zed            no published limit for tools, names, descriptions, instructions</span>
+<span class="ln">  <span class="o-dim">unknown</span>  Goose          no published limit for tools, names, descriptions, instructions</span>
+<span class="ln"></span>
+<span class="ln"><span class="o-dim">unknown</span> is never a pass: it means the client has not published that limit</span></pre>
     <dl class="terms"><div><dt>works</dt><dd>Every limit the client publishes is known, and the server passes all of them.</dd></div><div><dt>limit</dt><dd>The server breaks a published limit. The line names the limit and the fix.</dd></div><div><dt>unknown</dt><dd>The client publishes no limit for that area. Unknown is never a pass.</dd></div></dl>
   </section>
   <section class="doc" id="auth" aria-labelledby="auth-title">
     <p class="cmd"><span>$</span> mctop auth &lt;url&gt;</p><h2 id="auth-title">See whether clients can sign in.</h2>
     <p class="intro">auth reads a server's sign-in metadata the way a client does: registration, PKCE, HTTPS, refresh tokens and the issuer check. It ends with whether claude.ai can sign in on its own. It never registers a client or signs in.</p>
-    <pre class="out" aria-label="Auth output"><span class="ln"><span class="o-dim">$ </span><b>mctop auth https://api.githubcopilot.com/mcp/</b></span><span class="ln"><span class="o-key">https</span>://api.githubcopilot.com/mcp/</span><span class="ln"></span><span class="ln">  pass  challenge           401 names its metadata: https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/</span><span class="ln">  pass  protected-resource  protected resource metadata at https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/</span><span class="ln">  pass  resource-match      resource is the server URL</span><span class="ln">  pass  auth-server         authorization server metadata for https://github.com/login/oauth</span><span class="ln">  warn  dcr                 no registration_endpoint, so clients cannot register themselves with DCR</span><span class="ln">                            <span class="o-dim">fix: offer RFC 7591 registration, or rely on client ID metadata documents</span></span><span class="ln">  warn  cimd                client ID metadata documents not offered</span><span class="ln">                            <span class="o-dim">fix: set client_id_metadata_document_supported: true and accept an https client_id URL</span></span><span class="ln">  fail  registration        a new client cannot register: no DCR and no usable client ID metadata documents</span><span class="ln">                            <span class="o-dim">fix: offer DCR or client ID metadata documents; otherwise every user must paste a client ID by hand</span></span><span class="ln">  pass  pkce                PKCE S256 advertised</span><span class="ln">  pass  https               token and authorization endpoints use HTTPS</span><span class="ln">  pass  refresh             refresh_token grant and offline_access scope offered</span><span class="ln">  pass  iss                 RFC 9207 iss returned with the code</span><span class="ln">  fail  claude.ai           claude.ai cannot sign in on its own: it needs DCR or client ID metadata documents</span><span class="ln">                            <span class="o-dim">fix: fix the registration check above</span></span></pre>
+    <pre class="out" aria-label="Auth output"><span class="ln"><span class="o-dim">$ </span><b>mctop auth https://api.githubcopilot.com/mcp/</b></span>
+<span class="ln"><span class="o-key">https</span>://api.githubcopilot.com/mcp/</span>
+<span class="ln"></span>
+<span class="ln">  pass  challenge           401 names its metadata: https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/</span>
+<span class="ln">  pass  protected-resource  protected resource metadata at https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/</span>
+<span class="ln">  pass  resource-match      resource is the server URL</span>
+<span class="ln">  pass  auth-server         authorization server metadata for https://github.com/login/oauth</span>
+<span class="ln">  warn  dcr                 no registration_endpoint, so clients cannot register themselves with DCR</span>
+<span class="ln">  <span class="o-dim">fix: offer RFC 7591 registration, or rely on client ID metadata documents</span></span>
+<span class="ln">  warn  cimd                client ID metadata documents not offered</span>
+<span class="ln">  <span class="o-dim">fix: set client_id_metadata_document_supported: true and accept an https client_id URL</span></span>
+<span class="ln">  fail  registration        a new client cannot register: no DCR and no usable client ID metadata documents</span>
+<span class="ln">  <span class="o-dim">fix: offer DCR or client ID metadata documents; otherwise every user must paste a client ID by hand</span></span>
+<span class="ln">  pass  pkce                PKCE S256 advertised</span>
+<span class="ln">  pass  https               token and authorization endpoints use HTTPS</span>
+<span class="ln">  pass  refresh             refresh_token grant and offline_access scope offered</span>
+<span class="ln">  pass  iss                 RFC 9207 iss returned with the code</span>
+<span class="ln">  fail  claude.ai           claude.ai cannot sign in on its own: it needs DCR or client ID metadata documents</span>
+<span class="ln">  <span class="o-dim">fix: fix the registration check above</span></span></pre>
     <dl class="terms"><div><dt>pass</dt><dd>A client finds what it needs.</dd></div><div><dt>warn</dt><dd>Sign-in works, but a client loses something, such as refresh tokens or the issuer check.</dd></div><div><dt>fail</dt><dd>A client cannot sign in on its own. auth exits 1, so it can gate CI.</dd></div></dl>
   </section>
   <section class="doc" id="eval" aria-labelledby="eval-title">
     <p class="cmd"><span>$</span> mctop eval &lt;tasks.yaml&gt;</p><h2 id="eval-title">Measure how often an agent gets it right.</h2>
     <p class="intro">Write tasks in plain language and say what success looks like. eval runs a real model against your server several times per task, and reports the pass rate with a 95% range.</p>
-    <pre class="out" aria-label="Tasks file"><span class="ln"><span class="o-key">server</span>:</span><span class="ln">  <span class="o-key">url</span>: "https://mcp.svelte.dev/mcp"</span><span class="ln"><span class="o-key">runs</span>: 5</span><span class="ln"><span class="o-key">tasks</span>:</span><span class="ln">  - <span class="o-key">name</span>: autofix-check</span><span class="ln">    <span class="o-key">prompt</span>: "Check this Svelte 5 component for problems before I ship it"</span><span class="ln">    <span class="o-key">expect</span>:</span><span class="ln">      <span class="o-key">tools</span>: [svelte-autofixer]</span></pre>
-    <pre class="out" aria-label="Eval output"><span class="ln"><span class="o-dim">$ </span><b>mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini</b></span><span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 1/5</span><span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 2/5</span><span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 3/5</span><span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 4/5</span><span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 5/5</span><span class="ln">autofix-check  openai:openai/gpt-5.4-mini  run 1/5</span><span class="ln">autofix-check  openai:openai/gpt-5.4-mini  run 2/5</span><span class="ln">autofix-check  openai:openai/gpt-5.4-mini  run 3/5</span><span class="ln">autofix-check  openai:openai/gpt-5.4-mini  run 4/5</span><span class="ln">autofix-check  openai:openai/gpt-5.4-mini  run 5/5</span><span class="ln"></span><span class="ln">task              model                       passed  rate  95% range  polls  tokens in/out  cost       time</span><span class="ln">playground-share  openai:openai/gpt-5.4-mini  3/5      60%  23-88%     0.0    37801/275      $0.029589  9.7s</span><span class="ln">autofix-check     openai:openai/gpt-5.4-mini  0/5       0%  0-43%      0.0    33714/359      $0.026899  6.8s</span><span class="ln">  <span class="o-bad">FAIL</span>  playground-share  openai:openai/gpt-5.4-mini run 2: wrong tool at step 1: called list-sections instead of playground-link</span><span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/playground-share-openai_openai_gpt-5.4-mini-2.json</span><span class="ln">  <span class="o-bad">FAIL</span>  playground-share  openai:openai/gpt-5.4-mini run 3: wrong tool at step 1: called list-sections instead of playground-link</span><span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/playground-share-openai_openai_gpt-5.4-mini-3.json</span><span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 1: wrong tool at step 1: called list-sections instead of svelte-autofixer</span><span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-1.json</span><span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 2: wrong tool at step 1: called list-sections instead of svelte-autofixer</span><span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-2.json</span><span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 3: wrong tool at step 1: called list-sections instead of svelte-autofixer</span><span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-3.json</span><span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 4: wrong tool at step 1: called list-sections instead of svelte-autofixer</span><span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-4.json</span><span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 5: wrong tool at step 1: called list-sections instead of svelte-autofixer</span><span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-5.json</span></pre>
+    <pre class="out" aria-label="Tasks file"><span class="ln"><span class="o-key">server</span>:</span>
+<span class="ln">  <span class="o-key">url</span>: "https://mcp.svelte.dev/mcp"</span>
+<span class="ln"><span class="o-key">runs</span>: 5</span>
+<span class="ln"><span class="o-key">tasks</span>:</span>
+<span class="ln">  - <span class="o-key">name</span>: autofix-check</span>
+<span class="ln">    <span class="o-key">prompt</span>: "Check this Svelte 5 component for problems before I ship it"</span>
+<span class="ln">    <span class="o-key">expect</span>:</span>
+<span class="ln">      <span class="o-key">tools</span>: [svelte-autofixer]</span></pre>
+    <pre class="out" aria-label="Eval output"><span class="ln"><span class="o-dim">$ </span><b>mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini</b></span>
+<span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 1/5</span>
+<span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 2/5</span>
+<span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 3/5</span>
+<span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 4/5</span>
+<span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 5/5</span>
+<span class="ln">autofix-check  openai:openai/gpt-5.4-mini  run 1/5</span>
+<span class="ln">autofix-check  openai:openai/gpt-5.4-mini  run 2/5</span>
+<span class="ln">autofix-check  openai:openai/gpt-5.4-mini  run 3/5</span>
+<span class="ln">autofix-check  openai:openai/gpt-5.4-mini  run 4/5</span>
+<span class="ln">autofix-check  openai:openai/gpt-5.4-mini  run 5/5</span>
+<span class="ln"></span>
+<span class="ln">task              model                       passed  rate  95% range  polls  tokens in/out  cost       time</span>
+<span class="ln">playground-share  openai:openai/gpt-5.4-mini  3/5      60%  23-88%     0.0    37801/275      $0.029589  9.7s</span>
+<span class="ln">autofix-check     openai:openai/gpt-5.4-mini  0/5       0%  0-43%      0.0    33714/359      $0.026899  6.8s</span>
+<span class="ln">  <span class="o-bad">FAIL</span>  playground-share  openai:openai/gpt-5.4-mini run 2: wrong tool at step 1: called list-sections instead of playground-link</span>
+<span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/playground-share-openai_openai_gpt-5.4-mini-2.json</span>
+<span class="ln">  <span class="o-bad">FAIL</span>  playground-share  openai:openai/gpt-5.4-mini run 3: wrong tool at step 1: called list-sections instead of playground-link</span>
+<span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/playground-share-openai_openai_gpt-5.4-mini-3.json</span>
+<span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 1: wrong tool at step 1: called list-sections instead of svelte-autofixer</span>
+<span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-1.json</span>
+<span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 2: wrong tool at step 1: called list-sections instead of svelte-autofixer</span>
+<span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-2.json</span>
+<span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 3: wrong tool at step 1: called list-sections instead of svelte-autofixer</span>
+<span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-3.json</span>
+<span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 4: wrong tool at step 1: called list-sections instead of svelte-autofixer</span>
+<span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-4.json</span>
+<span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 5: wrong tool at step 1: called list-sections instead of svelte-autofixer</span>
+<span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-5.json</span></pre>
     <ul class="facts"><li>Each failed run names the step it broke at and why: wrong tool, tool error, gave up, wrong answer, claimed success or step limit.</li><li>Use <code>openai:&lt;model&gt;</code> with any OpenAI-compatible API, such as OpenRouter, Ollama or llama.cpp, or <code>anthropic:&lt;model&gt;</code>. Pass <code>--model</code> more than once to compare.</li><li>Save a baseline with <code>--save-baseline</code>, and <code>--baseline</code> exits 1 when a task gets worse.</li><li><code>--chaos</code> reruns each task with timeouts, rate limits, duplicate calls, and partial or slow results.</li></ul>
   </section>
   <section class="doc" id="fix" aria-labelledby="fix-title">
     <p class="cmd"><span>$</span> mctop fix &lt;tasks.yaml&gt;</p><h2 id="fix-title">Rewrite the descriptions agents trip on.</h2>
     <p class="intro">fix proposes new tool names and descriptions from the failures, reruns the same tasks with them, and keeps the change only when the pass rate rises clear of the run-to-run spread.</p>
-    <pre class="out" aria-label="Fix output"><span class="ln"><span class="o-dim">$ </span><b>mctop fix svelte.yaml --model openai:openai/gpt-5.4-mini --runs 20</b></span><span class="ln">before  1/20    5%  95% range 1-24%</span><span class="ln">after   20/20  100%  95% range 84-100%</span><span class="ln"></span><span class="ln">  autofix-check        1/20 -&gt; 20/20</span><span class="ln"></span><span class="ln"><span class="o-ok">accepted</span>: the after range is wholly above the before range, and no task regressed. Saved to svelte-patch.json.</span></pre>
+    <pre class="out" aria-label="Fix output"><span class="ln"><span class="o-dim">$ </span><b>mctop fix svelte.yaml --model openai:openai/gpt-5.4-mini --runs 20</b></span>
+<span class="ln">before  1/20    5%  95% range 1-24%</span>
+<span class="ln">after   20/20  100%  95% range 84-100%</span>
+<span class="ln"></span>
+<span class="ln">  autofix-check        1/20 -&gt; 20/20</span>
+<span class="ln"></span>
+<span class="ln"><span class="o-ok">accepted</span>: the after range is wholly above the before range, and no task regressed. Saved to svelte-patch.json.</span></pre>
     <ul class="facts"><li><code>--proposer</code> picks the model that writes the patch. <code>--patch</code> measures a patch you wrote.</li><li>A patch is rejected when any task gets worse, or when a description gives away a task's answer.</li><li>fix never changes the server. Apply an accepted patch to your server's code.</li></ul>
   </section>
   <section class="doc" id="test" aria-labelledby="test-title">
     <p class="cmd"><span>$</span> mctop test &lt;spec.yaml&gt;</p><h2 id="test-title">Fail the build when the server drifts.</h2>
     <p class="intro">Write down the tools a server must have and how its calls must behave. test exits 0 on pass and 1 on fail, so a renamed tool fails the build instead of an agent.</p>
-    <div class="pair"><pre class="out" aria-label="Spec file"><span class="ln"><span class="o-dim"># time.yaml</span></span><span class="ln"><span class="o-key">server</span>:</span><span class="ln">  <span class="o-key">command</span>: "uvx mcp-server-time"</span><span class="ln"><span class="o-key">expect</span>:</span><span class="ln">  <span class="o-key">tools</span>:</span><span class="ln">    - get_current_time</span><span class="ln">    - convert_time</span><span class="ln"><span class="o-key">calls</span>:</span><span class="ln">  - <span class="o-key">tool</span>: get_current_time</span><span class="ln">    <span class="o-key">args</span>:</span><span class="ln">      <span class="o-key">timezone</span>: UTC</span><span class="ln">    <span class="o-key">assert</span>:</span><span class="ln">      <span class="o-key">not_error</span>: true</span><span class="ln">      <span class="o-key">contains</span>: datetime</span></pre><pre class="out" aria-label="Test run"><span class="ln"><span class="o-dim">$ </span><b>mctop test time.yaml</b></span><span class="ln">  <span class="o-ok">PASS</span>  tool get_current_time  (present)</span><span class="ln">  <span class="o-ok">PASS</span>  tool convert_time  (present)</span><span class="ln">  <span class="o-ok">PASS</span>  call get_current_time  (ok)</span><span class="ln">  <span class="o-ok">PASS</span>  bad arguments come back as tool errors  (1 tools tried, 0 skipped because they are not marked read-only)</span><span class="ln">  <span class="o-ok">PASS</span>  tool list is the same on a second connection  (3 tools, same order)</span><span class="ln"></span><span class="ln">5 passed, 0 failed</span><span class="ln">exit 0</span></pre></div>
+    <div class="pair"><pre class="out" aria-label="Spec file"><span class="ln"><span class="o-dim"># time.yaml</span></span>
+<span class="ln"><span class="o-key">server</span>:</span>
+<span class="ln">  <span class="o-key">command</span>: "uvx mcp-server-time"</span>
+<span class="ln"><span class="o-key">expect</span>:</span>
+<span class="ln">  <span class="o-key">tools</span>:</span>
+<span class="ln">    - get_current_time</span>
+<span class="ln">    - convert_time</span>
+<span class="ln"><span class="o-key">calls</span>:</span>
+<span class="ln">  - <span class="o-key">tool</span>: get_current_time</span>
+<span class="ln">    <span class="o-key">args</span>:</span>
+<span class="ln">      <span class="o-key">timezone</span>: UTC</span>
+<span class="ln">    <span class="o-key">assert</span>:</span>
+<span class="ln">      <span class="o-key">not_error</span>: true</span>
+<span class="ln">      <span class="o-key">contains</span>: datetime</span></pre><pre class="out" aria-label="Test run"><span class="ln"><span class="o-dim">$ </span><b>mctop test time.yaml</b></span>
+<span class="ln">  <span class="o-ok">PASS</span>  tool get_current_time  (present)</span>
+<span class="ln">  <span class="o-ok">PASS</span>  tool convert_time  (present)</span>
+<span class="ln">  <span class="o-ok">PASS</span>  call get_current_time  (ok)</span>
+<span class="ln">  <span class="o-ok">PASS</span>  bad arguments come back as tool errors  (1 tools tried, 0 skipped because they are not marked read-only)</span>
+<span class="ln">  <span class="o-ok">PASS</span>  tool list is the same on a second connection  (3 tools, same order)</span>
+<span class="ln"></span>
+<span class="ln">5 passed, 0 failed</span>
+<span class="ln">exit 0</span></pre></div>
     <dl class="terms"><div><dt>bad arguments</dt><dd>A read-only tool called with a required argument missing must return a tool error.</dd></div><div><dt>stable list</dt><dd>A second connection must list the same tools, in the same order.</dd></div><div><dt>resource links</dt><dd>Every <code>resource_link</code> in a reply must open with <code>resources/read</code>.</dd></div><div><dt>origin</dt><dd>A local HTTP server must refuse a request from a foreign origin.</dd></div></dl>
     <ul class="facts"><li>Unknown keys are errors, so a typo never passes in silence. Pin a schema, and the report names the field that changed.</li><li>A reply that cuts text short, or runs past 10,000 tokens, fails the call.</li><li><code>mctop record &lt;target&gt; -o spec.yaml</code> writes a spec from the calls you make in the client.</li></ul>
-    <p class="sub">In GitHub Actions</p><pre class="out" aria-label="GitHub Actions steps"><span class="ln">- <span class="o-key">run</span>: curl -fsSL https://mctop.org/install | MCTOP_INSTALL_DIR="$HOME/.local/bin" sh</span><span class="ln">- <span class="o-key">run</span>: echo "$HOME/.local/bin" &gt;&gt; "$GITHUB_PATH"</span><span class="ln">- <span class="o-key">run</span>: mctop test spec.yaml --report json</span></pre>
+    <p class="sub">In GitHub Actions</p><pre class="out" aria-label="GitHub Actions steps"><span class="ln">- <span class="o-key">run</span>: curl -fsSL https://mctop.org/install | MCTOP_INSTALL_DIR="$HOME/.local/bin" sh</span>
+<span class="ln">- <span class="o-key">run</span>: echo "$HOME/.local/bin" &gt;&gt; "$GITHUB_PATH"</span>
+<span class="ln">- <span class="o-key">run</span>: mctop test spec.yaml --report json</span></pre>
   </section>
   <section class="doc" id="explore" aria-labelledby="explore-title">
     <p class="cmd"><span>$</span> mctop &lt;target&gt;</p><h2 id="explore-title">Open any server and try its tools.</h2>
@@ -123,13 +234,32 @@
   <section class="doc" id="call" aria-labelledby="call-title">
     <p class="cmd"><span>$</span> mctop call &lt;target&gt; &lt;tool&gt;</p><h2 id="call-title">Get the answer without opening the client.</h2>
     <p class="intro">ls lists what a server offers. call runs one tool and prints the result on stdout, ready to pipe into jq.</p>
-    <pre class="out" aria-label="ls and call output"><span class="ln"><span class="o-dim">$ </span><b>mctop ls "uvx mcp-server-time"</b></span><span class="ln">mcp-time 2026.12.5</span><span class="ln"></span><span class="ln">tools (3)</span><span class="ln">  get_current_time        Get current time in a specific timezone</span><span class="ln">  convert_time            Convert time between timezones</span><span class="ln">  get_time_ago            Get the time a given number of days, hours, minutes and seconds ago in a specific timezone</span><span class="ln"></span><span class="ln"><span class="o-dim">$ </span><b>mctop call "uvx mcp-server-time" get_current_time timezone=UTC</b></span><span class="ln">{</span><span class="ln">  "timezone": "UTC",</span><span class="ln">  "datetime": "2026-12-12T00:23:59+00:00",</span><span class="ln">  "day_of_week": "Saturday",</span><span class="ln">  "is_dst": false</span><span class="ln">}</span><span class="ln"></span><span class="ln"><span class="o-dim">$ </span><b>mctop call "uvx mcp-server-time" get_current_time timezone=UTC | jq -r .datetime</b></span><span class="ln">2026-12-12T00:31:26+00:00</span></pre>
+    <pre class="out" aria-label="ls and call output"><span class="ln"><span class="o-dim">$ </span><b>mctop ls "uvx mcp-server-time"</b></span>
+<span class="ln">mcp-time 2026.12.5</span>
+<span class="ln"></span>
+<span class="ln">tools (3)</span>
+<span class="ln">  get_current_time        Get current time in a specific timezone</span>
+<span class="ln">  convert_time            Convert time between timezones</span>
+<span class="ln">  get_time_ago            Get the time a given number of days, hours, minutes and seconds ago in a specific timezone</span>
+<span class="ln"></span>
+<span class="ln"><span class="o-dim">$ </span><b>mctop call "uvx mcp-server-time" get_current_time timezone=UTC</b></span>
+<span class="ln">{</span>
+<span class="ln">  "timezone": "UTC",</span>
+<span class="ln">  "datetime": "2026-12-12T00:23:59+00:00",</span>
+<span class="ln">  "day_of_week": "Saturday",</span>
+<span class="ln">  "is_dst": false</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="o-dim">$ </span><b>mctop call "uvx mcp-server-time" get_current_time timezone=UTC | jq -r .datetime</b></span>
+<span class="ln">2026-12-12T00:31:26+00:00</span></pre>
     <ul class="facts"><li>Arguments are <code>key=value</code> pairs. Values that look like JSON keep their type. Pass a whole object with <code>--json '{...}'</code>.</li><li>call exits 1 when the tool returns an error, so <code>set -e</code> and <code>&amp;&amp;</code> work.</li><li>Pass headers with <code>-H "Name: value"</code>. For OAuth servers, run <code>mctop login &lt;url&gt;</code> once.</li></ul>
   </section>
   <section class="doc" id="agents" aria-labelledby="agents-title">
     <p class="cmd"><span>$</span> mctop mcp</p><h2 id="agents-title">Let your agent run the checks.</h2>
     <p class="intro">mctop mcp serves its checks as MCP tools, so a coding agent can inspect, lint, call, test, eval and fix the server it is building.</p>
-    <pre class="out" aria-label="Adding mctop to Claude Code"><span class="ln"><span class="o-dim">$ </span><b>claude mcp add mctop -- mctop mcp</b></span><span class="ln"></span><span class="ln">tools  call_tool  eval  fix  inspect  lint  run_spec</span></pre>
+    <pre class="out" aria-label="Adding mctop to Claude Code"><span class="ln"><span class="o-dim">$ </span><b>claude mcp add mctop -- mctop mcp</b></span>
+<span class="ln"></span>
+<span class="ln">tools  call_tool  eval  fix  inspect  lint  run_spec</span></pre>
     <ul class="facts"><li>eval and fix call a model, so they need its API key in the environment of <code>mctop mcp</code>.</li><li>The tools run whatever target the agent names. Approve each call in your client.</li></ul>
   </section>
   <section class="doc" id="more" aria-labelledby="more-title">

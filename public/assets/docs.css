@@ -48,7 +48,7 @@ code, kbd { font-size: .88em; }
 }
 @media (hover: hover) and (pointer: fine) { .toc a:hover { color: var(--ultra); } }
 
-.out .ln, .term .ln { display: block; min-height: 1.7em; }
+.out .ln, .term .ln { min-height: 1.7em; }
 
 .xp .tui-body { min-height: 320px; }
 .xp-st { margin-left: auto; flex: none; }
@@ -155,4 +155,14 @@ code, kbd { font-size: .88em; }
 @media (max-width: 719px) {
   .phero, .docs, .srv, .rerun, .lint-scores, .nf { padding-left: 16px; padding-right: 16px; }
   main > .page-frame { width: calc(100% - 32px); margin-left: 16px; margin-right: 16px; }
+  .toc ul { flex-wrap: wrap; overflow: visible; }
+  .tasks { min-width: 0; table-layout: fixed; font-size: 11px; }
+  .tasks th:first-child, .tasks td:first-child { width: 28%; }
+  .tasks th, .tasks td { padding: 10px 4px; white-space: normal; }
+  .tasks thead th { padding: 8px 2px; font-size: 9px; }
+  .tasks thead .mn { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+  .tasks thead .mn-hy { display: none; }
+  .tasks thead .mn-a, .tasks thead .mn-b { white-space: nowrap; }
+  .inst-copy { font-size: 12px; }
+  .inst-copy code { font-size: 11px; }
 }

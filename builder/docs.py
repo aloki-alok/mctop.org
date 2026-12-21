@@ -16,14 +16,14 @@ TONES = [
     (re.compile(r'^(\s*)(FAIL)(\s)'), r'\1<span class="o-bad">\2</span>\3'),
     (re.compile(r'^(\s*)(PASS)(\s)'), r'\1<span class="o-ok">\2</span>\3'),
     (re.compile(r'^(accepted)(:)'), r'<span class="o-ok">\1</span>\2'),
-    (re.compile(r'^(\s+)(fix: .*)$'), r'\1<span class="o-dim">\2</span>'),
+    (re.compile(r'^(\s+)(fix: .*)$'), r'  <span class="o-dim">\2</span>'),
     (re.compile(r'^(\$ )(.*)$'), r'<span class="o-dim">\1</span><b>\2</b>'),
     (re.compile(r'^(#.*)$'), r'<span class="o-dim">\1</span>'),
     (re.compile(r'^(\s*-?\s*)([a-z_]+)(:)'), r'\1<span class="o-key">\2</span>\3'),
 ]
 
 
-def tone(line):
+def tone(line: str) -> str:
     line = html.escape(line, quote=False)
     for pattern, repl in TONES:
         line, n = pattern.subn(repl, line)
@@ -32,9 +32,15 @@ def tone(line):
     return line
 
 
-def out(text, label=None):
-    lines = ''.join(
-        f'<span class="ln">{tone(x)}</span>' for x in text.strip('\n').split('\n')
+def tidy(line: str) -> str:
+    if re.match(r'\s+(low|medium|high)\s', line) or re.match(r'\s+fix:', line):
+        return re.sub(r' {3,}', '  ', line)
+    return line
+
+
+def out(text: str, label: str | None = None) -> str:
+    lines = '\n'.join(
+        f'<span class="ln">{tone(tidy(x))}</span>' for x in text.strip('\n').split('\n')
     )
     aria = f' aria-label="{esc(label)}"' if label else ''
     return f'<pre class="out"{aria}>{lines}</pre>'
