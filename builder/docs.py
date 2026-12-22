@@ -16,10 +16,11 @@ TONES = [
     (re.compile(r'^(\s*)(FAIL)(\s)'), r'\1<span class="o-bad">\2</span>\3'),
     (re.compile(r'^(\s*)(PASS)(\s)'), r'\1<span class="o-ok">\2</span>\3'),
     (re.compile(r'^(accepted)(:)'), r'<span class="o-ok">\1</span>\2'),
-    (re.compile(r'^(\s+)(fix: .*)$'), r'  <span class="o-dim">\2</span>'),
+    (re.compile(r'^(\s+)(fix: .*)$'), r'\1<span class="o-dim">\2</span>'),
     (re.compile(r'^(\$ )(.*)$'), r'<span class="o-dim">\1</span><b>\2</b>'),
+    (re.compile(r'^([a-z][a-z0-9]*[-_][\w-]*)$'), r'<span class="o-tool">\1</span>'),
     (re.compile(r'^(#.*)$'), r'<span class="o-dim">\1</span>'),
-    (re.compile(r'^(\s*-?\s*)([a-z_]+)(:)'), r'\1<span class="o-key">\2</span>\3'),
+    (re.compile(r'^(\s*-?\s*)([a-z_]+)(:)(?!//)'), r'\1<span class="o-key">\2</span>\3'),
 ]
 
 
@@ -32,18 +33,38 @@ def tone(line: str) -> str:
     return line
 
 
-def tidy(line: str) -> str:
-    if re.match(r'\s+(low|medium|high)\s', line) or re.match(r'\s+fix:', line):
-        return re.sub(r' {3,}', '  ', line)
-    return line
+def tidy_lint(text: str) -> str:
+    if not re.search(r'^\s+(low|medium|high)\s', text, re.M):
+        return text
+    return re.sub(r'^(\s+(?:low|medium|high)\s.*|\s+fix:.*)$', lambda m: re.sub(r' {3,}', '  ', m[1]), text, flags=re.M)
 
 
-def out(text: str, label: str | None = None) -> str:
+def pre(text: str, label: str) -> str:
     lines = '\n'.join(
-        f'<span class="ln">{tone(tidy(x))}</span>' for x in text.strip('\n').split('\n')
+        f'<span class="ln">{tone(x)}</span>' for x in tidy_lint(text.strip('\n')).split('\n')
     )
     aria = f' aria-label="{esc(label)}"' if label else ''
-    return f'<pre class="out"{aria}>{lines}</pre>'
+    return f'<pre class="out" tabindex="0" role="region"{aria}>{lines}</pre>'
+
+
+def command_block(chunk: str, label: str) -> str:
+    cmd, _, body = chunk.removeprefix('$ ').partition('\n')
+    output = pre(body, label) if body.strip() else ''
+    return (
+        '<div class="code" data-install>'
+        '<div class="code-top"><span class="ps" aria-hidden="true">$</span>'
+        f'<code data-inst-code>{esc(cmd)}</code>'
+        f'<button class="code-copy" type="button" data-copy="{esc(cmd)}" aria-label="Copy this command">Copy</button></div>'
+        f'{output}</div>'
+    )
+
+
+def out(text: str, label: str = '') -> str:
+    text = text.strip('\n')
+    if not text.startswith('$ '):
+        return f'<div class="code">{pre(text, label)}</div>'
+    blocks = [command_block(c, label) for c in re.split(r'\n(?=\$ )', text)]
+    return blocks[0] if len(blocks) == 1 else f'<div class="code-set">{"".join(blocks)}</div>'
 
 
 def run(name, start=0, stop=None):

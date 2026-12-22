@@ -1,6 +1,6 @@
 # mctop
 
-> mctop is one free, open source Go binary. It lints an MCP server's tools with no API key, checks which MCP clients will cut them short, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.
+> mctop is a free, open source tool that shows why AI agents skip or misuse the tools on an MCP server, and how to fix each one. It lints the tools with no API key, checks which MCP clients will cut them short, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.
 
 ## Docs
 

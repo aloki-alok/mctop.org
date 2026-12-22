@@ -4,7 +4,8 @@ from collections import Counter
 
 from docs import out
 from lintboard import NAMES, score_level
-from shell import esc
+from pages import explorer
+from shell import copy_bar, esc
 
 RUNS = pathlib.Path(__file__).resolve().parent.parent / 'data'
 SERVERS = RUNS / 'servers'
@@ -117,6 +118,36 @@ def cards():
     return '\n        '.join(articles)
 
 
+PROBLEMS = [
+    (
+        'It calls the wrong tool',
+        'gpt-5.4-mini got one Svelte task right 1 time in 20. mctop rewrote the description of svelte-autofixer, the tool it should have called. Then it got 20 in 20.',
+        'mctop fix',
+        '/docs/#fix',
+    ),
+    (
+        'Your tools use up its memory',
+        'Four Svelte tools add about 5,662 tokens to every turn. mctop shows which tool costs the most.',
+        'mctop lint',
+        '/docs/#lint',
+    ),
+    (
+        'Your key instructions come too late',
+        'Microsoft Learn sends 1,545 characters of instructions. ChatGPT and Codex ask for what matters in the first 512. mctop names each limit.',
+        'mctop clients',
+        '/docs/#clients',
+    ),
+]
+
+
+def why():
+    rows = ''.join(
+        f'<li><h3>{esc(title)}</h3><p>{esc(text)}</p><a href="{url}">{esc(cmd)}</a></li>'
+        for title, text, cmd, url in PROBLEMS
+    )
+    return f'<ol class="why-list">{rows}</ol>'
+
+
 def dock():
     first = 'curl -fsSL https://mctop.org/install | sh'
     tabs = ''.join(
@@ -134,7 +165,6 @@ def dock():
         f'<span class="lbl">Install</span>'
         f'<div class="seg" role="tablist" aria-label="Install with">{tabs}</div>'
         f'<code><span class="p">$</span> <span data-inst-code>{esc(first)}</span></code>'
-        f'<span class="note">mcp.svelte.dev/mcp scores 87/100</span>'
         f'<button class="copy" type="button" data-copy="{esc(first)}" aria-label="Copy the install command">Copy</button>'
         f'</div>'
     )
@@ -147,12 +177,12 @@ def demo():
         on = i == 0
         tabs.append(
             f'<button type="button" role="tab" id="demo-{key}" aria-controls="panel-{key}" '
-            f'aria-selected="{str(on).lower()}" tabindex="{0 if on else -1}" data-demo="{key}">{label}</button>'
+            f'aria-selected="{str(on).lower()}" tabindex="{0 if on else -1}">{label}</button>'
         )
         body = run_text(src)
         panels.append(
-            f'<div class="demo-panel{" is-on" if on else ""}" role="tabpanel" id="panel-{key}" '
-            f'aria-labelledby="demo-{key}" data-panel="{key}"{"" if on else " hidden"}>'
+            f'<div class="demo-panel" role="tabpanel" id="panel-{key}" '
+            f'aria-labelledby="demo-{key}"{"" if on else " hidden"}>'
             f'<p class="demo-cmd">{esc(note)}</p>'
             f'{out("$ " + cmd + chr(10) + body, label + " output")}'
             f'</div>'
@@ -237,7 +267,7 @@ def seen():
         on = i == 0
         tabs.append(
             f'<button type="button" role="tab" id="seen-{key}" aria-controls="seen-panel-{key}" '
-            f'aria-selected="{str(on).lower()}" tabindex="{0 if on else -1}" data-seen="{key}">{esc(label)}</button>'
+            f'aria-selected="{str(on).lower()}" tabindex="{0 if on else -1}">{esc(label)}</button>'
         )
         findings = ''.join(
             f'<li><span class="sev {esc(f["severity"])}">{esc(f["severity"])}</span>'
@@ -246,11 +276,12 @@ def seen():
             for f in row['findings'][:6]
         )
         extra = len(row['findings']) - 6
-        more = f'<p class="s-more">{extra} more in the saved lint output.</p>' if extra > 0 else ''
+        total = len(row['findings'])
+        more = f'<p class="s-more"><a href="/leaderboard/#ls-{key}">See all {total} findings</a></p>' if extra > 0 else ''
         host = row['url'].removeprefix('https://').rstrip('/')
         panels.append(
-            f'<div class="seen-panel{" is-on" if on else ""}" role="tabpanel" id="seen-panel-{key}" '
-            f'aria-labelledby="seen-{key}" data-seen-panel="{key}"{"" if on else " hidden"}>'
+            f'<div class="seen-panel" role="tabpanel" id="seen-panel-{key}" '
+            f'aria-labelledby="seen-{key}"{"" if on else " hidden"}>'
             f'<div class="seen-term">'
             f'<p class="s-top"><span>{esc(row["title"])}</span><span>{esc(host)}</span></p>'
             f'<p class="s-score"><b class="{score_level(row["score"])}">{row["score"]}</b>'
@@ -262,29 +293,8 @@ def seen():
     return '\n        '.join(tabs), '\n        '.join(panels)
 
 
-def explore_panel():
-    lines = (RUNS / 'runs' / 'ls-time.txt').read_text().rstrip('\n').split('\n')
-    tools = [line.strip() for line in lines if line.startswith('  ') and not line.startswith('tools')]
-    items = ''.join(
-        f'<li{" class=is-sel" if i == 0 else ""}><i class="mod"></i><span>{esc(t.split()[0])}</span></li>'
-        for i, t in enumerate(tools)
-    )
-    first = tools[0].split(None, 1)
-    return (
-        '<div class="tui job-tui">'
-        '<div class="tui-top"><span class="tui-app">mctop</span>'
-        '<span class="tui-url">uvx mcp-server-time</span></div>'
-        '<div class="tui-body">'
-        f'<div class="tui-tools"><p class="t-head">tools {len(tools)}</p><ul>{items}</ul></div>'
-        f'<div class="tui-main"><p class="xp-name">{esc(first[0])}</p>'
-        f'<p class="xp-desc">{esc(first[1] if len(first) > 1 else "")}</p>'
-        '<p class="t-line t-ok">connected · enter to call</p></div>'
-        '</div></div>'
-    )
-
-
 def lint_panel():
-    return '<p><a href="#demo">Saved lint run</a></p>'
+    return '<p><a class="btn btn-ghost" href="#demo" data-show-tab="demo-lint">See a saved lint run</a></p>'
 
 
 def fix_panel():
@@ -324,7 +334,7 @@ JOBS = [
         'Open any server and try its tools.',
         'Opens the TUI.',
         '/docs/#explore',
-        explore_panel,
+        explorer,
     ),
     (
         'mctop lint',
@@ -353,7 +363,7 @@ JOBS = [
 def jobs():
     rows = []
     for i, (cmd, title, copy, href, panel) in enumerate(JOBS):
-        flip = ' job-flip' if i % 2 else ''
+        flip = ' job-wide' if panel is explorer else ' job-flip' if i % 2 else ''
         rows.append(
             f'    <article class="job{flip}">\n'
             f'      <div class="job-copy">\n'
@@ -369,12 +379,21 @@ def jobs():
 
 def mcp():
     lines = (RUNS / 'runs' / 'ls-mctop-mcp.txt').read_text().split('\n')
-    tools = [x.split()[0] for x in lines if x.startswith('  ')]
-    chips = ''.join(f'<li>{esc(name)}</li>' for name in tools)
-    body = '$ claude mcp add mctop -- mctop mcp\n\ntools  ' + '  '.join(tools)
+    tools = [x.split(None, 1) for x in lines if x.startswith('  ')]
+    tabs = ''.join(
+        f'<button type="button" role="tab" id="mcp-{name}" aria-controls="mcp-panel-{name}" '
+        f'aria-selected="{str(i == 0).lower()}" tabindex="{0 if i == 0 else -1}">{esc(name)}</button>'
+        for i, (name, _) in enumerate(tools)
+    )
+    panels = ''.join(
+        f'<p class="mcp-does" role="tabpanel" id="mcp-panel-{name}" aria-labelledby="mcp-{name}"'
+        f'{"" if i == 0 else " hidden"}>{esc(does)}</p>'
+        for i, (name, does) in enumerate(tools)
+    )
     return (
-        '    <ul class="mcp-tools">' + chips + '</ul>\n'
-        f'    {out(body, "mctop mcp tools")}'
+        f'    {copy_bar("claude mcp add mctop -- mctop mcp", "Copy the command that adds mctop to Claude Code")}\n'
+        f'    <div class="mcp-tools" role="tablist" aria-label="mctop mcp tools">{tabs}</div>\n'
+        f'    <div class="mcp-stage">{panels}</div>'
     )
 
 

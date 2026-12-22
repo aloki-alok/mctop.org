@@ -82,12 +82,12 @@ def level(passes, runs):
     return 'p-low'
 
 
-def heat(results: list[tuple], link_rows: bool = False) -> str:
+def heat(results: list[tuple], page: str = '') -> str:
     ms = models(results)
     cols = ''.join(f'<span role="columnheader">{model_label(m)}</span>' for m in ms)
     rows = []
     for key, name, _, _, r in results:
-        label = f'<a href="#{key}">{esc(name)}</a>' if link_rows else esc(name)
+        label = f'<a href="{page}#{key}">{esc(name)}</a>'
         cells = ''.join(
             f'<span role="cell" class="{level(p, n)}">{p}/{n}</span>'
             for p, n, _ in (totals(r['stats'], m) for m in ms)
@@ -174,7 +174,7 @@ def page(close):
 
   <section class="phero board-hero board-agents" id="agents" aria-labelledby="agents-title">
     <h2 id="agents-title">Can an agent finish the job?</h2>
-{heat(results, link_rows=True)}
+{heat(results)}
     <p class="heat-note">A run passes only when the agent calls the right tools and gives the right answer. For a write, mctop then reads GitHub to check the change happened. {runs} runs per task and model, ${spent:.2f} in model cost.</p>
   </section>
 
@@ -207,4 +207,4 @@ def ran_on():
 
 
 def home_heat():
-    return heat(load())
+    return heat(load(), '/leaderboard/')

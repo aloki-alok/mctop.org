@@ -1,5 +1,6 @@
 import { animate } from "./motion.js";
-import { reduce, q, qa } from "./site.js";
+import { reduce, q, qa } from "./page.js";
+import { tablist } from "./tabs.js";
 
 const box = q("[data-xp]");
 const list = q("[data-xp-list]", box);
@@ -8,12 +9,9 @@ const browse = q("[data-xp-browse]", box);
 const out = q("[data-xp-out]", box);
 const title = q("[data-xp-title]", box);
 const st = q("[data-xp-st]", box);
-const keys = q("[data-xp-keys]", box);
 const status = q("[data-status]");
 
 const TARGET = title.textContent;
-const BROWSE_KEYS = keys.innerHTML;
-const RESULT_KEYS = '<span><kbd>t</kbd>json</span><span><kbd>y</kbd>copy</span><span><kbd>r</kbd>run again</span><span class="end"><kbd>esc</kbd>back</span>';
 const ELAPSED = ["14ms", "9ms", "5ms"];
 let cur = 0;
 let open = false;
@@ -39,9 +37,8 @@ function call() {
   browse.hidden = true;
   out.hidden = false;
   qa("[data-result]", box).forEach((r) => { r.hidden = r.dataset.result !== String(cur); });
-  title.textContent = `${name} → result`;
-  st.innerHTML = `<span class="o-ok">✓</span> ${ELAPSED[cur]}`;
-  keys.innerHTML = RESULT_KEYS;
+  title.textContent = `${name} result`;
+  st.textContent = `done in ${ELAPSED[cur]}`;
   status.textContent = `Called ${name}. The result is showing.`;
   settle(q(`[data-result="${cur}"]`, box));
   q("[data-xp-back]", box).focus();
@@ -52,13 +49,17 @@ function back() {
   out.hidden = true;
   browse.hidden = false;
   title.textContent = TARGET;
-  st.innerHTML = '<span class="o-ok">connected</span>';
-  keys.innerHTML = BROWSE_KEYS;
+  st.textContent = "connected";
   status.textContent = "Back to the tool list.";
   settle(browse);
   list.focus();
 }
 
+tablist(q("[data-xp-tabs]", box), (tab) => {
+  qa("[role=tabpanel]", browse).forEach((panel) => {
+    panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+  });
+});
 tools.forEach((li, i) => li.addEventListener("click", () => { select(i); list.focus(); }));
 q("[data-xp-call]", box).addEventListener("click", call);
 q("[data-xp-back]", box).addEventListener("click", back);

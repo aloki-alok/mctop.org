@@ -1,4 +1,4 @@
-import { q, qa } from "./site.js";
+import { q, qa } from "./page.js";
 
 const links = new Map(qa(".toc a").map((a) => [a.hash.slice(1), a]));
 const seen = new Set();

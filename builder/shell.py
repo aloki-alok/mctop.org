@@ -80,8 +80,18 @@ def esc(s):
     return html.escape(str(s))
 
 
+def copy_button(cmd, label):
+    return (
+        f'<button class="inst-copy" type="button" data-copy="{esc(cmd)}" aria-label="{esc(label)}">'
+        f'<span class="ps">$</span><code data-inst-code>{esc(cmd)}</code>{COPY}</button>'
+    )
+
+
+def copy_bar(cmd, label):
+    return f'<div class="install" data-install><div class="inst-bar">{copy_button(cmd, label)}</div></div>'
+
+
 def install(hero=False):
-    first = esc(INSTALLS[0][1])
     tabs = ''.join(
         f'<button role="tab" type="button" aria-selected="{str(i == 0).lower()}" data-cmd="{esc(c)}">{n}</button>'
         for i, (n, c) in enumerate(INSTALLS)
@@ -90,8 +100,7 @@ def install(hero=False):
     kind = 'install install-hero' if hero else 'install'
     return (
         f'<div class="{kind}" data-install><div class="inst-bar">{tablist}'
-        f'<button class="inst-copy" type="button" data-copy="{first}" aria-label="Copy the install command">'
-        f'<span class="ps">$</span><code data-inst-code>{first}</code>{COPY}</button></div></div>'
+        f'{copy_button(INSTALLS[0][1], "Copy the install command")}</div></div>'
     )
 
 
@@ -114,7 +123,7 @@ def nav(current):
     items += f'<li class="wide"><a href="{CHANGELOG}">Changelog</a></li>'
     items += f'<li><a href="{REPO}">GitHub</a></li>'
     return (
-        '<div class="spine" aria-hidden="true"><span>mctop, one go binary, mit</span></div>\n'
+        '<div class="spine" aria-hidden="true"><span>why agents skip your tools</span></div>\n'
         '<header class="nav" id="top">\n'
         '  <div class="nav-in">\n'
         '    <a class="brand" href="/" aria-label="mctop home">mctop</a>\n'
@@ -124,34 +133,50 @@ def nav(current):
     )
 
 
+def foot_group(title, links):
+    items = ''.join(
+        f'<li><a href="{url}"{f' rel="{rel}"' if rel else ""}>{label}</a></li>' for label, url, rel in links
+    )
+    return f'<nav aria-label="{title}"><p class="f-h">{title}</p><ul>{items}</ul></nav>'
+
+
 def foot():
     tag, day = latest_release()
-    product = ''.join(f'<li><a href="{p}">{label}</a></li>' for label, p in NAV)
+    product = [(label, url, '') for label, url in NAV] + [
+        ('Install', '/docs/#install', ''),
+        ('Changelog', CHANGELOG, ''),
+    ]
+    project = [
+        ('GitHub', REPO, ''),
+        ('Contribute', f'{REPO}/blob/main/CONTRIBUTING.md', ''),
+        ('Discussions', f'{REPO}/discussions', ''),
+        ('Issues', f'{REPO}/issues', ''),
+        ('Security', f'{REPO}/blob/main/SECURITY.md', ''),
+    ]
+    author = [
+        ('Alok Ranjan', 'https://alokranjan.me/', 'me author'),
+        ('X', 'https://x.com/aloki_alok', 'me'),
+        ('GitHub', 'https://github.com/aloki-alok', 'me'),
+        ('LinkedIn', 'https://linkedin.com/in/ryulore', 'me'),
+    ]
     return f"""<footer class="foot">
   <div class="foot-in">
-    <div class="foot-cols">
-      <div class="foot-brand">
-        <p class="foot-word">mctop</p>
-        <p>Lint, test, and eval MCP servers from your shell.</p>
-        <p class="ver">Latest release: <a href="{REPO}/releases/tag/{tag}">{tag}, {day.day} {day:%b %Y}</a></p>
-        <p class="ver">MIT license</p>
-      </div>
-      <nav aria-label="Product">
-        <p class="f-h">Product</p>
-        <ul>{product}<li><a href="/docs/#install">Install</a></li><li><a href="{CHANGELOG}">Changelog</a></li></ul>
-      </nav>
-      <nav aria-label="Project">
-        <p class="f-h">Project</p>
-        <ul><li><a href="{REPO}">Source</a></li><li><a href="{REPO}/releases">Releases</a></li><li><a href="{REPO}/blob/main/CONTRIBUTING.md">Contribute</a></li><li><a href="{REPO}/discussions">Discussions</a></li><li><a href="{REPO}/issues">Issues</a></li><li><a href="{REPO}/blob/main/SECURITY.md">Security</a></li><li><a href="{REPO}/blob/main/LICENSE">License</a></li></ul>
-      </nav>
-      <nav aria-label="Author">
-        <p class="f-h">Made by</p>
-        <ul><li><a href="https://alokranjan.me/" rel="me author">Alok Ranjan</a></li><li><a href="https://x.com/aloki_alok" rel="me">X</a></li><li><a href="https://github.com/aloki-alok" rel="me">GitHub</a></li><li><a href="https://linkedin.com/in/ryulore" rel="me">LinkedIn</a></li></ul>
-      </nav>
-    </div>
+    <p class="foot-line">Find out why agents skip your tools. Then fix it.</p>
+    {foot_group('Product', product)}
+    {foot_group('Project', project)}
+    {foot_group('Made by', author)}
   </div>
+  <p class="foot-end"><a href="{REPO}/releases/tag/{tag}">{tag}, {day.day} {day:%b %Y}</a><a href="{REPO}/blob/main/LICENSE">MIT license</a></p>
+  <p class="foot-word" aria-hidden="true" data-foot-word>mctop</p>
 </footer>
 <p class="sr-only" aria-live="polite" data-status></p>"""
+
+
+def image_preload(src):
+    if not src:
+        return ''
+    sizes = srcset(pathlib.Path(src).stem)
+    return f'\n<link rel="preload" as="image" href="{src}" imagesrcset="{sizes}" imagesizes="{SIZES}" fetchpriority="high">'
 
 
 def head(
@@ -170,14 +195,9 @@ def head(
         f'<link rel="stylesheet" href="{versioned(f'/assets/{c}')}">' for c in ['site.css', *css]
     )
     scripts = '\n'.join(
-        f'<script type="module" src="{versioned(f'/assets/{j}')}"></script>' for j in ['site.js', *js]
+        f'<script type="module" src="/assets/{j}"></script>' for j in ['page.js', 'foot.js', *js]
     )
-    name = preload_img and pathlib.Path(preload_img).stem
-    preload = (
-        f'\n<link rel="preload" as="image" href="{preload_img}" imagesrcset="{srcset(name)}" imagesizes="{SIZES}" fetchpriority="high">'
-        if name
-        else ''
-    )
+    preload = image_preload(preload_img)
     where = (
         '<meta name="robots" content="noindex">'
         if canonical is None
@@ -207,6 +227,7 @@ def head(
 <link rel="apple-touch-icon" href="{versioned('/brand/icon-180.png')}">
 <link rel="author" href="https://alokranjan.me/">
 <link rel="preload" href="/fonts/HostGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/PixelifySans-mctop.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>{preload}
 {links}
 {scripts}{extra}

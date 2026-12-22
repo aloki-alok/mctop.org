@@ -107,12 +107,8 @@ def fields(rows):
     cells = []
     for row in rows:
         label, value, *rel = row
-        val = esc(value)
-        if value == 'no':
-            val = '<span class="o-bad">✗</span> no'
-        if rel:
-            val += f' <span class="o-dim">({esc(rel[0])})</span>'
-        cells.append(f'<dt>{esc(label)}</dt><dd>{val}</dd>')
+        note = f' <span class="o-dim">({esc(rel[0])})</span>' if rel else ''
+        cells.append(f'<div><dt>{esc(label)}</dt><dd>{esc(value)}{note}</dd></div>')
     return f'<dl class="xp-fields">{"".join(cells)}</dl>'
 
 
@@ -121,9 +117,7 @@ def result(tool):
     for block in tool['result']:
         if isinstance(block, tuple):
             title, rows = block
-            parts.append(
-                f'<div class="xp-group"><p class="xp-gh">{title}</p>{fields(rows)}</div>'
-            )
+            parts.append(f'<div class="xp-group"><p class="xp-h">{title}</p>{fields(rows)}</div>')
         else:
             parts.append(fields(block))
     return ''.join(parts)
@@ -131,19 +125,32 @@ def result(tool):
 
 def detail(tool):
     args = ''.join(
-        f'<div class="xp-arg"><p><b>{esc(n)}{"*" if req else ""}</b>  <span class="o-dim">{t}</span></p><p>{esc(d)}</p></div>'
-        for n, t, req, d in tool['args']
+        f'<div><dt>{esc(name)}<span>{kind}{", required" if req else ""}</span></dt><dd>{esc(desc)}</dd></div>'
+        for name, kind, req, desc in tool['args']
     )
     return (
         f'<p class="xp-name">{esc(tool["name"])}</p><p class="xp-desc">{esc(tool["desc"])}</p>'
-        f'<p class="xp-gh">arguments</p>{args}'
+        f'<p class="xp-h">Arguments</p><dl class="xp-args">{args}</dl>'
     )
 
 
+SECTIONS = [('tools', len(TOOLS)), ('resources', 0), ('prompts', 0)]
+
+
 def explorer():
+    tabs = ''.join(
+        f'<button type="button" role="tab" id="xp-tab-{name}" aria-controls="xp-{name}" '
+        f'aria-selected="{str(i == 0).lower()}" tabindex="{0 if i == 0 else -1}">{name.capitalize()} <span>{n}</span></button>'
+        for i, (name, n) in enumerate(SECTIONS)
+    )
+    empty = ''.join(
+        f'<p class="xp-none" role="tabpanel" id="xp-{name}" aria-labelledby="xp-tab-{name}" hidden>This server has no {name}.</p>'
+        for name, n in SECTIONS
+        if n == 0
+    )
     items = ''.join(
         f'<li role="option" id="xp-t{i}" data-tool="{i}" aria-selected="{str(i == 0).lower()}"'
-        f'{" class=is-sel" if i == 0 else ""}><i class="mod"></i><span>{t["name"]}</span></li>'
+        f'{" class=is-sel" if i == 0 else ""}>{t["name"]}</li>'
         for i, t in enumerate(TOOLS)
     )
     details = ''.join(
@@ -154,25 +161,23 @@ def explorer():
         f'<div class="xp-result" data-result="{i}" hidden>{result(t)}</div>'
         for i, t in enumerate(TOOLS)
     )
-    return f"""    <div class="tui xp" data-xp>
-      <div class="tui-top"><span class="tui-app">mctop</span><span class="tui-url" data-xp-title>{TARGET}</span><span class="xp-st" data-xp-st><span class="o-ok">connected</span></span></div>
-      <div class="tui-body" data-xp-browse>
-        <div class="tui-tools">
-          <p class="t-head">tools 3</p>
-          <ul role="listbox" tabindex="0" aria-label="Tools" aria-activedescendant="xp-t0" data-xp-list>{items}</ul>
-          <p class="t-head">resources 0</p>
-          <p class="t-head">prompts 0</p>
+    return f"""    <div class="xp" data-xp>
+      <div class="xp-top"><b>mctop</b><span class="xp-url" data-xp-title>{TARGET}</span><span class="xp-st" data-xp-st>connected</span></div>
+      <div data-xp-browse>
+        <div class="xp-tabs" role="tablist" aria-label="What this server offers" data-xp-tabs>{tabs}</div>
+        <div class="xp-body" role="tabpanel" id="xp-tools" aria-labelledby="xp-tab-tools">
+          <ul class="xp-list" role="listbox" tabindex="0" aria-label="Tools" aria-activedescendant="xp-t0" data-xp-list>{items}</ul>
+          <div class="xp-main">
+            {details}
+            <button class="xp-call" type="button" data-xp-call>Call this tool <kbd>enter</kbd></button>
+          </div>
         </div>
-        <div class="tui-main">
-          {details}
-          <button class="xp-call" type="button" data-xp-call>enter to call</button>
-        </div>
+        {empty}
       </div>
       <div class="xp-out" data-xp-out hidden>
         {results}
-        <button class="xp-call" type="button" data-xp-back>esc to go back</button>
+        <button class="xp-call" type="button" data-xp-back>Back to the tools <kbd>esc</kbd></button>
       </div>
-      <div class="tui-keys" aria-hidden="true" data-xp-keys><span><kbd>enter</kbd>open</span><span><kbd>/</kbd>search</span><span><kbd>tab</kbd>section</span><span class="wide"><kbd>T</kbd>trace</span><span class="end"><kbd>?</kbd>keys</span></div>
     </div>"""
 
 

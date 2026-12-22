@@ -10,7 +10,7 @@ CARDS = [
     (
         'og',
         'Make AI agents actually pick your tools.',
-        'mctop lints, tests, and evals any MCP server. Lint needs no API key.',
+        'See what confuses AI agents about your MCP server, and how to fix it.',
         '87/100  ·  mcp.svelte.dev/mcp',
     ),
     (
@@ -30,12 +30,13 @@ CARDS = [
 PAGE = """<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face {{ font-family: "Host Grotesk"; src: url("{fonts}/HostGrotesk-latin.woff2"); font-weight: 300 800; }}
 @font-face {{ font-family: "JetBrains Mono"; src: url("{fonts}/JetBrainsMono-Regular.woff2"); }}
+@font-face {{ font-family: "Pixelify Sans"; src: url("{fonts}/PixelifySans-mctop.woff2"); font-weight: 600; }}
 * {{ margin: 0; box-sizing: border-box; }}
 body {{ width: 1200px; height: 630px; position: relative; overflow: hidden; background: #fbfaf7; color: #111114; }}
 .spine {{ position: absolute; left: 0; top: 0; bottom: 0; width: 56px; background: #1f34e0; }}
-.spine span {{ position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(180deg); writing-mode: vertical-rl; font: 500 13px/1 "JetBrains Mono"; letter-spacing: .22em; color: #fff; text-transform: uppercase; }}
+.spine span {{ position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(180deg); writing-mode: vertical-rl; font: 500 13px/1 "JetBrains Mono"; letter-spacing: .04em; color: #fff; }}
 .wrap {{ position: absolute; left: 56px; right: 0; top: 0; bottom: 0; padding: 56px 64px 48px; display: flex; flex-direction: column; justify-content: space-between; }}
-.brand {{ font: 600 28px/1 "Host Grotesk"; letter-spacing: -.035em; }}
+.brand {{ display: flex; align-items: center; gap: 4px; font: 600 38px/1 "Pixelify Sans"; letter-spacing: -.02em; }}
 h1 {{ max-width: 16ch; font: 500 64px/.94 "Host Grotesk"; letter-spacing: -.05em; }}
 h1 .hl {{ background: #f6d64a; padding: 0 .08em; border-radius: 4px; }}
 h1 .u {{ color: #1f34e0; }}
@@ -44,7 +45,7 @@ p {{ margin-top: 22px; max-width: 34ch; font: 400 24px/1.4 "Host Grotesk"; color
 .meta {{ font: 400 16px/1 "JetBrains Mono"; color: #5d5e66; }}
 .pill {{ background: #f6d64a; color: #111114; font: 600 16px/1 "Host Grotesk"; padding: 12px 18px; border-radius: 999px; }}
 </style></head><body>
-<div class="spine"><span>mctop, one go binary, mit</span></div>
+<div class="spine"><span>why agents skip your tools</span></div>
 <div class="wrap">
   <div class="brand">mctop</div>
   <div><h1>{title}</h1><p>{sub}</p></div>
