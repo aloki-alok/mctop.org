@@ -1,6 +1,6 @@
 import { capital, h, plural, shell } from "./dom.js";
 import { connect, engine, load } from "./engine.js";
-import { day, forget, past, remember } from "./history.js";
+import { day, forget, keyed, past, remember } from "./history.js";
 import { logo } from "./logo.js";
 import { q, qa } from "./page.js";
 import { report } from "./report.js";
@@ -133,8 +133,9 @@ async function score(text) {
     view.face.replaceChildren(logo(url, label, 56, data.icons ?? []));
     if (!CALM.matches) await inspect(view, data, mine);
     if (mine !== run) return;
-    history.replaceState(null, "", `?url=${encodeURIComponent(url)}`);
-    const before = remember({ url, name: data.name || new URL(url).hostname, score: data.report.score, tools: data.tools.length, icon: data.icons?.find((icon) => icon.src?.startsWith("https://"))?.src, at: Date.now() });
+    const hidden = keyed(url);
+    history.replaceState(null, "", hidden ? location.pathname : `?url=${encodeURIComponent(url)}`);
+    const before = !hidden && remember({ url, name: data.name || new URL(url).hostname, score: data.report.score, tools: data.tools.length, icon: data.icons?.find((icon) => icon.src?.startsWith("https://"))?.src, at: Date.now() });
     report({ url, data, view, scan, before, took });
     say(`Score ${data.report.score} out of 100`);
     result.focus({ preventScroll: true });
@@ -173,5 +174,8 @@ function yours() {
 
 yours();
 qa("[data-example]").forEach((chip) => chip.addEventListener("click", () => score(chip.dataset.example)));
-const shared = new URLSearchParams(location.search).get("url");
-if (shared) score(shared);
+const shared = new URLSearchParams(location.search || location.hash.slice(1)).get("url");
+if (shared) {
+  if (URL.canParse(shared) && keyed(shared)) history.replaceState(null, "", location.pathname);
+  score(shared);
+}

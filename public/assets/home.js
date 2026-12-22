@@ -1,3 +1,4 @@
+import { keyed } from "./history.js";
 import { q, qa } from "./page.js";
 import { tablist } from "./tabs.js";
 
@@ -29,5 +30,16 @@ function panels() {
   });
 }
 
+function ask() {
+  const form = q(".ask");
+  form.addEventListener("submit", (event) => {
+    const { value } = q("input", form);
+    if (!URL.canParse(value) || !keyed(value)) return;
+    event.preventDefault();
+    location.assign(`/score/#url=${encodeURIComponent(value)}`);
+  });
+}
+
 cards();
 panels();
+ask();

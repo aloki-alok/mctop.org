@@ -23,4 +23,14 @@ export function forget() {
   localStorage.removeItem(KEY);
 }
 
+export function keyed(address) {
+  const { search, hash, username } = new URL(address);
+  return Boolean(search || hash || username);
+}
+
+export function bare(address) {
+  const { origin, pathname } = new URL(address);
+  return origin + pathname;
+}
+
 export const day = (at) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
