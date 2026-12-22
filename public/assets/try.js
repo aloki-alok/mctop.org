@@ -1,3 +1,4 @@
+import { answer } from "./answer.js";
 import { h, within } from "./dom.js";
 import { qa } from "./page.js";
 
@@ -42,8 +43,8 @@ export function attempt(url, tool) {
     button.setAttribute("aria-busy", "true");
     button.textContent = "Calling";
     try {
-      const answer = await within(window.mctopCall(url, tool.name, JSON.stringify(args)), 30000);
-      out.replaceChildren(h("p", {}, `${answer.isError ? "The tool returned an error" : "Answered"} in ${answer.ms.toLocaleString("en")} ms`), h("pre", { tabindex: "0" }, answer.text));
+      const reply = await within(window.mctopCall(url, tool.name, JSON.stringify(args)), 30000);
+      out.replaceChildren(answer(reply));
     } catch (reason) {
       out.replaceChildren(h("p", { class: "sc-warn" }, "The call failed."), h("pre", { tabindex: "0" }, String(reason.message ?? reason)));
     } finally {
