@@ -52,12 +52,29 @@ jobs:
             jq -e '.stats | length > 0' "leaderboard/$s.json" > /dev/null
           done
 
+      - name: Fetch the scoring engine from the latest mctop release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo aloki-alok/mctop --dir "$RUNNER_TEMP/engine" \
+            --pattern engine.wasm --pattern wasm_exec.js --pattern checksums.txt ||
+            { echo "::error::the latest mctop release has no engine.wasm and wasm_exec.js"; exit 1; }
+          (cd "$RUNNER_TEMP/engine" && grep -E ' (engine\.wasm|wasm_exec\.js)$' checksums.txt > engine.sha256 &&
+            test "$(wc -l < engine.sha256)" -eq 2 && sha256sum -c engine.sha256) ||
+            { echo "::error::the scoring engine does not match the release checksums"; exit 1; }
+          test "$(stat -c %s "$RUNNER_TEMP/engine/engine.wasm")" -le $((25 * 1024 * 1024)) ||
+            { echo "::error::engine.wasm is over the 25 MiB limit for a static file"; exit 1; }
+          cp "$RUNNER_TEMP/engine/engine.wasm" "$RUNNER_TEMP/engine/wasm_exec.js" public/assets/
+
       - name: Build
         run: python3 build.py
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Test the relay
+        run: node --test src/relay.test.ts
 
       - name: Deploy
         env:
