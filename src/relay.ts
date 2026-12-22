@@ -1,4 +1,4 @@
-export const LIMITS = { request: 64 * 1024, response: 4 * 1024 * 1024, milliseconds: 25_000, hops: 3 } as const;
+export const LIMITS = { request: 64 * 1024, response: 4 * 1024 * 1024, milliseconds: 25_000, callMilliseconds: 35_000, hops: 3 } as const;
 
 export type Limiter = { limit(options: { key: string }): Promise<{ success: boolean }> };
 export type Send = (url: string, init: RequestInit) => Promise<Response>;
@@ -55,17 +55,35 @@ async function readCapped(request: Request, cap: number): Promise<string | null>
   return text + decoder.decode();
 }
 
-function isAllowedMessage(message: unknown): boolean {
-  if (typeof message !== "object" || message === null || !("jsonrpc" in message) || message.jsonrpc !== "2.0") return false;
-  if ("method" in message) return typeof message.method === "string" && METHODS.has(message.method);
-  const isPingReply = "id" in message && "result" in message && typeof message.result === "object" && message.result !== null;
-  return isPingReply && Object.keys(message.result as object).length === 0;
+type Fields = Record<string, unknown>;
+
+const isFields = (value: unknown): value is Fields => typeof value === "object" && value !== null && !Array.isArray(value);
+const isId = (value: unknown): value is string | number => typeof value === "string" || typeof value === "number";
+const hasOnly = (value: Fields, key: string) => Object.keys(value).every((name) => name === key);
+
+function request({ id, method, params }: Fields): Fields | null {
+  if (typeof method !== "string" || !METHODS.has(method)) return null;
+  if (id !== undefined && !isId(id)) return null;
+  if (params !== undefined && !isFields(params)) return null;
+  return { jsonrpc: "2.0", id, method, params };
 }
 
-function checkedBody(text: string): string | null {
+function reply({ id, result, error }: Fields): Fields | null {
+  if (!isId(id) || (result === undefined) === (error === undefined)) return null;
+  if (error !== undefined) {
+    if (!isFields(error) || !Number.isInteger(error.code) || typeof error.message !== "string") return null;
+    return { jsonrpc: "2.0", id, error: { code: error.code, message: error.message } };
+  }
+  if (!isFields(result) || !hasOnly(result, "roots")) return null;
+  const hasNoRoots = !("roots" in result) || (Array.isArray(result.roots) && result.roots.length === 0);
+  return hasNoRoots ? { jsonrpc: "2.0", id, result } : null;
+}
+
+function checkedMessage(text: string): Fields | null {
   try {
     const message: unknown = JSON.parse(text);
-    return isAllowedMessage(message) ? JSON.stringify(message) : null;
+    if (!isFields(message) || message.jsonrpc !== "2.0") return null;
+    return "method" in message ? request(message) : reply(message);
   } catch (error) {
     if (error instanceof SyntaxError) return null;
     throw error;
@@ -136,17 +154,20 @@ export async function relay({ request, limiter, send }: { request: Request; limi
   const target = targetOf(request.headers.get("x-mctop-target"));
   if (!target) return refuse(400, "the target must be a public https address");
 
-  const init: RequestInit = { method, headers: forwardedHeaders(request.headers), redirect: "manual", signal: AbortSignal.timeout(LIMITS.milliseconds) };
+  const init: RequestInit = { method, headers: forwardedHeaders(request.headers), redirect: "manual" };
+  let patience: number = LIMITS.milliseconds;
   if (method === "POST") {
     const text = await readCapped(request, LIMITS.request);
     if (text === null) return refuse(413, "request too large");
-    const body = checkedBody(text);
-    if (body === null) return refuse(400, "not a message the relay forwards");
-    init.body = body;
+    const message = checkedMessage(text);
+    if (message === null) return refuse(400, "not a message the relay forwards");
+    if (message.method === "tools/call") patience = LIMITS.callMilliseconds;
+    init.body = JSON.stringify(message);
   } else if (!request.headers.has("mcp-session-id")) {
     return refuse(400, "no session to close");
   }
 
+  init.signal = AbortSignal.timeout(patience);
   try {
     return returned(await sendOnOneHost(target, init, send));
   } catch (error) {

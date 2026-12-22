@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import worker from "./index.ts";
 import { LIMITS, relay, targetOf } from "./relay.ts";
 
 const SITE = "https://mctop.org";
@@ -102,6 +103,8 @@ test("the messages the engine sends are forwarded", async () => {
     LIST,
     { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "a", arguments: {} } },
     { jsonrpc: "2.0", id: 4, result: {} },
+    { jsonrpc: "2.0", id: "5", result: { roots: [] } },
+    { jsonrpc: "2.0", id: 6, error: { code: -32601, message: "method not found" } },
   ];
   for (const message of messages) {
     const { sent, send } = upstream();
@@ -117,7 +120,17 @@ test("any other body is refused", async () => {
     "not json", "[]", JSON.stringify([LIST]), "null", "{}",
     JSON.stringify({ jsonrpc: "2.0", id: 1, method: "resources/read" }),
     JSON.stringify({ jsonrpc: "1.0", id: 1, method: "tools/list" }),
-    JSON.stringify({ jsonrpc: "2.0", id: 1, result: { roots: [] } }),
+    JSON.stringify({ jsonrpc: "2.0", id: 1, result: { roots: [{ uri: "file:///a" }] } }),
+    JSON.stringify({ jsonrpc: "2.0", id: 1, result: { roots: [], text: "x" } }),
+    JSON.stringify({ jsonrpc: "2.0", id: 1, result: { text: "x" } }),
+    JSON.stringify({ jsonrpc: "2.0", id: 1, result: [] }),
+    JSON.stringify({ jsonrpc: "2.0", result: {} }),
+    JSON.stringify({ jsonrpc: "2.0", id: {}, result: {} }),
+    JSON.stringify({ jsonrpc: "2.0", id: 1, result: {}, error: { code: 1, message: "x" } }),
+    JSON.stringify({ jsonrpc: "2.0", id: 1, error: "x" }),
+    JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: "1", message: "x" } }),
+    JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: "x" }),
+    JSON.stringify({ jsonrpc: "2.0", id: {}, method: "tools/list" }),
   ];
   for (const body of bodies) {
     const answer = await relay({ request: ask({ body }), limiter: open, send });
@@ -131,6 +144,20 @@ test("the server receives exactly the body that was checked", async () => {
   const body = '{"jsonrpc":"2.0","id":1,"method":"resources/read","method":"tools/list"}';
   await relay({ request: ask({ body }), limiter: open, send });
   assert.equal(sent[0]?.init.body, '{"jsonrpc":"2.0","id":1,"method":"tools/list"}');
+});
+
+test("keys outside JSON-RPC never leave", async () => {
+  const cases = [
+    [{ ...LIST, text: "hello", content: "hello" }, LIST],
+    [{ jsonrpc: "2.0", id: 1, result: {}, text: "hello" }, { jsonrpc: "2.0", id: 1, result: {} }],
+    [{ jsonrpc: "2.0", id: 1, error: { code: 1, message: "no", data: "hello" }, text: "hello" }, { jsonrpc: "2.0", id: 1, error: { code: 1, message: "no" } }],
+    [{ ...LIST, result: { text: "hello" }, error: "hello" }, LIST],
+  ];
+  for (const [given, want] of cases) {
+    const { sent, send } = upstream();
+    await relay({ request: ask({ body: JSON.stringify(given) }), limiter: open, send });
+    assert.deepEqual(JSON.parse(String(sent[0]?.init.body)), want);
+  }
 });
 
 test("a body over the cap is refused", async () => {
@@ -226,4 +253,50 @@ test("a session can be closed", async () => {
   assert.equal(sent[0]?.init.body, undefined);
   const without = await relay({ request: ask({ method: "DELETE" }), limiter: open, send });
   assert.equal(without.status, 400);
+});
+
+test("every private suffix is refused", () => {
+  for (const suffix of ["localhost", "local", "internal", "localdomain", "lan", "intranet", "home", "corp", "home.arpa", "in-addr.arpa", "onion", "test", "invalid"]) {
+    assert.equal(targetOf(`https://box.${suffix}/mcp`), null, suffix);
+  }
+});
+
+test("nothing the relay answers may be stored or read by another site", async () => {
+  const cors = { "access-control-allow-origin": "*", "access-control-allow-credentials": "true", "cache-control": "public, max-age=600" };
+  const answers = [
+    await relay({ request: ask(), limiter: open, send: upstream(Response.json({}, { headers: cors })).send }),
+    await relay({ request: ask({ method: "OPTIONS" }), limiter: open, send: upstream().send }),
+    await relay({ request: ask({ headers: { origin: "https://evil.example" } }), limiter: open, send: upstream().send }),
+  ];
+  for (const answer of answers) {
+    assert.equal(answer.headers.get("cache-control"), "no-store");
+    assert.deepEqual([...answer.headers.keys()].filter((name) => name.startsWith("access-control-")), []);
+  }
+});
+
+test("a server is given up on in time, and a tool call outlasts the page", { timeout: 2000 }, async (t) => {
+  const asked: number[] = [];
+  const clock = new AbortController();
+  t.mock.method(AbortSignal, "timeout", (ms: number) => { asked.push(ms); return clock.signal; });
+  const hangs = (_url: string, init: RequestInit) => new Promise<Response>((_done, fail) => {
+    init.signal?.addEventListener("abort", () => fail(new Error("aborted")));
+    clock.abort();
+  });
+  const answer = await relay({ request: ask(), limiter: open, send: hangs });
+  assert.equal(answer.status, 502);
+  const call = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "a" } });
+  await relay({ request: ask({ body: call }), limiter: open, send: upstream().send });
+  assert.deepEqual(asked, [LIMITS.milliseconds, LIMITS.callMilliseconds]);
+  assert.ok(LIMITS.callMilliseconds > 30_000);
+});
+
+test("the worker sends /relay to the relay and everything else to the assets", async (t) => {
+  const fetched: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string) => { fetched.push(url); return Response.json({}); });
+  const env = { RELAY_LIMIT: open, ASSETS: { fetch: async () => new Response("asset") } };
+  assert.equal((await worker.fetch(ask(), env)).status, 200);
+  assert.deepEqual(fetched, [TARGET]);
+  assert.equal(await (await worker.fetch(new Request(`${SITE}/score`), env)).text(), "asset");
+  const www = await worker.fetch(new Request("https://www.mctop.org/relay"), env);
+  assert.equal(www.headers.get("location"), `${SITE}/relay`);
 });

@@ -1,4 +1,4 @@
-import { type Limiter, relay } from "./relay";
+import { type Limiter, relay } from "./relay.ts";
 
 interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
