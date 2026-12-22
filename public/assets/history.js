@@ -23,14 +23,16 @@ export function forget() {
   localStorage.removeItem(KEY);
 }
 
+const secret = (part) => part.length >= 20 && /\d/.test(part) && /[a-z]/i.test(part);
+
 export function keyed(address) {
-  const { search, hash, username } = new URL(address);
-  return Boolean(search || hash || username);
+  const { search, hash, username, password, pathname } = new URL(address);
+  return Boolean(search || hash || username || password || pathname.split("/").some(secret));
 }
 
 export function bare(address) {
   const { origin, pathname } = new URL(address);
-  return origin + pathname;
+  return origin + pathname.split("/").map((part) => (secret(part) ? "YOUR-KEY" : part)).join("/");
 }
 
 export const day = (at) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });

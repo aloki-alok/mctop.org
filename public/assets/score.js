@@ -142,7 +142,7 @@ async function score(text) {
   } catch (reason) {
     if (mine !== run) return;
     const text = String(reason.message ?? reason);
-    const login = /401|unauthorized|403|forbidden/i.test(text);
+    const login = /unauthorized|forbidden/i.test(text.replaceAll(url, ""));
     document.body.classList.remove("is-scored");
     result.hidden = true;
     yours();
