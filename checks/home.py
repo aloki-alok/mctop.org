@@ -159,8 +159,8 @@ def footer_word(page):
     box = word.bounding_box()
     page.mouse.move(box['x'] + box['width'] * 0.3, box['y'] + box['height'] * 0.6)
     page.mouse.move(box['x'] + box['width'] * 0.5, box['y'] + box['height'] * 0.6, steps=8)
-    page.wait_for_timeout(100)
-    check('the footer word breaks into characters under the pointer', word.screenshot() != rest)
+    changed = any(word.screenshot() != rest for _ in range(5))
+    check('the footer word breaks into characters under the pointer', changed)
     page.mouse.move(5, 5)
     page.wait_for_timeout(2500)
     check('the footer word settles again', word.screenshot() == rest)
@@ -188,7 +188,41 @@ def leaderboard_links(page):
     check('a result cell opens that server', page.locator('#mslearn').count() == 1)
 
 
+def every_server(page):
+    page.goto(base + '/leaderboard/')
+    check('every well-known server has its logo', page.evaluate("[...document.querySelectorAll('.ls-row')].every(r => r.querySelector('.logo'))"))
+    page.fill('[data-find]', 'notion.com')
+    page.wait_for_selector('#lb-panel-all .lb-row', timeout=9000)
+    check('search finds a server that needs a sign-in', page.locator('#lb-panel-all .lb-row').first.inner_text().split() == ['notion', 'mcp.notion.com/mcp', 'Needs', 'sign-in'])
+    page.fill('[data-find]', 'zzzz-no-such-server')
+    page.wait_for_timeout(500)
+    check('an unknown server offers a score', page.locator('#lb-panel-all').get_by_text('Score it now').is_visible())
+    check('nothing more to show hides the button', not page.is_visible('[data-more="all"]'))
+    page.fill('[data-find]', '')
+    page.wait_for_timeout(500)
+    total = page.inner_text('#lb-all span')
+    check('the tab and the note give the same count', total in page.inner_text('[data-note="all"]'))
+    before = page.locator('#lb-panel-all .lb-row').count()
+    page.click('[data-more="all"]')
+    check('show more adds servers', page.locator('#lb-panel-all .lb-row').count() == before * 2)
+    page.click('#lb-signin')
+    check('the sign-in tab says what to do', page.get_by_text('mctop login').is_visible())
+
+
+def docs_output(page):
+    page.goto(base + '/docs/')
+    page.evaluate("document.querySelectorAll('.docs details').forEach(d => d.open = true)")
+    page.wait_for_timeout(400)
+    cut = "[...document.querySelectorAll('.out')].filter(o => !o.clientHeight || o.scrollHeight > o.clientHeight + 1 || o.scrollWidth > o.clientWidth + 1).length"
+    check('no docs output is cut off', page.evaluate(cut) == 0)
+    page.goto(base + '/docs/')
+    page.locator('.whole summary').first.click()
+    check('the full output opens', page.locator('.whole .out').first.is_visible())
+
+
 def contrast(page):
+    page.goto(base + '/leaderboard/')
+    check('the top scores have white numbers', page.evaluate("getComputedStyle(document.querySelector('.ls-score.p-full')).color") == 'rgb(255, 255, 255)')
     page.goto(base + '/')
     check(
         'the top score tiles have white text',
@@ -204,7 +238,7 @@ with sync_playwright() as p:
         page = ctx.new_page()
         page.set_default_timeout(3000)
         page.on('pageerror', lambda e: check(f'no page error: {e}', False))
-        for part in (cards, terminal, copying, app_preview, server_sections, terminal_copy, footer_word, agent_tools, leaderboard_links, contrast):
+        for part in (cards, terminal, copying, app_preview, server_sections, terminal_copy, footer_word, agent_tools, leaderboard_links, every_server, docs_output, contrast):
             part(page)
         check('no sideways scroll', page.evaluate('document.documentElement.scrollWidth') == size['width'])
     findings_fit(browser)

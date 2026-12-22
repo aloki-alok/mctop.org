@@ -5,10 +5,13 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'builder'))
 
 import board
+import brands
 import docs
 import lintboard
 import pages
 import parts
+import registry
+import score
 import shell
 
 HERE = pathlib.Path(__file__).resolve().parent / 'builder'
@@ -172,6 +175,8 @@ def home():
         (HERE / 'home.html')
         .read_text()
         .replace('%CARDS%', parts.cards())
+        .replace('%SAMPLE_LOGO%', brands.logo('https://mcp.svelte.dev/mcp', 48))
+        .replace('%SAMPLE%', f'{parts.sample_score()} out of 100')
         .replace('%DOCK%', parts.dock())
         .replace('%WHY%', parts.why())
         .replace('%DEMO_TABS%', tabs)
@@ -222,7 +227,9 @@ def llms():
 ## Data
 
 - [Leaderboard]({SITE}/leaderboard/): agent pass rates on the GitHub, DeepWiki and Microsoft Learn MCP servers, and lint scores for {len(lintboard.NAMES)} public MCP servers.
-- [Lint scores as JSON]({SITE}{lintboard.JSON_PATH})
+- [Lint scores as JSON]({SITE}{lintboard.JSON_PATH}): every finding for the {len(lintboard.NAMES)} well-known servers.
+- [Every server as JSON]({SITE}{registry.PATH}): name, address, score and tool count for {len(registry.SCAN['servers']):,} public servers. {registry.SCAN['scored']:,} have a score. A null score means the server needs a sign-in.
+- [Score any server]({SITE}/score/): open `{SITE}/score/?url=<server address>` in a browser.
 
 ## Install
 
@@ -248,9 +255,9 @@ def redirects():
 
 
 CSP = (
-    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-    "font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; "
-    "frame-ancestors 'none'; form-action 'none'; upgrade-insecure-requests"
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: https:; "
+    "font-src 'self'; connect-src 'self' https:; base-uri 'none'; object-src 'none'; "
+    "frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
 )
 
 HEADERS = f"""/*
@@ -281,7 +288,7 @@ HEADERS = f"""/*
   Content-Type: text/plain; charset=utf-8
 """
 
-PAGES = ['/', '/docs/', '/leaderboard/']
+PAGES = ['/', '/score/', '/docs/', '/leaderboard/']
 CLOSE = shell.close('Try it on your own server.')
 
 built = [
@@ -309,12 +316,22 @@ built = [
         extra=ld(board_nodes()),
     ),
     shell.write(
+        '/score/',
+        'Score your MCP server for AI agents - mctop',
+        'Paste an MCP server address. See its score, what confuses AI agents, and the fix for each one. Free, no account.',
+        score.page(),
+        css=['docs.css', 'score.css'],
+        js=['score.js'],
+    ),
+    shell.write(
         '/404.html',
         'Page not found - mctop',
         'The page you are looking for does not exist.',
         pages.not_found(),
         css=['docs.css'],
     ),
+    brands.write_logo_map(),
+    registry.write(),
     write_text(lintboard.JSON_PATH.lstrip('/'), lintboard.json_export()),
     write_text('llms.txt', llms()),
     write_text(

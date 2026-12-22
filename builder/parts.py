@@ -2,8 +2,9 @@ import json
 import pathlib
 from collections import Counter
 
-from docs import out
-from lintboard import NAMES, score_level
+from brands import NAMES, logo
+from docs import auth_sample, clients_sample, eval_sample, lint_sample, out
+from lintboard import score_level
 from pages import explorer
 from shell import copy_bar, esc
 
@@ -75,6 +76,10 @@ CARD_BREAK = {
     'playground-link': ('playground-', 'link'),
     'svelte-autofixer': ('svelte-', 'autofixer'),
 }
+
+
+def sample_score():
+    return json.loads((SERVERS / 'svelte-lint.json').read_text())['score']
 
 
 def cards():
@@ -162,12 +167,14 @@ def dock():
     )
     return (
         f'<div class="dock" data-install>'
-        f'<span class="lbl">Install</span>'
         f'<div class="seg" role="tablist" aria-label="Install with">{tabs}</div>'
         f'<code><span class="p">$</span> <span data-inst-code>{esc(first)}</span></code>'
         f'<button class="copy" type="button" data-copy="{esc(first)}" aria-label="Copy the install command">Copy</button>'
         f'</div>'
     )
+
+
+SAMPLES = {'lint': lint_sample, 'clients': clients_sample, 'auth': auth_sample, 'eval': eval_sample}
 
 
 def demo():
@@ -184,7 +191,7 @@ def demo():
             f'<div class="demo-panel" role="tabpanel" id="panel-{key}" '
             f'aria-labelledby="demo-{key}"{"" if on else " hidden"}>'
             f'<p class="demo-cmd">{esc(note)}</p>'
-            f'{out("$ " + cmd + chr(10) + body, label + " output")}'
+            f'{SAMPLES[key]() if key in SAMPLES else out("$ " + cmd + chr(10) + body, label + " output")}'
             f'</div>'
         )
     return '\n        '.join(tabs), '\n        '.join(panels)
@@ -212,49 +219,35 @@ def lint_rows():
     return rows
 
 
-def proof():
-    rows = lint_rows()
-    no_schema_servers = 0
-    no_schema_tools = 0
-    heavy_servers = 0
-    heavy_tools = 0
-    for row in rows:
-        schema = [f for f in row['findings'] if f['rule'] == 'no-output-schema']
-        heavy = [f for f in row['findings'] if f['rule'] == 'heavy-tool']
-        if schema:
-            no_schema_servers += 1
-            no_schema_tools += len(schema)
-        if heavy:
-            heavy_servers += 1
-            heavy_tools += len(heavy)
-    n = len(rows)
-    return (
-        f'{no_schema_servers} of {n} servers have at least one tool with no outputSchema, '
-        f'{no_schema_tools} tools in total. {heavy_servers} servers have a tool that costs '
-        f'over 1,000 tokens on every agent turn, {heavy_tools} tools in total.'
-    )
+PLAIN = {
+    'no-output-schema': ('Never say what comes back', 'The agent has to guess the shape of the answer from plain text.'),
+    'no-annotations': ('Never say if they change things', 'The agent cannot tell a safe read from a write, so an app may ask you to approve both.'),
+    'undocumented-params': ('Leave an input unexplained', 'The agent fills it in with a guess.'),
+    'open-url': ('Accept any web address', 'A hidden instruction on a page could point the tool somewhere private.'),
+    'no-size-control': ('Cannot limit how much comes back', 'One big answer can fill what the agent is able to hold.'),
+    'heavy-tool': ('Take up too much room', 'Each one adds over 1,000 tokens to every turn, used or not.'),
+}
 
 
 def findings_board():
     rows = sorted(lint_rows(), key=lambda r: (-int(r['score']), r['name']))
     tiles = ''.join(
         f'<a class="score-tile {score_level(r["score"])}" href="/leaderboard/#ls-{r["key"]}">'
-        f'<b>{r["score"]}</b><span>{esc(r["name"])}</span>'
+        f'{logo(r["url"], 32)}<b>{r["score"]}</b><span>{esc(r["name"])}</span>'
         f'<i>{len(r["findings"])} finding{"s" if len(r["findings"]) != 1 else ""}</i></a>'
         for r in rows
     )
-    rules = Counter(f['rule'] for r in rows for f in r['findings'])
-    bars = ''.join(
-        f'<li><span class="rb-name">{esc(rule)}</span>'
-        f'<span class="rb-n">{n} tools</span></li>'
-        for rule, n in rules.most_common(5)
+    tools = sum(r['tools'] for r in rows)
+    rules = Counter(f['rule'] for r in rows for f in r['findings'] if f.get('tool'))
+    habits = ''.join(
+        f'<li><b>{n}</b><h3>{PLAIN[rule][0]}</h3><p>{PLAIN[rule][1]}</p><code>{esc(rule)}</code></li>'
+        for rule, n in rules.most_common(4)
     )
     return (
-        f'    <p>{proof()}</p>\n'
         f'    <div class="score-grid">{tiles}</div>\n'
-        f'    <ol class="rule-bars">{bars}</ol>\n'
-        f'    <p class="src">From the lint runs saved in this site\'s <code>data/servers</code> files, '
-        f'committed 12 Dec 2026. <a href="/leaderboard/#lint-scores">Open the scores</a>.</p>'
+        f'    <h3 class="habits-h">What their {tools} tools get wrong most</h3>\n'
+        f'    <ol class="habits">{habits}</ol>\n'
+        f'    <a class="btn btn-ghost" href="/leaderboard/">See every server we scored</a>'
     )
 
 
@@ -267,7 +260,7 @@ def seen():
         on = i == 0
         tabs.append(
             f'<button type="button" role="tab" id="seen-{key}" aria-controls="seen-panel-{key}" '
-            f'aria-selected="{str(on).lower()}" tabindex="{0 if on else -1}">{esc(label)}</button>'
+            f'aria-selected="{str(on).lower()}" tabindex="{0 if on else -1}">{logo(row["url"], 22)}{esc(label)}</button>'
         )
         findings = ''.join(
             f'<li><span class="sev {esc(f["severity"])}">{esc(f["severity"])}</span>'
@@ -294,7 +287,14 @@ def seen():
 
 
 def lint_panel():
-    return '<p><a class="btn btn-ghost" href="#demo" data-show-tab="demo-lint">See a saved lint run</a></p>'
+    url = 'https://mcp.svelte.dev/mcp'
+    worst = json.loads((SERVERS / 'svelte-lint.json').read_text())
+    heavy = sum(f['rule'] == 'heavy-tool' for f in worst['findings'])
+    return (
+        f'<div class="job-panel job-score">{logo(url, 48)}<p><b>{worst["score"]}</b><span>out of 100</span></p>'
+        f'<p>{heavy} of its 4 tools cost over 1,000 tokens on every turn.</p>'
+        '<a class="btn btn-ghost" href="#demo" data-show-tab="demo-lint">See the lint run</a></div>'
+    )
 
 
 def fix_panel():
