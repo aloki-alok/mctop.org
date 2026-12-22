@@ -207,7 +207,7 @@ def install_section():
         'install',
         None,
         'Install it in one line.',
-        'One static binary for macOS and Linux, on Intel and ARM. Windows builds are on '
+        'macOS and Linux, Intel and ARM. Windows builds are on '
         f'<a href="{REPO}/releases/latest">the releases page</a>.',
         install(),
         facts(
@@ -227,8 +227,7 @@ def lint_section():
         'lint',
         'mctop lint &lt;target&gt;',
         'Score the tools the way an agent reads them.',
-        'lint reads the tool list and scores it out of 100. Each finding names its tool and a fix. '
-        'It needs no model and no API key.',
+        'Scores the tool list out of 100. Each finding names a fix. No API key.',
         out(lint_out(), 'Lint output'),
         facts(
             [
@@ -251,8 +250,7 @@ def clients_section():
         'clients',
         'mctop clients &lt;target&gt;',
         'See which clients will cut it short.',
-        'Each MCP client has its own limits on tool counts, names, descriptions, instructions and transports. '
-        'clients checks a server against the limits each client publishes.',
+        'Checks a server against the limits each client publishes.',
         out(clients_out(), 'Clients output'),
         terms(
             [
@@ -278,9 +276,7 @@ def auth_section():
         'auth',
         'mctop auth &lt;url&gt;',
         'See whether clients can sign in.',
-        'auth reads a server\'s sign-in metadata the way a client does: '
-        'registration, PKCE, HTTPS, refresh tokens and the issuer check. '
-        'It ends with whether claude.ai can sign in on its own. It never registers a client or signs in.',
+        'Reads sign-in metadata. Does not register a client or sign in.',
         out(auth_out(), 'Auth output'),
         terms(
             [
@@ -297,8 +293,7 @@ def eval_section():
         'eval',
         'mctop eval &lt;tasks.yaml&gt;',
         'Measure how often an agent gets it right.',
-        'Write tasks in plain language and say what success looks like. eval runs a real model against your server '
-        'several times per task, and reports the pass rate with a 95% range.',
+        'Runs a model several times per task and reports the pass rate with a 95% range.',
         out(TASKS_YAML, 'Tasks file'),
         out(eval_out(), 'Eval output'),
         facts(
@@ -319,8 +314,7 @@ def fix_section():
         'fix',
         'mctop fix &lt;tasks.yaml&gt;',
         'Rewrite the descriptions agents trip on.',
-        'fix proposes new tool names and descriptions from the failures, reruns the same tasks with them, '
-        'and keeps the change only when the pass rate rises clear of the run-to-run spread.',
+        'Rewrites descriptions, reruns the tasks, and keeps the change only when the pass rate rises.',
         out(fix_out(), 'Fix output'),
         facts(
             [
@@ -337,8 +331,7 @@ def test_section():
         'test',
         'mctop test &lt;spec.yaml&gt;',
         'Fail the build when the server drifts.',
-        'Write down the tools a server must have and how its calls must behave. '
-        'test exits 0 on pass and 1 on fail, so a renamed tool fails the build instead of an agent.',
+        'Exits 0 on pass and 1 on fail.',
         spec_and_run(),
         terms(
             [
@@ -376,8 +369,7 @@ def explore_section():
         'explore',
         'mctop &lt;target&gt;',
         'Open any server and try its tools.',
-        "Browse a server's tools, resources and prompts, fill in a tool's arguments, run it, "
-        'and read the result as fields and tables. Try it here: pick a tool and call it.',
+        'Pick a tool and call it.',
         frame(explorer(), 'frame-xp').strip(),
         keys_inline(),
     )
@@ -406,8 +398,7 @@ def agents_section():
         'agents',
         'mctop mcp',
         'Let your agent run the checks.',
-        'mctop mcp serves its checks as MCP tools, so a coding agent can inspect, lint, call, test, '
-        'eval and fix the server it is building.',
+        'Serves the checks as MCP tools.',
         out(agents_out(), 'Adding mctop to Claude Code'),
         facts(
             [
@@ -447,7 +438,7 @@ def docs(close):
     hero = (
         '  <section class="phero docs-hero" aria-labelledby="hero-title">\n'
         '    <h1 id="hero-title">Every mctop command, with real output.</h1>\n'
-        '    <p class="lede">Install it, then lint, check, measure, fix and test any MCP server from your shell.</p>\n'
+        '    <p class="lede">Saved output for each command.</p>\n'
         '  </section>'
     )
     body = '\n'.join(build() for build in BUILDERS)

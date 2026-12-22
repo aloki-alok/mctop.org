@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="/assets/home.css?v=0859e8d5">
 <script type="module" src="/assets/site.js?v=a385ae8b"></script>
 <script type="module" src="/assets/home.js?v=15e91b48"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mctop.org/#website","url":"https://mctop.org/","name":"mctop","publisher":{"@id":"https://alokranjan.me/#person"}},{"@type":"Person","@id":"https://alokranjan.me/#person","name":"Alok Ranjan","url":"https://alokranjan.me/","sameAs":["https://github.com/aloki-alok","https://x.com/aloki_alok","https://linkedin.com/in/ryulore"]},{"@type":"SoftwareApplication","@id":"https://mctop.org/#app","name":"mctop","url":"https://mctop.org/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.22.4","description":"One Go binary that lints, tests, and evals MCP servers. Lint needs no API key.","downloadUrl":"https://mctop.org/install","license":"https://github.com/aloki-alok/mctop/blob/main/LICENSE","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://alokranjan.me/#person"},"sameAs":["https://github.com/aloki-alok/mctop"]},{"@type":"SoftwareSourceCode","@id":"https://mctop.org/#source","name":"mctop","codeRepository":"https://github.com/aloki-alok/mctop","programmingLanguage":"Go","license":"https://github.com/aloki-alok/mctop/blob/main/LICENSE","author":{"@id":"https://alokranjan.me/#person"},"targetProduct":{"@id":"https://mctop.org/#app"}},{"@type":"FAQPage","@id":"https://mctop.org/#faq","mainEntity":[{"@type":"Question","name":"What is mctop?","acceptedAnswer":{"@type":"Answer","text":"mctop is one free, open source Go binary. It lints an MCP server with no API key, checks clients and sign-in, tests the contract in CI, and evals how often a model picks the right tool."}},{"@type":"Question","name":"Do I need an API key?","acceptedAnswer":{"@type":"Answer","text":"Not for lint, clients or test. eval and fix call a model. Point them at OpenAI, OpenRouter, a local model on Ollama or llama.cpp, or anything else with an OpenAI-compatible API, using OPENAI_API_KEY and OPENAI_BASE_URL. Anthropic models use ANTHROPIC_API_KEY."}},{"@type":"Question","name":"Which models can it test with?","acceptedAnswer":{"@type":"Answer","text":"Any model behind an OpenAI-compatible API, including OpenRouter, Ollama and llama.cpp, plus Anthropic models. Pass --model more than once to compare them side by side."}},{"@type":"Question","name":"Does mctop fix change my server?","acceptedAnswer":{"@type":"Answer","text":"No. fix measures the rewrite against the original and keeps it only when the after range is wholly above the before range. It saves the patch to a file, and you apply it to your server's code."}},{"@type":"Question","name":"Where does it run?","acceptedAnswer":{"@type":"Answer","text":"macOS and Linux, on Intel and ARM. Install it with the curl script, Homebrew, or go install. Windows builds are on the releases page."}},{"@type":"Question","name":"What can it not do yet?","acceptedAnswer":{"@type":"Answer","text":"fix refuses tasks that use expect.check. Most clients publish no limits, so clients reports unknown for them, and unknown is never a pass."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. mctop is open source under the MIT license."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mctop.org/#website","url":"https://mctop.org/","name":"mctop","publisher":{"@id":"https://alokranjan.me/#person"}},{"@type":"Person","@id":"https://alokranjan.me/#person","name":"Alok Ranjan","url":"https://alokranjan.me/","sameAs":["https://github.com/aloki-alok","https://x.com/aloki_alok","https://linkedin.com/in/ryulore"]},{"@type":"SoftwareApplication","@id":"https://mctop.org/#app","name":"mctop","url":"https://mctop.org/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.22.4","description":"One Go binary that lints, tests, and evals MCP servers. Lint needs no API key.","downloadUrl":"https://mctop.org/install","license":"https://github.com/aloki-alok/mctop/blob/main/LICENSE","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://alokranjan.me/#person"},"sameAs":["https://github.com/aloki-alok/mctop"]},{"@type":"SoftwareSourceCode","@id":"https://mctop.org/#source","name":"mctop","codeRepository":"https://github.com/aloki-alok/mctop","programmingLanguage":"Go","license":"https://github.com/aloki-alok/mctop/blob/main/LICENSE","author":{"@id":"https://alokranjan.me/#person"},"targetProduct":{"@id":"https://mctop.org/#app"}},{"@type":"FAQPage","@id":"https://mctop.org/#faq","mainEntity":[{"@type":"Question","name":"What is mctop?","acceptedAnswer":{"@type":"Answer","text":"One free, open source Go binary."}},{"@type":"Question","name":"Do I need an API key?","acceptedAnswer":{"@type":"Answer","text":"Not for lint, clients, or test. eval and fix need a model key: OPENAI_API_KEY and OPENAI_BASE_URL for OpenAI-compatible APIs, or ANTHROPIC_API_KEY for Anthropic."}},{"@type":"Question","name":"Which models can it test with?","acceptedAnswer":{"@type":"Answer","text":"Any model behind an OpenAI-compatible API, including OpenRouter, Ollama and llama.cpp, plus Anthropic models. Pass --model more than once to compare them side by side."}},{"@type":"Question","name":"Does mctop fix change my server?","acceptedAnswer":{"@type":"Answer","text":"No. It saves a patch file. You apply it to your server's code."}},{"@type":"Question","name":"Where does it run?","acceptedAnswer":{"@type":"Answer","text":"macOS and Linux, on Intel and ARM. Install it with the curl script, Homebrew, or go install. Windows builds are on the releases page."}},{"@type":"Question","name":"What can it not do yet?","acceptedAnswer":{"@type":"Answer","text":"fix refuses tasks that use expect.check. Most clients publish no limits, so clients reports unknown for them, and unknown is never a pass."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. MIT license."}}]}]}</script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -45,7 +45,7 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="head">
       <h1 id="hero-title"><span class="ln">Make AI agents</span><span class="ln">actually <span class="hl">pick</span> <span class="u">your tools.</span></span></h1>
-      <p class="sub"><b>mctop</b> lints, tests, and evals any MCP server, and shows you what each tool costs an agent on every turn. Lint needs no API key.</p>
+      <p class="sub"><b>mctop</b> lints, tests, and evals any MCP server. Lint needs no API key.</p>
     </div>
     <div class="cards" id="cards">
         <article class="card"><button type="button" class="card-hit" data-card="0" id="card-0" aria-expanded="false" aria-controls="fx-0"><span class="top"><span class="num">01 / 04</span><span class="plus" aria-hidden="true">+</span></span><span class="name"><span>get-</span><span>documentation</span></span><span class="tok"><b>1,343</b><span>tokens/turn</span></span><span class="dots" aria-hidden="true"><i class="low"></i><i class="low"></i><i class="medium"></i></span></button><div class="fx" id="fx-0" role="region" aria-labelledby="card-0"><h3>3 findings</h3><div class="f"><div class="r"><span class="sev low">low</span><span class="nm">no-output-schema</span></div><p>no outputSchema, so an agent parses free text</p><p class="fix"><b>Fix:</b> declare an outputSchema and return structuredContent</p></div><div class="f"><div class="r"><span class="sev low">low</span><span class="nm">no-size-control</span></div><p>a read tool with no argument to choose how much comes back, so a big record overflows the agent&#x27;s context</p><p class="fix"><b>Fix:</b> add a view, a field list, a range or a page, return whole parts, and name the next call</p></div><div class="f"><div class="r"><span class="sev medium">medium</span><span class="nm">heavy-tool</span></div><p>this tool costs about 1343 tokens on every agent turn</p><p class="fix"><b>Fix:</b> shorten the description and move examples into the parameter descriptions</p></div></div></article>
@@ -59,7 +59,6 @@
   <section class="demo" id="demo" aria-labelledby="demo-title">
     <div class="sec-head">
       <h2 id="demo-title">Run the same checks from your shell</h2>
-      <p>lint needs no API key. clients, auth, and test also run without a model. eval and fix call a model.</p>
     </div>
     <div class="demo-tabs" role="tablist" aria-label="mctop commands">
         <button type="button" role="tab" id="demo-lint" aria-controls="panel-lint" aria-selected="true" tabindex="0" data-demo="lint">lint</button>
@@ -70,7 +69,7 @@
         <button type="button" role="tab" id="demo-fix" aria-controls="panel-fix" aria-selected="false" tabindex="-1" data-demo="fix">fix</button>
     </div>
     <div class="demo-stage">
-        <div class="demo-panel is-on" role="tabpanel" id="panel-lint" aria-labelledby="demo-lint" data-panel="lint"><p class="demo-cmd">No API key. Scores names, descriptions, schemas, and the tokens each tool costs on every turn.</p><pre class="out" aria-label="lint output"><span class="ln"><span class="o-dim">$ </span><b>mctop lint https://mcp.svelte.dev/mcp</b></span>
+        <div class="demo-panel is-on" role="tabpanel" id="panel-lint" aria-labelledby="demo-lint" data-panel="lint"><p class="demo-cmd">Scores names, descriptions, schemas, and token cost.</p><pre class="out" aria-label="lint output"><span class="ln"><span class="o-dim">$ </span><b>mctop lint https://mcp.svelte.dev/mcp</b></span>
 <span class="ln">Svelte MCP 0.0.1 · MCP 2026-07-28</span>
 <span class="ln">score 87/100 · 4 tools · about 5662 tokens per agent turn</span>
 <span class="ln"></span>
@@ -97,7 +96,7 @@
 <span class="ln">  <span class="o-dim">fix: describe each parameter, with its format and an example value</span></span>
 <span class="ln">  <span class="o-warn">medium</span>  heavy-tool  this tool costs about 1513 tokens on every agent turn</span>
 <span class="ln">  <span class="o-dim">fix: shorten the description and move examples into the parameter descriptions</span></span></pre></div>
-        <div class="demo-panel" role="tabpanel" id="panel-clients" aria-labelledby="demo-clients" data-panel="clients" hidden><p class="demo-cmd">Checks the server against the limits each client publishes. Unknown is never a pass.</p><pre class="out" aria-label="clients output"><span class="ln"><span class="o-dim">$ </span><b>mctop clients https://learn.microsoft.com/api/mcp</b></span>
+        <div class="demo-panel" role="tabpanel" id="panel-clients" aria-labelledby="demo-clients" data-panel="clients" hidden><p class="demo-cmd">Unknown is never a pass.</p><pre class="out" aria-label="clients output"><span class="ln"><span class="o-dim">$ </span><b>mctop clients https://learn.microsoft.com/api/mcp</b></span>
 <span class="ln">Microsoft Learn MCP Server 1.0.0 · MCP 2026-07-28 · 3 tools</span>
 <span class="ln"></span>
 <span class="ln">  <span class="o-ok">works</span>    Claude Code</span>
@@ -119,7 +118,7 @@
 <span class="ln">  <span class="o-dim">unknown</span>  Goose          no published limit for tools, names, descriptions, instructions</span>
 <span class="ln"></span>
 <span class="ln"><span class="o-dim">unknown</span> is never a pass: it means the client has not published that limit</span></pre></div>
-        <div class="demo-panel" role="tabpanel" id="panel-auth" aria-labelledby="demo-auth" data-panel="auth" hidden><p class="demo-cmd">Reads sign-in metadata the way a client does. It never registers a client or signs in.</p><pre class="out" aria-label="auth output"><span class="ln"><span class="o-dim">$ </span><b>mctop auth https://api.githubcopilot.com/mcp/</b></span>
+        <div class="demo-panel" role="tabpanel" id="panel-auth" aria-labelledby="demo-auth" data-panel="auth" hidden><p class="demo-cmd">Reads sign-in metadata. Does not sign in.</p><pre class="out" aria-label="auth output"><span class="ln"><span class="o-dim">$ </span><b>mctop auth https://api.githubcopilot.com/mcp/</b></span>
 <span class="ln"><span class="o-key">https</span>://api.githubcopilot.com/mcp/</span>
 <span class="ln"></span>
 <span class="ln">  pass  challenge           401 names its metadata: https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/</span>
@@ -138,7 +137,7 @@
 <span class="ln">  pass  iss                 RFC 9207 iss returned with the code</span>
 <span class="ln">  fail  claude.ai           claude.ai cannot sign in on its own: it needs DCR or client ID metadata documents</span>
 <span class="ln">  <span class="o-dim">fix: fix the registration check above</span></span></pre></div>
-        <div class="demo-panel" role="tabpanel" id="panel-test" aria-labelledby="demo-test" data-panel="test" hidden><p class="demo-cmd">A YAML contract. Exit 0 on pass, 1 on fail, so a renamed tool fails the build.</p><pre class="out" aria-label="test output"><span class="ln"><span class="o-dim">$ </span><b>mctop test time.yaml</b></span>
+        <div class="demo-panel" role="tabpanel" id="panel-test" aria-labelledby="demo-test" data-panel="test" hidden><p class="demo-cmd">Exit 0 on pass, 1 on fail.</p><pre class="out" aria-label="test output"><span class="ln"><span class="o-dim">$ </span><b>mctop test time.yaml</b></span>
 <span class="ln">  <span class="o-ok">PASS</span>  tool get_current_time  (present)</span>
 <span class="ln">  <span class="o-ok">PASS</span>  tool convert_time  (present)</span>
 <span class="ln">  <span class="o-ok">PASS</span>  call get_current_time  (ok)</span>
@@ -146,7 +145,7 @@
 <span class="ln">  <span class="o-ok">PASS</span>  tool list is the same on a second connection  (3 tools, same order)</span>
 <span class="ln"></span>
 <span class="ln">5 passed, 0 failed</span></pre></div>
-        <div class="demo-panel" role="tabpanel" id="panel-eval" aria-labelledby="demo-eval" data-panel="eval" hidden><p class="demo-cmd">Runs a real model several times per task and reports the pass rate with a 95% range. Needs a model key.</p><pre class="out" aria-label="eval output"><span class="ln"><span class="o-dim">$ </span><b>mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini</b></span>
+        <div class="demo-panel" role="tabpanel" id="panel-eval" aria-labelledby="demo-eval" data-panel="eval" hidden><p class="demo-cmd">Needs a model key.</p><pre class="out" aria-label="eval output"><span class="ln"><span class="o-dim">$ </span><b>mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini</b></span>
 <span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 1/5</span>
 <span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 2/5</span>
 <span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 3/5</span>
@@ -175,7 +174,7 @@
 <span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-4.json</span>
 <span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 5: wrong tool at step 1: called list-sections instead of svelte-autofixer</span>
 <span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-5.json</span></pre></div>
-        <div class="demo-panel" role="tabpanel" id="panel-fix" aria-labelledby="demo-fix" data-panel="fix" hidden><p class="demo-cmd">Proposes a rewrite, reruns the tasks, and keeps the patch only when the after range sits above the before range.</p><pre class="out" aria-label="fix output"><span class="ln"><span class="o-dim">$ </span><b>mctop fix svelte.yaml --model openai:openai/gpt-5.4-mini --runs 20</b></span>
+        <div class="demo-panel" role="tabpanel" id="panel-fix" aria-labelledby="demo-fix" data-panel="fix" hidden><p class="demo-cmd">Keeps the patch only when the after range sits above the before range.</p><pre class="out" aria-label="fix output"><span class="ln"><span class="o-dim">$ </span><b>mctop fix svelte.yaml --model openai:openai/gpt-5.4-mini --runs 20</b></span>
 <span class="ln">running the tasks before and after a proposed patch...</span>
 <span class="ln"><span class="o-key">patch</span>:</span>
 <span class="ln">{</span>
@@ -205,7 +204,6 @@
   <section class="seen" id="servers" aria-labelledby="seen-title">
     <div class="sec-head">
       <h2 id="seen-title">What lint finds on servers you know</h2>
-      <p>Five saved lint runs. Open a server to read the score, the token cost, and the findings with their fixes.</p>
     </div>
     <div class="seen-tabs" role="tablist" aria-label="Server">
         <button type="button" role="tab" id="seen-svelte" aria-controls="seen-panel-svelte" aria-selected="true" tabindex="0" data-seen="svelte">Svelte</button>
@@ -234,13 +232,12 @@
   <section class="jobs" id="how" aria-labelledby="how-title">
     <div class="sec-head">
       <h2 id="how-title">Four commands, in the order to run them</h2>
-      <p>Start by opening the server. Lint needs no model. Add a key only when you want eval or fix.</p>
     </div>
         <article class="job">
       <div class="job-copy">
         <p class="cmd"><span>$</span> mctop &lt;url&gt;</p>
         <h3>Open any server and try its tools.</h3>
-        <p>mctop without a subcommand opens the TUI. Browse tools, fill arguments, and read the result as fields. <a href="/docs/#explore">Docs</a>.</p>
+        <p>Opens the TUI. <a href="/docs/#explore">Docs</a>.</p>
       </div>
       <div class="job-visual"><div class="tui job-tui"><div class="tui-top"><span class="tui-app">mctop</span><span class="tui-url">uvx mcp-server-time</span></div><div class="tui-body"><div class="tui-tools"><p class="t-head">tools 3</p><ul><li class=is-sel><i class="mod"></i><span>get_current_time</span></li><li><i class="mod"></i><span>convert_time</span></li><li><i class="mod"></i><span>get_time_ago</span></li></ul></div><div class="tui-main"><p class="xp-name">get_current_time</p><p class="xp-desc">Get current time in a specific timezone</p><p class="t-line t-ok">connected · enter to call</p></div></div></div></div>
     </article>
@@ -248,7 +245,7 @@
       <div class="job-copy">
         <p class="cmd"><span>$</span> mctop lint</p>
         <h3>See the tool list the way an agent reads it.</h3>
-        <p>lint scores the server out of 100 and names a fix for each finding. The Svelte server scores 87/100, and svelte-autofixer costs about 1513 tokens on every turn. <a href="/docs/#lint">Docs</a>.</p>
+        <p>Scores the tool list out of 100 and names a fix for each finding. <a href="/docs/#lint">Docs</a>.</p>
       </div>
       <div class="job-visual"><div class="job-panel"><p class="s-score"><b class="p-low">87</b><span>/100 · 4 tools · about 5,662 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev medium">medium</span><b>get-documentation</b><span>heavy-tool: this tool costs about 1343 tokens on every agent turn</span></li><li><span class="sev medium">medium</span><b>list-sections</b><span>heavy-tool: this tool costs about 1363 tokens on every agent turn</span></li><li><span class="sev medium">medium</span><b>playground-link</b><span>heavy-tool: this tool costs about 1443 tokens on every agent turn</span></li><li><span class="sev low">low</span><b>svelte-autofixer</b><span>undocumented-params: parameters without a description: code</span></li><li><span class="sev medium">medium</span><b>svelte-autofixer</b><span>heavy-tool: this tool costs about 1513 tokens on every agent turn</span></li></ul></div></div>
     </article>
@@ -264,7 +261,7 @@
       <div class="job-copy">
         <p class="cmd"><span>$</span> mctop test and mctop eval</p>
         <h3>Fail the build, then measure the miss.</h3>
-        <p>test exits 0 on pass and 1 on fail. eval runs a real model several times per task and reports the pass rate with a 95% range. <a href="/docs/#test">Docs</a>.</p>
+        <p>test fails the build. eval reports the pass rate. <a href="/docs/#test">Docs</a>.</p>
       </div>
       <div class="job-visual"><div class="job-split"><pre class="out" aria-label="Test output"><span class="ln"><span class="o-dim">$ </span><b>mctop test time.yaml</b></span>
 <span class="ln">  <span class="o-ok">PASS</span>  tool get_current_time  (present)</span>
@@ -282,7 +279,6 @@
   <section class="compare" id="compare" aria-labelledby="compare-title">
     <div class="sec-head">
       <h2 id="compare-title">Where mctop sits next to Inspector and MCPJam</h2>
-      <p>MCP Inspector v2 ships a web UI, a CLI, and a TUI for inspecting a server. MCPJam is a testing and evals app with a hosted UI, a desktop app, and a CLI. mctop is the check you run from a shell or CI.</p>
     </div>
         <div class="cmp-scroll">
       <table class="cmp"><thead><tr><th scope="col">Check</th><th scope="col">mctop</th><th scope="col">MCP Inspector v2</th><th scope="col">MCPJam</th></tr></thead><tbody><tr><th scope="row">How you run it</th><td data-label="mctop">One Go binary. curl, Homebrew, or go install</td><td data-label="MCP Inspector v2">npx, and a Node runtime</td><td data-label="MCPJam">Hosted app, desktop app, or npx</td></tr><tr><th scope="row">Inspect and call tools</th><td data-label="mctop">TUI, ls, and call</td><td data-label="MCP Inspector v2">Web UI, CLI, and TUI</td><td data-label="MCPJam">Playground, and CLI tools list and call</td></tr><tr><th scope="row">Score tool descriptions for agents</th><td data-label="mctop">lint, no API key</td><td data-label="MCP Inspector v2">CLI --strict reports schema portability</td><td data-label="MCPJam">server doctor checks connectivity</td></tr><tr><th scope="row">Published client limits</th><td data-label="mctop">clients</td><td data-label="MCP Inspector v2">Not in the Inspector README</td><td data-label="MCPJam">compat checks hosts</td></tr><tr><th scope="row">OAuth metadata, no sign-in required</th><td data-label="mctop">auth</td><td data-label="MCP Inspector v2">OAuth login and debug</td><td data-label="MCPJam">OAuth debugger and conformance</td></tr><tr><th scope="row">CI contract</th><td data-label="mctop">test exits 0 or 1</td><td data-label="MCP Inspector v2">CLI smoke tests and exit codes</td><td data-label="MCPJam">CI for conformance, E2E tests, and evals</td></tr><tr><th scope="row">Agent evals</th><td data-label="mctop">eval, with a 95% range</td><td data-label="MCP Inspector v2">Not the job the Inspector README describes</td><td data-label="MCPJam">Evals across models</td></tr><tr><th scope="row">Rewrite a description and remeasure</th><td data-label="mctop">fix writes a patch file</td><td data-label="MCP Inspector v2">Not in the Inspector README</td><td data-label="MCPJam">Not in the MCPJam README</td></tr></tbody></table>
@@ -294,7 +290,6 @@
     <div class="sec-head">
       <p class="cmd"><span>$</span> mctop mcp</p>
       <h2 id="mcp-title">Let your agent run the checks</h2>
-      <p>mctop mcp serves inspect, lint, call, test, eval, and fix as MCP tools, so a coding agent can check the server it is building.</p>
     </div>
         <ul class="mcp-tools"><li>call_tool</li><li>eval</li><li>fix</li><li>inspect</li><li>lint</li><li>run_spec</li></ul>
     <pre class="out" aria-label="mctop mcp tools"><span class="ln"><span class="o-dim">$ </span><b>claude mcp add mctop -- mctop mcp</b></span>
@@ -305,7 +300,7 @@
   <section class="board" id="leaderboard" aria-labelledby="board-title">
     <div class="sec-head">
       <h2 id="board-title">How public servers score</h2>
-      <p>Agent runs on 11 Dec 2026. A run passes only when the agent calls the right tools and gives the right answer.</p>
+      <p>Agent runs on 11 Dec 2026.</p>
     </div>
     <div class="heat" role="table" aria-label="Runs passed by server and model">
       <div class="h-row h-cols" role="row"><span role="columnheader">server</span><span role="columnheader"><span class="mn"><span class="mn-a">claude</span><span class="mn-hy">-</span><span class="mn-b">haiku-5.5</span></span></span><span role="columnheader"><span class="mn"><span class="mn-a">gpt</span><span class="mn-hy">-</span><span class="mn-b">5.4-mini</span></span></span><span role="columnheader"><span class="mn"><span class="mn-a">gemini</span><span class="mn-hy">-</span><span class="mn-b">3.7-flash</span></span></span><span role="columnheader"><span class="mn"><span class="mn-a">deepseek</span><span class="mn-hy">-</span><span class="mn-b">v4.1-flash</span></span></span></div>
@@ -319,19 +314,19 @@
   <section class="faq" id="faq" aria-labelledby="faq-title">
     <h2 id="faq-title">Questions</h2>
     <div class="faq-list">
-      <details class="qa"><summary>What is mctop?</summary><p>mctop is one free, open source Go binary. It lints an MCP server with no API key, checks clients and sign-in, tests the contract in CI, and evals how often a model picks the right tool.</p></details>
-      <details class="qa"><summary>Do I need an API key?</summary><p>Not for lint, clients or test. eval and fix call a model. Point them at OpenAI, OpenRouter, a local model on Ollama or llama.cpp, or anything else with an OpenAI-compatible API, using OPENAI_API_KEY and OPENAI_BASE_URL. Anthropic models use ANTHROPIC_API_KEY.</p></details>
+      <details class="qa"><summary>What is mctop?</summary><p>One free, open source Go binary.</p></details>
+      <details class="qa"><summary>Do I need an API key?</summary><p>Not for lint, clients, or test. eval and fix need a model key: OPENAI_API_KEY and OPENAI_BASE_URL for OpenAI-compatible APIs, or ANTHROPIC_API_KEY for Anthropic.</p></details>
       <details class="qa"><summary>Which models can it test with?</summary><p>Any model behind an OpenAI-compatible API, including OpenRouter, Ollama and llama.cpp, plus Anthropic models. Pass --model more than once to compare them side by side.</p></details>
-      <details class="qa"><summary>Does mctop fix change my server?</summary><p>No. fix measures the rewrite against the original and keeps it only when the after range is wholly above the before range. It saves the patch to a file, and you apply it to your server&#x27;s code.</p></details>
+      <details class="qa"><summary>Does mctop fix change my server?</summary><p>No. It saves a patch file. You apply it to your server&#x27;s code.</p></details>
       <details class="qa"><summary>Where does it run?</summary><p>macOS and Linux, on Intel and ARM. Install it with the curl script, Homebrew, or go install. Windows builds are on the releases page.</p></details>
       <details class="qa"><summary>What can it not do yet?</summary><p>fix refuses tasks that use expect.check. Most clients publish no limits, so clients reports unknown for them, and unknown is never a pass.</p></details>
-      <details class="qa"><summary>Is it free?</summary><p>Yes. mctop is open source under the MIT license.</p></details>
+      <details class="qa"><summary>Is it free?</summary><p>Yes. MIT license.</p></details>
     </div>
   </section>
 
   <section class="close" id="install" aria-labelledby="close-title">
     <div class="close-in">
-      <h2 id="close-title">Start with lint. It needs no API key.</h2>
+      <h2 id="close-title">Install mctop.</h2>
       <div class="install" data-install><div class="inst-bar"><div class="inst-tabs" role="tablist" aria-label="Install with"><button role="tab" type="button" aria-selected="true" data-cmd="curl -fsSL https://mctop.org/install | sh">curl</button><button role="tab" type="button" aria-selected="false" data-cmd="brew install aloki-alok/tap/mctop">brew</button><button role="tab" type="button" aria-selected="false" data-cmd="go install github.com/aloki-alok/mctop@latest">go</button></div><button class="inst-copy" type="button" data-copy="curl -fsSL https://mctop.org/install | sh" aria-label="Copy the install command"><span class="ps">$</span><code data-inst-code>curl -fsSL https://mctop.org/install | sh</code><svg class="ico ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div></div>
     </div>
   </section>
@@ -342,7 +337,7 @@
     <div class="foot-cols">
       <div class="foot-brand">
         <p class="foot-word">mctop</p>
-        <p>One Go binary that lints, tests, and evals MCP servers from your shell.</p>
+        <p>Lint, test, and eval MCP servers from your shell.</p>
         <p class="ver">Latest release: <a href="https://github.com/aloki-alok/mctop/releases/tag/v0.22.4">v0.22.4, 12 Dec 2026</a></p>
         <p class="ver">MIT license</p>
       </div>

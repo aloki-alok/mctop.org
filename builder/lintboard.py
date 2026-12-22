@@ -121,7 +121,7 @@ def section():
     return f"""  <section class="lint-scores" id="lint-scores" aria-labelledby="ls-title">
     <div class="sec-head">
       <h2 id="ls-title">How {len(rows)} public servers score on lint.</h2>
-      <p>{summary(rows)} Open a row for every finding and its fix, or <a href="{JSON_PATH}">get the data as JSON</a>.</p>
+      <p>{summary(rows)} <a href="{JSON_PATH}">JSON</a>.</p>
     </div>
     <div class="ls-table">
       {head}

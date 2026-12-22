@@ -169,7 +169,7 @@ def page(close):
     )
     return f'''  <section class="phero board-hero" aria-labelledby="hero-title">
     <h1 id="hero-title">How well do MCP servers work for agents?</h1>
-    <p class="lede">Two measures for well-known servers: how often a real agent finishes the job, and how the tool list scores on lint. Every number comes from a run you can repeat.</p>
+    <p class="lede">Agent pass rates and lint scores from saved runs.</p>
   </section>
 
   <section class="phero board-hero board-agents" id="agents" aria-labelledby="agents-title">
@@ -185,7 +185,7 @@ def page(close):
   <section class="rerun" aria-labelledby="rerun-title">
     <div class="sec-head">
       <h2 id="rerun-title">Rerun it yourself.</h2>
-      <p>Lint needs no key: run <code>mctop lint &lt;url&gt;</code> on any server above. The agent runs use <code>mctop eval</code> on each server's task file through OpenRouter, and stop once they have spent $25.</p>
+      <p><code>mctop lint</code> needs no key. Agent runs use <code>mctop eval</code> through OpenRouter and stop at $25.</p>
     </div>
     <div class="panel">
       <pre class="term">{rerun}</pre>
@@ -202,7 +202,7 @@ def ran_on():
         day = days[0]
         y, m, d = day.split('-')
         months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
-        return f'Agent runs on {int(d)} {months[int(m) - 1]} {y}. A run passes only when the agent calls the right tools and gives the right answer.'
+        return f'Agent runs on {int(d)} {months[int(m) - 1]} {y}.'
     return 'Agent run dates are in the leaderboard results. A run passes only when the agent calls the right tools and gives the right answer.'
 
 

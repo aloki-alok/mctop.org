@@ -45,18 +45,18 @@
 <main id="main">
   <section class="phero docs-hero" aria-labelledby="hero-title">
     <h1 id="hero-title">Every mctop command, with real output.</h1>
-    <p class="lede">Install it, then lint, check, measure, fix and test any MCP server from your shell.</p>
+    <p class="lede">Saved output for each command.</p>
   </section>
   <div class="docs"><nav class="toc" aria-label="On this page"><ul><li><a href="#install">Install</a></li><li><a href="#lint">Lint</a></li><li><a href="#clients">Clients</a></li><li><a href="#auth">Auth</a></li><li><a href="#eval">Eval</a></li><li><a href="#fix">Fix</a></li><li><a href="#test">Test</a></li><li><a href="#explore">Explore</a></li><li><a href="#call">Call</a></li><li><a href="#agents">For agents</a></li><li><a href="#more">More commands</a></li></ul></nav><div class="docs-body">
   <section class="doc" id="install" aria-labelledby="install-title">
     <h2 id="install-title">Install it in one line.</h2>
-    <p class="intro">One static binary for macOS and Linux, on Intel and ARM. Windows builds are on <a href="https://github.com/aloki-alok/mctop/releases/latest">the releases page</a>.</p>
+    <p class="intro">macOS and Linux, Intel and ARM. Windows builds are on <a href="https://github.com/aloki-alok/mctop/releases/latest">the releases page</a>.</p>
     <div class="install" data-install><div class="inst-bar"><div class="inst-tabs" role="tablist" aria-label="Install with"><button role="tab" type="button" aria-selected="true" data-cmd="curl -fsSL https://mctop.org/install | sh">curl</button><button role="tab" type="button" aria-selected="false" data-cmd="brew install aloki-alok/tap/mctop">brew</button><button role="tab" type="button" aria-selected="false" data-cmd="go install github.com/aloki-alok/mctop@latest">go</button></div><button class="inst-copy" type="button" data-copy="curl -fsSL https://mctop.org/install | sh" aria-label="Copy the install command"><span class="ps">$</span><code data-inst-code>curl -fsSL https://mctop.org/install | sh</code><svg class="ico ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div></div>
     <ul class="facts"><li>The installer checks the archive against the published SHA-256 checksums, and stops on a mismatch. Read it first at <a href="/install">mctop.org/install</a>.</li><li>It installs to <code>/usr/local/bin</code>, or <code>~/.local/bin</code> when that is not writable. Set <code>MCTOP_INSTALL_DIR</code> to choose.</li><li><code>mctop upgrade</code> updates it in place, however you installed it.</li></ul>
   </section>
   <section class="doc" id="lint" aria-labelledby="lint-title">
     <p class="cmd"><span>$</span> mctop lint &lt;target&gt;</p><h2 id="lint-title">Score the tools the way an agent reads them.</h2>
-    <p class="intro">lint reads the tool list and scores it out of 100. Each finding names its tool and a fix. It needs no model and no API key.</p>
+    <p class="intro">Scores the tool list out of 100. Each finding names a fix. No API key.</p>
     <pre class="out" aria-label="Lint output"><span class="ln"><span class="o-dim">$ </span><b>mctop lint https://mcp.svelte.dev/mcp</b></span>
 <span class="ln">Svelte MCP 0.0.1 · MCP 2026-07-28</span>
 <span class="ln">score 87/100 · 4 tools · about 5662 tokens per agent turn</span>
@@ -70,7 +70,7 @@
   </section>
   <section class="doc" id="clients" aria-labelledby="clients-title">
     <p class="cmd"><span>$</span> mctop clients &lt;target&gt;</p><h2 id="clients-title">See which clients will cut it short.</h2>
-    <p class="intro">Each MCP client has its own limits on tool counts, names, descriptions, instructions and transports. clients checks a server against the limits each client publishes.</p>
+    <p class="intro">Checks a server against the limits each client publishes.</p>
     <pre class="out" aria-label="Clients output"><span class="ln"><span class="o-dim">$ </span><b>mctop clients https://learn.microsoft.com/api/mcp</b></span>
 <span class="ln">Microsoft Learn MCP Server 1.0.0 · MCP 2026-07-28 · 3 tools</span>
 <span class="ln"></span>
@@ -97,7 +97,7 @@
   </section>
   <section class="doc" id="auth" aria-labelledby="auth-title">
     <p class="cmd"><span>$</span> mctop auth &lt;url&gt;</p><h2 id="auth-title">See whether clients can sign in.</h2>
-    <p class="intro">auth reads a server's sign-in metadata the way a client does: registration, PKCE, HTTPS, refresh tokens and the issuer check. It ends with whether claude.ai can sign in on its own. It never registers a client or signs in.</p>
+    <p class="intro">Reads sign-in metadata. Does not register a client or sign in.</p>
     <pre class="out" aria-label="Auth output"><span class="ln"><span class="o-dim">$ </span><b>mctop auth https://api.githubcopilot.com/mcp/</b></span>
 <span class="ln"><span class="o-key">https</span>://api.githubcopilot.com/mcp/</span>
 <span class="ln"></span>
@@ -121,7 +121,7 @@
   </section>
   <section class="doc" id="eval" aria-labelledby="eval-title">
     <p class="cmd"><span>$</span> mctop eval &lt;tasks.yaml&gt;</p><h2 id="eval-title">Measure how often an agent gets it right.</h2>
-    <p class="intro">Write tasks in plain language and say what success looks like. eval runs a real model against your server several times per task, and reports the pass rate with a 95% range.</p>
+    <p class="intro">Runs a model several times per task and reports the pass rate with a 95% range.</p>
     <pre class="out" aria-label="Tasks file"><span class="ln"><span class="o-key">server</span>:</span>
 <span class="ln">  <span class="o-key">url</span>: "https://mcp.svelte.dev/mcp"</span>
 <span class="ln"><span class="o-key">runs</span>: 5</span>
@@ -163,7 +163,7 @@
   </section>
   <section class="doc" id="fix" aria-labelledby="fix-title">
     <p class="cmd"><span>$</span> mctop fix &lt;tasks.yaml&gt;</p><h2 id="fix-title">Rewrite the descriptions agents trip on.</h2>
-    <p class="intro">fix proposes new tool names and descriptions from the failures, reruns the same tasks with them, and keeps the change only when the pass rate rises clear of the run-to-run spread.</p>
+    <p class="intro">Rewrites descriptions, reruns the tasks, and keeps the change only when the pass rate rises.</p>
     <pre class="out" aria-label="Fix output"><span class="ln"><span class="o-dim">$ </span><b>mctop fix svelte.yaml --model openai:openai/gpt-5.4-mini --runs 20</b></span>
 <span class="ln">before  1/20    5%  95% range 1-24%</span>
 <span class="ln">after   20/20  100%  95% range 84-100%</span>
@@ -175,7 +175,7 @@
   </section>
   <section class="doc" id="test" aria-labelledby="test-title">
     <p class="cmd"><span>$</span> mctop test &lt;spec.yaml&gt;</p><h2 id="test-title">Fail the build when the server drifts.</h2>
-    <p class="intro">Write down the tools a server must have and how its calls must behave. test exits 0 on pass and 1 on fail, so a renamed tool fails the build instead of an agent.</p>
+    <p class="intro">Exits 0 on pass and 1 on fail.</p>
     <div class="pair"><pre class="out" aria-label="Spec file"><span class="ln"><span class="o-dim"># time.yaml</span></span>
 <span class="ln"><span class="o-key">server</span>:</span>
 <span class="ln">  <span class="o-key">command</span>: "uvx mcp-server-time"</span>
@@ -206,7 +206,7 @@
   </section>
   <section class="doc" id="explore" aria-labelledby="explore-title">
     <p class="cmd"><span>$</span> mctop &lt;target&gt;</p><h2 id="explore-title">Open any server and try its tools.</h2>
-    <p class="intro">Browse a server's tools, resources and prompts, fill in a tool's arguments, run it, and read the result as fields and tables. Try it here: pick a tool and call it.</p>
+    <p class="intro">Pick a tool and call it.</p>
     <div class="panel page-frame frame-xp">
     <div class="tui xp" data-xp>
       <div class="tui-top"><span class="tui-app">mctop</span><span class="tui-url" data-xp-title>uvx mcp-server-time</span><span class="xp-st" data-xp-st><span class="o-ok">connected</span></span></div>
@@ -256,7 +256,7 @@
   </section>
   <section class="doc" id="agents" aria-labelledby="agents-title">
     <p class="cmd"><span>$</span> mctop mcp</p><h2 id="agents-title">Let your agent run the checks.</h2>
-    <p class="intro">mctop mcp serves its checks as MCP tools, so a coding agent can inspect, lint, call, test, eval and fix the server it is building.</p>
+    <p class="intro">Serves the checks as MCP tools.</p>
     <pre class="out" aria-label="Adding mctop to Claude Code"><span class="ln"><span class="o-dim">$ </span><b>claude mcp add mctop -- mctop mcp</b></span>
 <span class="ln"></span>
 <span class="ln">tools  call_tool  eval  fix  inspect  lint  run_spec</span></pre>
@@ -276,7 +276,7 @@
     <div class="foot-cols">
       <div class="foot-brand">
         <p class="foot-word">mctop</p>
-        <p>One Go binary that lints, tests, and evals MCP servers from your shell.</p>
+        <p>Lint, test, and eval MCP servers from your shell.</p>
         <p class="ver">Latest release: <a href="https://github.com/aloki-alok/mctop/releases/tag/v0.22.4">v0.22.4, 12 Dec 2026</a></p>
         <p class="ver">MIT license</p>
       </div>

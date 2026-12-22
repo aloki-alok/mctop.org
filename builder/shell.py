@@ -132,7 +132,7 @@ def foot():
     <div class="foot-cols">
       <div class="foot-brand">
         <p class="foot-word">mctop</p>
-        <p>One Go binary that lints, tests, and evals MCP servers from your shell.</p>
+        <p>Lint, test, and eval MCP servers from your shell.</p>
         <p class="ver">Latest release: <a href="{REPO}/releases/tag/{tag}">{tag}, {day.day} {day:%b %Y}</a></p>
         <p class="ver">MIT license</p>
       </div>
