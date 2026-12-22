@@ -284,19 +284,7 @@ def explore_panel():
 
 
 def lint_panel():
-    lint = json.loads((SERVERS / 'svelte-lint.json').read_text())
-    rows = ''.join(
-        f'<li><span class="sev {esc(f["severity"])}">{esc(f["severity"])}</span>'
-        f'<b>{esc(f["tool"])}</b><span>{esc(f["rule"])}: {esc(f["message"])}</span></li>'
-        for f in lint['findings']
-        if f['tool'] == 'svelte-autofixer' or f['rule'] == 'heavy-tool'
-    )
-    return (
-        '<div class="job-panel">'
-        f'<p class="s-score"><b class="{score_level(lint["score"])}">{lint["score"]}</b>'
-        f'<span>/100 · 4 tools · about {lint["tokens"]:,} tokens per agent turn</span></p>'
-        f'<ul class="s-list">{rows}</ul></div>'
-    )
+    return '<p><a href="#demo">Saved lint run</a></p>'
 
 
 def fix_panel():

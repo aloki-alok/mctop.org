@@ -438,7 +438,6 @@ def docs(close):
     hero = (
         '  <section class="phero docs-hero" aria-labelledby="hero-title">\n'
         '    <h1 id="hero-title">Every mctop command, with real output.</h1>\n'
-        '    <p class="lede">Saved output for each command.</p>\n'
         '  </section>'
     )
     body = '\n'.join(build() for build in BUILDERS)
