@@ -26,18 +26,13 @@ with sync_playwright() as p:
     page.click('[data-xp-call]')
     page.wait_for_timeout(500)
     print(
-        'call shows its result:',
+        'call shows its result beside the tools:',
         visible(page, '[data-result="1"]'),
-        page.inner_text('[data-xp-title]'),
+        visible(page, '[data-xp-list]'),
+        page.inner_text('[data-xp-st]'),
     )
     page.locator('[data-xp]').screenshot(path=f'{out}-xp-result.png')
-    page.keyboard.press('Escape')
-    page.wait_for_timeout(300)
-    print(
-        'esc goes back:',
-        visible(page, '[data-xp-browse]'),
-        page.evaluate('document.activeElement.dataset.xpList !== undefined'),
-    )
+    page.focus('[data-xp-list]')
     page.keyboard.press('ArrowDown')
     page.keyboard.press('j')
     print(

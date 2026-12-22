@@ -25,8 +25,8 @@
 <link rel="preload" href="/fonts/HostGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/PixelifySans-mctop.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=12f658cd">
-<link rel="stylesheet" href="/assets/home.css?v=20414bba">
+<link rel="stylesheet" href="/assets/site.css?v=111ceb58">
+<link rel="stylesheet" href="/assets/home.css?v=eea92268">
 <script type="module" src="/assets/page.js"></script>
 <script type="module" src="/assets/foot.js"></script>
 <script type="module" src="/assets/home.js"></script>
@@ -279,7 +279,7 @@
         <p>Opens the TUI. <a href="/docs/#explore">Docs</a>.</p>
       </div>
       <div class="job-visual">    <div class="xp" data-xp>
-      <div class="xp-top"><b>mctop</b><span class="xp-url" data-xp-title>uvx mcp-server-time</span><span class="xp-st" data-xp-st>connected</span></div>
+      <div class="xp-top"><b>mctop</b><span class="xp-url">uvx mcp-server-time</span><span class="xp-st" data-xp-st>connected</span></div>
       <div data-xp-browse>
         <div class="xp-tabs" role="tablist" aria-label="What this server offers" data-xp-tabs><button type="button" role="tab" id="xp-tab-tools" aria-controls="xp-tools" aria-selected="true" tabindex="0">Tools <span>3</span></button><button type="button" role="tab" id="xp-tab-resources" aria-controls="xp-resources" aria-selected="false" tabindex="-1">Resources <span>0</span></button><button type="button" role="tab" id="xp-tab-prompts" aria-controls="xp-prompts" aria-selected="false" tabindex="-1">Prompts <span>0</span></button></div>
         <div class="xp-body" role="tabpanel" id="xp-tools" aria-labelledby="xp-tab-tools">
@@ -287,13 +287,10 @@
           <div class="xp-main">
             <div class="xp-detail" data-detail="0"><p class="xp-name">get_current_time</p><p class="xp-desc">Get current time in a specific timezone</p><p class="xp-h">Arguments</p><dl class="xp-args"><div><dt>timezone<span>string</span></dt><dd>IANA timezone name, such as America/New_York or Europe/London.</dd></div></dl></div><div class="xp-detail" data-detail="1" hidden><p class="xp-name">convert_time</p><p class="xp-desc">Convert time between timezones</p><p class="xp-h">Arguments</p><dl class="xp-args"><div><dt>time<span>string, required</span></dt><dd>Time to convert in 24-hour format (HH:MM)</dd></div><div><dt>source_timezone<span>string</span></dt><dd>Source IANA timezone name, such as America/New_York.</dd></div><div><dt>target_timezone<span>string</span></dt><dd>Target IANA timezone name, such as Asia/Tokyo.</dd></div></dl></div><div class="xp-detail" data-detail="2" hidden><p class="xp-name">get_time_ago</p><p class="xp-desc">Get the time a given number of days, hours, minutes and seconds ago in a specific timezone</p><p class="xp-h">Arguments</p><dl class="xp-args"><div><dt>days_ago<span>integer</span></dt><dd>Whole days before now</dd></div><div><dt>hours_ago<span>integer</span></dt><dd>Whole hours before now</dd></div><div><dt>minutes_ago<span>integer</span></dt><dd>Whole minutes before now</dd></div><div><dt>seconds_ago<span>integer</span></dt><dd>Whole seconds before now</dd></div><div><dt>timezone<span>string</span></dt><dd>IANA timezone name, such as Europe/London.</dd></div></dl></div>
             <button class="xp-call" type="button" data-xp-call>Call this tool <kbd>enter</kbd></button>
+            <div class="xp-result" data-result="0" hidden><p class="xp-h">Result</p><dl class="xp-fields"><div><dt>Timezone</dt><dd>UTC</dd></div><div><dt>Day of week</dt><dd>Saturday</dd></div><div><dt>Datetime</dt><dd>Dec 12, 2026 00:29 <span class="o-dim">(just now)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div><div class="xp-result" data-result="1" hidden><p class="xp-h">Result</p><dl class="xp-fields"><div><dt>Time difference</dt><dd>-10.5h</dd></div><div><dt>Later occurrence</dt><dd>-</dd></div></dl><div class="xp-group"><p class="xp-h">Source</p><dl class="xp-fields"><div><dt>Timezone</dt><dd>Asia/Kolkata</dd></div><div><dt>Day of week</dt><dd>Saturday</dd></div><div><dt>Datetime</dt><dd>Dec 12, 2026 14:30 <span class="o-dim">(in 8h)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div><div class="xp-group"><p class="xp-h">Target</p><dl class="xp-fields"><div><dt>Timezone</dt><dd>America/New_York</dd></div><div><dt>Day of week</dt><dd>Saturday</dd></div><div><dt>Datetime</dt><dd>Dec 12, 2026 04:00 <span class="o-dim">(in 8h)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div></div><div class="xp-result" data-result="2" hidden><p class="xp-h">Result</p><dl class="xp-fields"><div><dt>Timezone</dt><dd>UTC</dd></div><div><dt>Day of week</dt><dd>Friday</dd></div><div><dt>Datetime</dt><dd>Dec 11, 2026 21:30 <span class="o-dim">(3h ago)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div>
           </div>
         </div>
         <p class="xp-none" role="tabpanel" id="xp-resources" aria-labelledby="xp-tab-resources" hidden>This server has no resources.</p><p class="xp-none" role="tabpanel" id="xp-prompts" aria-labelledby="xp-tab-prompts" hidden>This server has no prompts.</p>
-      </div>
-      <div class="xp-out" data-xp-out hidden>
-        <div class="xp-result" data-result="0" hidden><dl class="xp-fields"><div><dt>Timezone</dt><dd>UTC</dd></div><div><dt>Day of week</dt><dd>Saturday</dd></div><div><dt>Datetime</dt><dd>Dec 12, 2026 00:29 <span class="o-dim">(just now)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div><div class="xp-result" data-result="1" hidden><dl class="xp-fields"><div><dt>Time difference</dt><dd>-10.5h</dd></div><div><dt>Later occurrence</dt><dd>-</dd></div></dl><div class="xp-group"><p class="xp-h">Source</p><dl class="xp-fields"><div><dt>Timezone</dt><dd>Asia/Kolkata</dd></div><div><dt>Day of week</dt><dd>Saturday</dd></div><div><dt>Datetime</dt><dd>Dec 12, 2026 14:30 <span class="o-dim">(in 8h)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div><div class="xp-group"><p class="xp-h">Target</p><dl class="xp-fields"><div><dt>Timezone</dt><dd>America/New_York</dd></div><div><dt>Day of week</dt><dd>Saturday</dd></div><div><dt>Datetime</dt><dd>Dec 12, 2026 04:00 <span class="o-dim">(in 8h)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div></div><div class="xp-result" data-result="2" hidden><dl class="xp-fields"><div><dt>Timezone</dt><dd>UTC</dd></div><div><dt>Day of week</dt><dd>Friday</dd></div><div><dt>Datetime</dt><dd>Dec 11, 2026 21:30 <span class="o-dim">(3h ago)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div>
-        <button class="xp-call" type="button" data-xp-back>Back to the tools <kbd>esc</kbd></button>
       </div>
     </div></div>
     </article>

@@ -217,8 +217,7 @@ section { scroll-margin-top: 88px; }
 .xp-list li { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; font: 400 14px/1.3 var(--mono); cursor: pointer; }
 .xp-list li.is-sel { background: #dfe3ff; }
 .xp-list:focus-visible { outline-offset: -4px; }
-.xp-main, .xp-out { display: grid; align-content: start; justify-items: start; gap: 24px; min-width: 0; padding: 24px; }
-.xp-out { min-height: 474px; }
+.xp-main { display: grid; align-content: start; justify-items: start; gap: 24px; min-width: 0; padding: 24px; }
 .xp-detail, .xp-result { width: 100%; }
 .xp-name { font: 500 26px/1.1 var(--sans); letter-spacing: -.03em; overflow-wrap: anywhere; }
 .xp-desc { margin-top: 8px; color: #3b3c43; }
@@ -228,7 +227,8 @@ section { scroll-margin-top: 88px; }
 .xp-args dt { font: 400 14px/1.5 var(--mono); }
 .xp-args dt span { display: block; color: var(--mute); font-size: 13px; }
 .xp-args dd { margin: 0; color: #3b3c43; font-size: 15px; }
-.xp-result { display: grid; gap: 8px 40px; }
+.xp-result { display: grid; gap: 8px 40px; scroll-margin-block: 24px; }
+.xp-result > .xp-h { grid-column: 1 / -1; margin-top: 0; }
 .xp-group .xp-h { margin-top: 8px; }
 .xp-fields > div { grid-template-columns: 9em minmax(0, 1fr); font-size: 15px; }
 .xp-fields dt { color: var(--mute); }
@@ -240,7 +240,7 @@ section { scroll-margin-top: 88px; }
 @container xp (min-width: 680px) {
   .xp-body { grid-template-columns: 240px minmax(0, 1fr); }
   .xp-list { border-right: 1.5px solid var(--ink); border-bottom: 0; }
-  .xp-main, .xp-out { padding: 28px 32px; }
+  .xp-main { padding: 28px 32px; }
   .xp-args > div { grid-template-columns: 180px minmax(0, 1fr); }
   .xp-result:has(.xp-group) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .xp-result:has(.xp-group) > .xp-fields { grid-column: 1 / -1; }
@@ -253,8 +253,8 @@ section { scroll-margin-top: 88px; }
 @media (max-width: 719px) {
   .code-top { font-size: 13px; padding-left: 14px; }
   .xp-top, .xp-tabs { padding-inline: 16px; }
-  .xp-main, .xp-out { padding: 20px 16px; }
-  .xp-body, .xp-out, .xp-none { min-height: 0; }
+  .xp-main { padding: 20px 16px; }
+  .xp-body, .xp-none { min-height: 0; }
 }
 
 .logo { flex: none; border-radius: 22%; object-fit: contain; }

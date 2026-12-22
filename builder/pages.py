@@ -158,11 +158,11 @@ def explorer():
         for i, t in enumerate(TOOLS)
     )
     results = ''.join(
-        f'<div class="xp-result" data-result="{i}" hidden>{result(t)}</div>'
+        f'<div class="xp-result" data-result="{i}" hidden><p class="xp-h">Result</p>{result(t)}</div>'
         for i, t in enumerate(TOOLS)
     )
     return f"""    <div class="xp" data-xp>
-      <div class="xp-top"><b>mctop</b><span class="xp-url" data-xp-title>{TARGET}</span><span class="xp-st" data-xp-st>connected</span></div>
+      <div class="xp-top"><b>mctop</b><span class="xp-url">{TARGET}</span><span class="xp-st" data-xp-st>connected</span></div>
       <div data-xp-browse>
         <div class="xp-tabs" role="tablist" aria-label="What this server offers" data-xp-tabs>{tabs}</div>
         <div class="xp-body" role="tabpanel" id="xp-tools" aria-labelledby="xp-tab-tools">
@@ -170,13 +170,10 @@ def explorer():
           <div class="xp-main">
             {details}
             <button class="xp-call" type="button" data-xp-call>Call this tool <kbd>enter</kbd></button>
+            {results}
           </div>
         </div>
         {empty}
-      </div>
-      <div class="xp-out" data-xp-out hidden>
-        {results}
-        <button class="xp-call" type="button" data-xp-back>Back to the tools <kbd>esc</kbd></button>
       </div>
     </div>"""
 

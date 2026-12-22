@@ -19,8 +19,11 @@ def cards(page):
     card.nth(0).click()
     check('a click opens a card', page.evaluate(OPEN) == 0)
     page.wait_for_timeout(600)
-    card.nth(0).click()
-    check('a second click closes it', page.evaluate(OPEN) == -1)
+    pane, cross = page.locator('.card.open').bounding_box(), page.locator('.card.open .plus').bounding_box()
+    gap = pane['x'] + pane['width'] - cross['x'] - cross['width']
+    check(f'the close button sits in the corner of the open card, {gap:.0f}px in', 0 < gap < 40)
+    page.mouse.click(cross['x'] + cross['width'] / 2, cross['y'] + cross['height'] / 2)
+    check('the close button closes it', page.evaluate(OPEN) == -1)
     card.nth(1).focus()
     page.keyboard.press('Enter')
     check('enter opens a card', page.evaluate(OPEN) == 1)
@@ -133,6 +136,13 @@ def app_preview(page):
     if call.count():
         call.click()
         check('calling the tool shows its result', page.is_visible('.job [data-result="1"]'))
+        around = ('.job .xp-list', '.job [data-detail="1"]', '.job [data-xp-call]')
+        check('the tool list, the tool and its button stay beside the result', all(page.is_visible(part) for part in around))
+        if page.is_visible('.job .xp-list'):
+            page.locator('.job .xp-list li').nth(2).click()
+            check('picking another tool clears the old result', not page.is_visible('.job [data-result="1"]'))
+            page.keyboard.press('Enter')
+            check('enter runs the tool that is picked', page.is_visible('.job [data-result="2"]') and page.is_visible('.job .xp-list'))
 
 
 def server_sections(page):

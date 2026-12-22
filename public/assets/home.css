@@ -12,7 +12,8 @@ body.home .cards { display: flex; gap: 16px; align-items: stretch; margin: 20px 
 body.home .card { container: card / inline-size; position: relative; flex: 1 1 0; min-width: 0; min-height: 456px; border-radius: 22px; background: #fff; border: 1.5px solid var(--ink); overflow: hidden; transition: flex-grow .45s cubic-bezier(.23, 1, .32, 1), background .25s, color .25s; }
 body.home .card.open { flex-grow: 2.35; background: var(--ultra); color: #fff; border-color: var(--ultra); }
 body.home .card-hit { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
-body.home .card.open .card-hit { width: 236px; }
+body.home .card.open .top { z-index: 1; pointer-events: none; }
+body.home .card.open .plus { pointer-events: auto; }
 body.home .card .top { position: absolute; left: 22px; right: 22px; top: 20px; display: flex; justify-content: space-between; align-items: center; }
 body.home .card .num { font: 500 12.5px/1 var(--mono); letter-spacing: .1em; color: var(--faint); }
 body.home .card.open .num { color: rgb(255 255 255 / .7); }
@@ -187,7 +188,7 @@ body.home .close-in { border-top: 1.5px solid var(--ink); }
   body.home .card { min-height: 220px; flex: none; }
   body.home .card.open { min-height: 0; }
   body.home .card-hit { position: relative; height: auto; min-height: 220px; }
-  body.home .card.open .card-hit { width: 100%; min-height: 0; }
+  body.home .card.open .card-hit { min-height: 0; }
   body.home .card .name { position: static; display: block; margin: 64px 22px 0; }
   body.home .card .tok { position: static; display: block; margin: 28px 22px 22px; }
   body.home .card .tok b { font-size: 48px; }

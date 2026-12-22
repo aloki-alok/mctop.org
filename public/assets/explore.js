@@ -6,15 +6,11 @@ const box = q("[data-xp]");
 const list = q("[data-xp-list]", box);
 const tools = qa("[data-tool]", list);
 const browse = q("[data-xp-browse]", box);
-const out = q("[data-xp-out]", box);
-const title = q("[data-xp-title]", box);
 const st = q("[data-xp-st]", box);
 const status = q("[data-status]");
 
-const TARGET = title.textContent;
 const ELAPSED = ["14ms", "9ms", "5ms"];
 let cur = 0;
-let open = false;
 
 function settle(el) {
   if (!reduce) animate(el, { opacity: [0, 1], y: [6, 0] }, { type: "spring", bounce: 0, duration: 0.35 });
@@ -28,31 +24,18 @@ function select(i) {
   });
   list.setAttribute("aria-activedescendant", tools[cur].id);
   qa("[data-detail]", box).forEach((d) => { d.hidden = d.dataset.detail !== String(cur); });
+  qa("[data-result]", box).forEach((r) => { r.hidden = true; });
+  st.textContent = "connected";
   settle(q(`[data-detail="${cur}"]`, box));
 }
 
 function call() {
-  open = true;
-  const name = tools[cur].textContent;
-  browse.hidden = true;
-  out.hidden = false;
-  qa("[data-result]", box).forEach((r) => { r.hidden = r.dataset.result !== String(cur); });
-  title.textContent = `${name} result`;
+  const result = q(`[data-result="${cur}"]`, box);
+  result.hidden = false;
   st.textContent = `done in ${ELAPSED[cur]}`;
-  status.textContent = `Called ${name}. The result is showing.`;
-  settle(q(`[data-result="${cur}"]`, box));
-  q("[data-xp-back]", box).focus();
-}
-
-function back() {
-  open = false;
-  out.hidden = true;
-  browse.hidden = false;
-  title.textContent = TARGET;
-  st.textContent = "connected";
-  status.textContent = "Back to the tool list.";
-  settle(browse);
-  list.focus();
+  status.textContent = `Called ${tools[cur].textContent}. The result is below the button.`;
+  settle(result);
+  result.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
 }
 
 tablist(q("[data-xp-tabs]", box), (tab) => {
@@ -62,13 +45,8 @@ tablist(q("[data-xp-tabs]", box), (tab) => {
 });
 tools.forEach((li, i) => li.addEventListener("click", () => { select(i); list.focus(); }));
 q("[data-xp-call]", box).addEventListener("click", call);
-q("[data-xp-back]", box).addEventListener("click", back);
 
 box.addEventListener("keydown", (e) => {
-  if (open) {
-    if (e.key === "Escape") { e.preventDefault(); back(); }
-    return;
-  }
   if (e.target !== list) return;
   const move = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }[e.key];
   if (move) { e.preventDefault(); select(cur + move); }
