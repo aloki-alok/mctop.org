@@ -147,7 +147,7 @@ function whenSized() {
   const sizes = new ResizeObserver(() => {
     if (!word.clientHeight) return;
     sizes.disconnect();
-    setup();
+    requestAnimationFrame(setup);
   });
   sizes.observe(word);
 }
