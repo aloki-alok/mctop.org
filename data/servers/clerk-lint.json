@@ -1,0 +1,212 @@
+{
+  "score": 87,
+  "tokens": 29512,
+  "tool_tokens": {
+    "check_domain_dns": 402,
+    "check_mcp_server": 970,
+    "claim_application": 412,
+    "clerk_sdk_snippet": 201,
+    "configure_mcp_server": 1036,
+    "create_android_application": 504,
+    "create_application": 430,
+    "create_browser_session": 396,
+    "create_ios_application": 453,
+    "create_production_instance": 674,
+    "create_redirect_url": 307,
+    "create_support_ticket": 703,
+    "create_test_session": 648,
+    "create_user": 672,
+    "enable_native_api": 263,
+    "get_agent_activity": 1543,
+    "get_application": 276,
+    "get_application_branding": 500,
+    "get_deploy_oauth_providers": 430,
+    "get_domain_status": 358,
+    "get_instance_config": 290,
+    "get_instance_config_schema": 297,
+    "get_mcp_analytics_report": 1411,
+    "get_organization": 555,
+    "get_organization_activity": 1356,
+    "get_support_ticket": 357,
+    "get_user": 386,
+    "get_user_activity": 1428,
+    "list_application_feedback": 818,
+    "list_applications": 279,
+    "list_clerk_sdk_snippets": 201,
+    "list_domains": 347,
+    "list_log_group_events": 790,
+    "list_logs": 937,
+    "list_mcp_analytics_events": 776,
+    "list_native_applications": 365,
+    "list_organization_memberships": 950,
+    "list_organizations": 717,
+    "list_redirect_urls": 356,
+    "list_support_tickets": 328,
+    "list_user_organization_memberships": 413,
+    "list_users": 1344,
+    "patch_instance_config": 430,
+    "put_instance_config": 431,
+    "reply_to_support_ticket": 381,
+    "revoke_client": 365,
+    "submit_feedback": 566,
+    "update_application": 309,
+    "update_user": 369,
+    "update_user_metadata": 503,
+    "whoami": 279
+  },
+  "findings": [
+    {
+      "rule": "heavy-tool-list",
+      "severity": "medium",
+      "message": "the tool list costs about 29512 tokens on every agent turn",
+      "fix": "split tools into toolsets an agent enables on demand, and trim long descriptions"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get_application",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get_application_branding",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get_instance_config",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get_instance_config_schema",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "list_users",
+      "message": "this tool costs about 1344 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "update_user",
+      "message": "parameters without a description: bypass_client_trust, dry_run, external_id, first_name, last_name, locale, timezone, user_id, username",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "open-url",
+      "severity": "low",
+      "tool": "create_redirect_url",
+      "message": "parameter url takes any URL, so the server can be pointed at internal hosts",
+      "fix": "constrain it with a pattern or allow-list if the tool has no reason to reach any host"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "list_logs",
+      "message": "parameters without a description: client_id, impersonator_user_id, ip_address, session_id, trace_id",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "list_log_group_events",
+      "message": "parameters without a description: client_id, group_id, impersonator_user_id, ip_address, session_id, trace_id",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "get_user_activity",
+      "message": "this tool costs about 1428 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "get_organization_activity",
+      "message": "this tool costs about 1356 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "get_agent_activity",
+      "message": "this tool costs about 1543 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get_deploy_oauth_providers",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get_domain_status",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "configure_mcp_server",
+      "message": "this tool costs about 1036 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get_user",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get_organization",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "get_mcp_analytics_report",
+      "message": "parameters without a description: report",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "get_mcp_analytics_report",
+      "message": "this tool costs about 1411 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "list_mcp_analytics_events",
+      "message": "parameters without a description: event_type",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "no-size-control",
+      "severity": "low",
+      "tool": "get_support_ticket",
+      "message": "a read tool with no argument to choose how much comes back, so a big record overflows the agent's context",
+      "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "score": 83,
+  "tokens": 7571,
+  "tool_tokens": {
+    "firecrawl_parse": 1687,
+    "firecrawl_scrape": 2793,
+    "firecrawl_search": 3091
+  },
+  "findings": [
+    {
+      "rule": "deprecated-logging",
+      "severity": "low",
+      "message": "the server advertises MCP logging, which 2026-07-28 deprecates",
+      "fix": "drop the logging capability (go-sdk advertises it unless ServerOptions.Capabilities is set) and send diagnostics to stderr"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "firecrawl_scrape",
+      "message": "parameters without a description: excludeTags, includeTags, location, maxAge, mobile, onlyMainContent, parsers, pdfOptions, proxy, redactPII, removeBase64Images, screenshotOptions, skipTlsVerification, storeInCache, url, waitFor, zeroDataRetention",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "firecrawl_scrape",
+      "message": "this tool costs about 2793 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "open-url",
+      "severity": "low",
+      "tool": "firecrawl_scrape",
+      "message": "parameter url takes any URL, so the server can be pointed at internal hosts",
+      "fix": "constrain it with a pattern or allow-list if the tool has no reason to reach any host"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "firecrawl_search",
+      "message": "parameters without a description: enterprise, filter, limit, location, tbs",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "firecrawl_search",
+      "message": "this tool costs about 3091 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    },
+    {
+      "rule": "undocumented-params",
+      "severity": "low",
+      "tool": "firecrawl_parse",
+      "message": "parameters without a description: excludeTags, formats, includeTags, jsonOptions, onlyMainContent, parsers, pdfOptions, proxy, queryOptions, redactPII, removeBase64Images, skipTlsVerification, storeInCache, zeroDataRetention",
+      "fix": "describe each parameter, with its format and an example value"
+    },
+    {
+      "rule": "heavy-tool",
+      "severity": "medium",
+      "tool": "firecrawl_parse",
+      "message": "this tool costs about 1687 tokens on every agent turn",
+      "fix": "shorten the description and move examples into the parameter descriptions"
+    }
+  ]
+}
