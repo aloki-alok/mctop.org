@@ -14,5 +14,5 @@
     { "pattern": "www.mctop.org", "custom_domain": true }
   ],
   "ratelimits": [{ "name": "RELAY_LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
-  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+  "observability": { "enabled": false }
 }
