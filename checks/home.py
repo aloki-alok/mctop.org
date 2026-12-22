@@ -184,8 +184,8 @@ def leaderboard_links(page):
     cell.scroll_into_view_if_needed()
     box = cell.bounding_box()
     page.mouse.click(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
-    page.wait_for_timeout(300)
-    check('a result cell opens that server', page.url.endswith('/leaderboard/#mslearn'))
+    page.wait_for_url('**/leaderboard/#mslearn', wait_until='commit')
+    check('a result cell opens that server', page.locator('#mslearn').count() == 1)
 
 
 def contrast(page):
