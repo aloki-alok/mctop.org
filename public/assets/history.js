@@ -1,0 +1,26 @@
+const KEY = "mctop-scores";
+
+export function past() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((row) => row?.url && Number.isFinite(row.score) && row.at) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function remember(row) {
+  const before = past().find((old) => old.url === row.url);
+  try {
+    localStorage.setItem(KEY, JSON.stringify([row, ...past().filter((old) => old.url !== row.url)].slice(0, 8)));
+  } catch {
+    return before;
+  }
+  return before;
+}
+
+export function forget() {
+  localStorage.removeItem(KEY);
+}
+
+export const day = (at) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
