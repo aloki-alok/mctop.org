@@ -121,7 +121,8 @@
 .sc-out .an pre { max-height: none; margin-top: 0; }
 .sc-out .an-nice pre { margin-top: 12px; }
 .an-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 70ch; }
-.an-text p { white-space: pre-line; }
+.an-text p { white-space: pre-wrap; }
+.an-text .is-deep { margin-left: 20px; }
 .an-text :is(ul, ol):not(.an-chips) { display: grid; gap: 6px; margin: 0; padding-left: 22px; }
 .an-text ul:not(.an-chips) { list-style: disc; }
 .an-text ol { list-style: decimal; }
@@ -138,13 +139,13 @@
 .an-rows dt { color: var(--mute); }
 .an-rows .is-wide > dt { color: var(--ink); font-weight: 600; }
 .an-rows dt span { color: var(--mute); font-weight: 400; }
-.an-rows dd { margin: 0; white-space: pre-line; }
+.an-rows dd { margin: 0; white-space: pre-wrap; }
 .an-rows .is-wide > dd { padding-left: 14px; border-left: 1.5px solid var(--line); white-space: normal; }
 .an-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .an-list details { padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; }
 .an-list summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
 .an-list details[open] { padding-bottom: 14px; }
-.an-more { justify-self: start; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--white); font: 600 15px/1 var(--sans); color: var(--ink); cursor: pointer; }
+.an-more { margin-top: 10px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--white); font: 600 15px/1 var(--sans); color: var(--ink); cursor: pointer; }
 @container app (max-width: 520px) { .an-rows > div { grid-template-columns: minmax(0, 1fr); } .an-head p { flex-basis: 100%; } .an-head { padding-top: 12px; } .an-head button:first-of-type { margin-left: -14px; } }
 .sc-pane { padding: 24px 20px 28px; }
 .sc-clients { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
