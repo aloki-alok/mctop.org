@@ -1,4 +1,5 @@
-import { capital, h, plural, shell, within } from "./dom.js";
+import { capital, h, plural, shell } from "./dom.js";
+import { connect, engine, load } from "./engine.js";
 import { day, forget, past, remember } from "./history.js";
 import { logo } from "./logo.js";
 import { q, qa } from "./page.js";
@@ -7,57 +8,14 @@ import { cost, RANK } from "./rules.js";
 
 const [ask, result, form, error] = ["ask", "result", "form", "error"].map((name) => q(`[data-${name}]`));
 const field = q("#sc-url");
-const direct = window.fetch.bind(window);
-let relayed = "";
-let engine;
 let run = 0;
-let onMethod = () => {};
 const CALM = matchMedia("(prefers-reduced-motion: reduce)");
 const NARROW = matchMedia("(max-width: 719px)");
 const scan = JSON.parse(ask.dataset.scan);
 const STEPS = ["Load mctop", "Connect to the server", "Read its tools", "Check each tool"];
 
-window.fetch = (input, init) => {
-  const url = typeof input === "string" ? input : input.url;
-  if (init?.body instanceof Uint8Array) onMethod(new TextDecoder().decode(init.body));
-  if (!relayed || url !== relayed) return direct(input, init);
-  const headers = new Headers(init?.headers);
-  headers.set("x-mctop-target", url);
-  return direct("/relay", { ...init, headers, mode: "same-origin" });
-};
-
 const say = (text) => { q("[data-step]").textContent = text; };
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-function counted(response, tell) {
-  let read = 0;
-  const count = new TransformStream({ transform(chunk, out) { read += chunk.length; tell(Math.min(1, read / Number(ask.dataset.engine))); out.enqueue(chunk); } });
-  return new Response(response.body.pipeThrough(count), { status: response.status, headers: { "content-type": "application/wasm" } });
-}
-
-let loaded = 0;
-let onLoad = () => {};
-function load() {
-  engine ??= new Promise((done, fail) => {
-    const script = h("script", { src: "/assets/wasm_exec.js", onload: done, onerror: () => fail(new Error("The scoring engine did not load.")) });
-    document.head.append(script);
-  }).then(async () => {
-    const go = new window.Go();
-    const { instance } = await WebAssembly.instantiateStreaming(direct("/assets/engine.wasm").then((response) => counted(response, (part) => { loaded = part; onLoad(part); })), go.importObject);
-    go.run(instance);
-  }).catch((reason) => { engine = undefined; throw reason; });
-  return engine;
-}
-
-async function connect(url, mine) {
-  relayed = "";
-  try {
-    return await within(window.mctopScore(url), 9000);
-  } catch (reason) {
-    if (mine !== run) throw reason;
-    relayed = url;
-    return within(window.mctopScore(url), 20000);
-  }
-}
 
 function clean(text) {
   let value = text.trim();
@@ -158,14 +116,14 @@ async function score(text) {
   go.setAttribute("aria-busy", "true");
   go.textContent = "Scoring";
   view.step(0);
-  view.load(loaded);
-  onLoad = view.load;
+  view.load(engine.loaded);
+  engine.onLoad = view.load;
   try {
     await load();
     if (mine !== run) return;
     view.step(1);
-    onMethod = (body) => { if (mine === run && body.includes('"tools/list"')) view.step(2); };
-    const data = await connect(url, mine);
+    engine.onRequest = (body) => { if (mine === run && body.includes('"tools/list"')) view.step(2); };
+    const data = await connect(url, () => mine === run);
     data.tools ??= [];
     if (mine !== run) return;
     view.step(3);
