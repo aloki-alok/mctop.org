@@ -52,19 +52,29 @@ jobs:
             jq -e '.stats | length > 0' "leaderboard/$s.json" > /dev/null
           done
 
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
       - name: Fetch the scoring engine from the latest mctop release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo aloki-alok/mctop --dir "$RUNNER_TEMP/engine" \
-            --pattern engine.wasm --pattern wasm_exec.js --pattern checksums.txt ||
-            { echo "::error::the latest mctop release has no engine.wasm and wasm_exec.js"; exit 1; }
-          (cd "$RUNNER_TEMP/engine" && grep -E ' (engine\.wasm|wasm_exec\.js)$' checksums.txt > engine.sha256 &&
+          dir="$RUNNER_TEMP/engine"
+          gh release download --repo aloki-alok/mctop --dir "$dir" \
+            --pattern engine.wasm --pattern wasm_exec.js --pattern checksums.txt --pattern checksums.txt.sigstore.json ||
+            { echo "::error::could not download from the latest mctop release"; exit 1; }
+          for asset in engine.wasm wasm_exec.js checksums.txt checksums.txt.sigstore.json; do
+            test -s "$dir/$asset" || { echo "::error::the latest mctop release has no $asset"; exit 1; }
+          done
+          cosign verify-blob --bundle "$dir/checksums.txt.sigstore.json" \
+            --certificate-identity-regexp '^https://github\.com/aloki-alok/mctop/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+[0-9A-Za-z.+-]*$' \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$dir/checksums.txt" ||
+            { echo "::error::checksums.txt was not signed by the mctop release workflow"; exit 1; }
+          (cd "$dir" && grep -E ' (engine\.wasm|wasm_exec\.js)$' checksums.txt > engine.sha256 &&
             test "$(wc -l < engine.sha256)" -eq 2 && sha256sum -c engine.sha256) ||
             { echo "::error::the scoring engine does not match the release checksums"; exit 1; }
-          test "$(stat -c %s "$RUNNER_TEMP/engine/engine.wasm")" -le $((25 * 1024 * 1024)) ||
+          test "$(stat -c %s "$dir/engine.wasm")" -le $((25 * 1024 * 1024)) ||
             { echo "::error::engine.wasm is over the 25 MiB limit for a static file"; exit 1; }
-          cp "$RUNNER_TEMP/engine/engine.wasm" "$RUNNER_TEMP/engine/wasm_exec.js" public/assets/
+          cp "$dir/engine.wasm" "$dir/wasm_exec.js" public/assets/
 
       - name: Build
         run: python3 build.py
@@ -91,7 +101,10 @@ jobs:
             curl -sf https://mctop.org/leaderboard/lint-scores.json | jq -e '.servers | length > 0' > /dev/null &&
             curl -sf https://mctop.org/llms.txt | grep -q '^# mctop' &&
             test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://mctop.org/explore/)" = "301 https://mctop.org/docs/#explore" &&
-            test "$(curl -s -o /dev/null -w '%{http_code}' https://mctop.org/no-such-page)" = "404"
+            test "$(curl -s -o /dev/null -w '%{http_code}' https://mctop.org/no-such-page)" = "404" &&
+            test "$(curl -s -o /dev/null -w '%{http_code}' https://mctop.org/relay)" = "405" &&
+            curl -sfI https://mctop.org/assets/engine.wasm | grep -qi '^content-type: application/wasm' &&
+            curl -sfI https://mctop.org/assets/wasm_exec.js > /dev/null
           }
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
             live && exit 0
