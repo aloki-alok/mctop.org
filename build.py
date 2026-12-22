@@ -20,7 +20,7 @@ LICENSE = f'{shell.REPO}/blob/main/LICENSE'
 FAQ = [
     (
         'What is mctop?',
-        'One free, open source Go binary.',
+        'A free, open source tool that shows why AI agents skip or misuse the tools on an MCP server, and how to fix each one.',
     ),
     (
         'Do I need an API key?',
@@ -98,7 +98,7 @@ def home_nodes():
             'applicationCategory': 'DeveloperApplication',
             'operatingSystem': 'macOS, Linux, Windows',
             'softwareVersion': tag.removeprefix('v'),
-            'description': 'One Go binary that lints, tests, and evals MCP servers. Lint needs no API key.',
+            'description': 'mctop shows why AI agents skip or misuse the tools on an MCP server, and how to fix each one.',
             'downloadUrl': f'{SITE}/install',
             'license': LICENSE,
             'isAccessibleForFree': True,
@@ -173,6 +173,7 @@ def home():
         .read_text()
         .replace('%CARDS%', parts.cards())
         .replace('%DOCK%', parts.dock())
+        .replace('%WHY%', parts.why())
         .replace('%DEMO_TABS%', tabs)
         .replace('%DEMO_PANELS%', panels)
         .replace('%SEEN_TABS%', seen_tabs)
@@ -190,13 +191,13 @@ def home():
     return shell.write(
         '/',
         'mctop: lint, test, and eval MCP servers',
-        'One Go binary that lints, tests, and evals any MCP server. Lint needs no API key. '
-        'Then check clients, fail CI on drift, and measure how often a model picks the right tool.',
+        'See why AI agents skip or misuse the tools on your MCP server, and how to fix each one. '
+        'Free and open source. The first check needs no API key.',
         main,
         css=['home.css'],
-        js=['home.js'],
+        js=['home.js', 'explore.js'],
         og_title='mctop: lint, test, and eval MCP servers',
-        og_desc='One Go binary. Lint any MCP server with no API key, then test and eval it from your shell.',
+        og_desc='See why AI agents skip or misuse your tools, and how to fix each one. No API key to start.',
         extra=ld(home_nodes()),
     )
 
@@ -210,7 +211,7 @@ def write_text(name, text):
 def llms():
     return f"""# mctop
 
-> mctop is one free, open source Go binary. It lints an MCP server's tools with no API key, checks which MCP clients will cut them short, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.
+> mctop is a free, open source tool that shows why AI agents skip or misuse the tools on an MCP server, and how to fix each one. It lints the tools with no API key, checks which MCP clients will cut them short, runs real models against them, rewrites the tool descriptions they trip on, and tests the server in CI.
 
 ## Docs
 
@@ -270,7 +271,7 @@ HEADERS = f"""/*
   Cache-Control: public, max-age=604800
 
 /assets/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: no-cache
 
 /install
   Content-Type: text/plain; charset=utf-8
@@ -303,6 +304,7 @@ built = [
         'plus how often AI agents finish real tasks on GitHub, DeepWiki and Microsoft Learn.',
         board.page(CLOSE),
         css=['docs.css'],
+        js=['leaderboard.js'],
         og_image='og-leaderboard',
         extra=ld(board_nodes()),
     ),

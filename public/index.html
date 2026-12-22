@@ -4,36 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>mctop: lint, test, and eval MCP servers</title>
-<meta name="description" content="One Go binary that lints, tests, and evals any MCP server. Lint needs no API key. Then check clients, fail CI on drift, and measure how often a model picks the right tool.">
+<meta name="description" content="See why AI agents skip or misuse the tools on your MCP server, and how to fix each one. Free and open source. The first check needs no API key.">
 <link rel="canonical" href="https://mctop.org/">
 <meta property="og:url" content="https://mctop.org/">
 <meta name="theme-color" content="#fbfaf7">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="mctop">
 <meta property="og:title" content="mctop: lint, test, and eval MCP servers">
-<meta property="og:description" content="One Go binary. Lint any MCP server with no API key, then test and eval it from your shell.">
-<meta property="og:image" content="https://mctop.org/brand/og.jpg?v=c8b9bd48">
+<meta property="og:description" content="See why AI agents skip or misuse your tools, and how to fix each one. No API key to start.">
+<meta property="og:image" content="https://mctop.org/brand/og.jpg?v=afd0d80d">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="mctop: lint, test, and eval MCP servers">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@aloki_alok">
 <link rel="icon" href="/favicon.ico?v=b9eea87a" sizes="32x32">
-<link rel="icon" href="/brand/icon.svg?v=8730019d" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/brand/icon-180.png?v=cdb13c3f">
+<link rel="icon" href="/brand/icon.svg?v=632a9b7f" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/icon-180.png?v=55f9efe4">
 <link rel="author" href="https://alokranjan.me/">
 <link rel="preload" href="/fonts/HostGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/PixelifySans-mctop.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=3c483c48">
-<link rel="stylesheet" href="/assets/home.css?v=0859e8d5">
-<script type="module" src="/assets/site.js?v=a385ae8b"></script>
-<script type="module" src="/assets/home.js?v=15e91b48"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mctop.org/#website","url":"https://mctop.org/","name":"mctop","publisher":{"@id":"https://alokranjan.me/#person"}},{"@type":"Person","@id":"https://alokranjan.me/#person","name":"Alok Ranjan","url":"https://alokranjan.me/","sameAs":["https://github.com/aloki-alok","https://x.com/aloki_alok","https://linkedin.com/in/ryulore"]},{"@type":"SoftwareApplication","@id":"https://mctop.org/#app","name":"mctop","url":"https://mctop.org/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.22.4","description":"One Go binary that lints, tests, and evals MCP servers. Lint needs no API key.","downloadUrl":"https://mctop.org/install","license":"https://github.com/aloki-alok/mctop/blob/main/LICENSE","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://alokranjan.me/#person"},"sameAs":["https://github.com/aloki-alok/mctop"]},{"@type":"SoftwareSourceCode","@id":"https://mctop.org/#source","name":"mctop","codeRepository":"https://github.com/aloki-alok/mctop","programmingLanguage":"Go","license":"https://github.com/aloki-alok/mctop/blob/main/LICENSE","author":{"@id":"https://alokranjan.me/#person"},"targetProduct":{"@id":"https://mctop.org/#app"}},{"@type":"FAQPage","@id":"https://mctop.org/#faq","mainEntity":[{"@type":"Question","name":"What is mctop?","acceptedAnswer":{"@type":"Answer","text":"One free, open source Go binary."}},{"@type":"Question","name":"Do I need an API key?","acceptedAnswer":{"@type":"Answer","text":"Not for lint, clients, or test. eval and fix need a model key: OPENAI_API_KEY and OPENAI_BASE_URL for OpenAI-compatible APIs, or ANTHROPIC_API_KEY for Anthropic."}},{"@type":"Question","name":"Which models can it test with?","acceptedAnswer":{"@type":"Answer","text":"Any model behind an OpenAI-compatible API, including OpenRouter, Ollama and llama.cpp, plus Anthropic models. Pass --model more than once to compare them side by side."}},{"@type":"Question","name":"Does mctop fix change my server?","acceptedAnswer":{"@type":"Answer","text":"No. It saves a patch file. You apply it to your server's code."}},{"@type":"Question","name":"Where does it run?","acceptedAnswer":{"@type":"Answer","text":"macOS and Linux, on Intel and ARM. Install it with the curl script, Homebrew, or go install. Windows builds are on the releases page."}},{"@type":"Question","name":"What can it not do yet?","acceptedAnswer":{"@type":"Answer","text":"fix refuses tasks that use expect.check. Most clients publish no limits, so clients reports unknown for them, and unknown is never a pass."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. MIT license."}}]}]}</script>
+<link rel="stylesheet" href="/assets/site.css?v=70071ffa">
+<link rel="stylesheet" href="/assets/home.css?v=66292cf3">
+<script type="module" src="/assets/page.js"></script>
+<script type="module" src="/assets/foot.js"></script>
+<script type="module" src="/assets/home.js"></script>
+<script type="module" src="/assets/explore.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mctop.org/#website","url":"https://mctop.org/","name":"mctop","publisher":{"@id":"https://alokranjan.me/#person"}},{"@type":"Person","@id":"https://alokranjan.me/#person","name":"Alok Ranjan","url":"https://alokranjan.me/","sameAs":["https://github.com/aloki-alok","https://x.com/aloki_alok","https://linkedin.com/in/ryulore"]},{"@type":"SoftwareApplication","@id":"https://mctop.org/#app","name":"mctop","url":"https://mctop.org/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.22.4","description":"mctop shows why AI agents skip or misuse the tools on an MCP server, and how to fix each one.","downloadUrl":"https://mctop.org/install","license":"https://github.com/aloki-alok/mctop/blob/main/LICENSE","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://alokranjan.me/#person"},"sameAs":["https://github.com/aloki-alok/mctop"]},{"@type":"SoftwareSourceCode","@id":"https://mctop.org/#source","name":"mctop","codeRepository":"https://github.com/aloki-alok/mctop","programmingLanguage":"Go","license":"https://github.com/aloki-alok/mctop/blob/main/LICENSE","author":{"@id":"https://alokranjan.me/#person"},"targetProduct":{"@id":"https://mctop.org/#app"}},{"@type":"FAQPage","@id":"https://mctop.org/#faq","mainEntity":[{"@type":"Question","name":"What is mctop?","acceptedAnswer":{"@type":"Answer","text":"A free, open source tool that shows why AI agents skip or misuse the tools on an MCP server, and how to fix each one."}},{"@type":"Question","name":"Do I need an API key?","acceptedAnswer":{"@type":"Answer","text":"Not for lint, clients, or test. eval and fix need a model key: OPENAI_API_KEY and OPENAI_BASE_URL for OpenAI-compatible APIs, or ANTHROPIC_API_KEY for Anthropic."}},{"@type":"Question","name":"Which models can it test with?","acceptedAnswer":{"@type":"Answer","text":"Any model behind an OpenAI-compatible API, including OpenRouter, Ollama and llama.cpp, plus Anthropic models. Pass --model more than once to compare them side by side."}},{"@type":"Question","name":"Does mctop fix change my server?","acceptedAnswer":{"@type":"Answer","text":"No. It saves a patch file. You apply it to your server's code."}},{"@type":"Question","name":"Where does it run?","acceptedAnswer":{"@type":"Answer","text":"macOS and Linux, on Intel and ARM. Install it with the curl script, Homebrew, or go install. Windows builds are on the releases page."}},{"@type":"Question","name":"What can it not do yet?","acceptedAnswer":{"@type":"Answer","text":"fix refuses tasks that use expect.check. Most clients publish no limits, so clients reports unknown for them, and unknown is never a pass."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. MIT license."}}]}]}</script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="spine" aria-hidden="true"><span>mctop, one go binary, mit</span></div>
+<div class="spine" aria-hidden="true"><span>why agents skip your tools</span></div>
 <header class="nav" id="top">
   <div class="nav-in">
     <a class="brand" href="/" aria-label="mctop home">mctop</a>
@@ -45,7 +48,7 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="head">
       <h1 id="hero-title"><span class="ln">Make AI agents</span><span class="ln">actually <span class="hl">pick</span> <span class="u">your tools.</span></span></h1>
-      <p class="sub"><b>mctop</b> lints, tests, and evals any MCP server. Lint needs no API key.</p>
+      <p class="sub">Agents see your tool names, descriptions and inputs, not your code. <b>mctop</b> shows what confuses them, and how to fix it.</p>
     </div>
     <div class="cards" id="cards">
         <article class="card"><button type="button" class="card-hit" data-card="0" id="card-0" aria-expanded="false" aria-controls="fx-0"><span class="top"><span class="num">01 / 04</span><span class="plus" aria-hidden="true">+</span></span><span class="name"><span>get-</span><span>documentation</span></span><span class="tok"><b>1,343</b><span>tokens/turn</span></span><span class="dots" aria-hidden="true"><i class="low"></i><i class="low"></i><i class="medium"></i></span></button><div class="fx" id="fx-0" role="region" aria-labelledby="card-0"><h3>3 findings</h3><div class="f"><div class="r"><span class="sev low">low</span><span class="nm">no-output-schema</span></div><p>no outputSchema, so an agent parses free text</p><p class="fix"><b>Fix:</b> declare an outputSchema and return structuredContent</p></div><div class="f"><div class="r"><span class="sev low">low</span><span class="nm">no-size-control</span></div><p>a read tool with no argument to choose how much comes back, so a big record overflows the agent&#x27;s context</p><p class="fix"><b>Fix:</b> add a view, a field list, a range or a page, return whole parts, and name the next call</p></div><div class="f"><div class="r"><span class="sev medium">medium</span><span class="nm">heavy-tool</span></div><p>this tool costs about 1343 tokens on every agent turn</p><p class="fix"><b>Fix:</b> shorten the description and move examples into the parameter descriptions</p></div></div></article>
@@ -53,7 +56,12 @@
         <article class="card"><button type="button" class="card-hit" data-card="2" id="card-2" aria-expanded="false" aria-controls="fx-2"><span class="top"><span class="num">03 / 04</span><span class="plus" aria-hidden="true">+</span></span><span class="name"><span>playground-</span><span>link</span></span><span class="tok"><b>1,443</b><span>tokens/turn</span></span><span class="dots" aria-hidden="true"><i class="medium"></i></span></button><div class="fx" id="fx-2" role="region" aria-labelledby="card-2"><h3>1 finding</h3><div class="f"><div class="r"><span class="sev medium">medium</span><span class="nm">heavy-tool</span></div><p>this tool costs about 1443 tokens on every agent turn</p><p class="fix"><b>Fix:</b> shorten the description and move examples into the parameter descriptions</p></div></div></article>
         <article class="card open"><button type="button" class="card-hit" data-card="3" id="card-3" aria-expanded="true" aria-controls="fx-3"><span class="top"><span class="num">04 / 04</span><span class="plus" aria-hidden="true">+</span></span><span class="name"><span>svelte-</span><span>autofixer</span></span><span class="tok"><b>1,513</b><span>tokens/turn</span></span><span class="dots" aria-hidden="true"><i class="low"></i><i class="medium"></i></span></button><div class="fx" id="fx-3" role="region" aria-labelledby="card-3"><h3>2 findings</h3><div class="f"><div class="r"><span class="sev low">low</span><span class="nm">undocumented-params</span></div><p>parameters without a description: code</p><p class="fix"><b>Fix:</b> describe each parameter, with its format and an example value</p></div><div class="f"><div class="r"><span class="sev medium">medium</span><span class="nm">heavy-tool</span></div><p>this tool costs about 1513 tokens on every agent turn</p><p class="fix"><b>Fix:</b> shorten the description and move examples into the parameter descriptions</p></div></div></article>
     </div>
-    <div class="dock" data-install><span class="lbl">Install</span><div class="seg" role="tablist" aria-label="Install with"><button type="button" role="tab" aria-selected="true" data-cmd="curl -fsSL https://mctop.org/install | sh">curl</button><button type="button" role="tab" aria-selected="false" data-cmd="brew install aloki-alok/tap/mctop">brew</button><button type="button" role="tab" aria-selected="false" data-cmd="go install github.com/aloki-alok/mctop@latest">go</button></div><code><span class="p">$</span> <span data-inst-code>curl -fsSL https://mctop.org/install | sh</span></code><span class="note">mcp.svelte.dev/mcp scores 87/100</span><button class="copy" type="button" data-copy="curl -fsSL https://mctop.org/install | sh" aria-label="Copy the install command">Copy</button></div>
+    <div class="dock" data-install><span class="lbl">Install</span><div class="seg" role="tablist" aria-label="Install with"><button type="button" role="tab" aria-selected="true" data-cmd="curl -fsSL https://mctop.org/install | sh">curl</button><button type="button" role="tab" aria-selected="false" data-cmd="brew install aloki-alok/tap/mctop">brew</button><button type="button" role="tab" aria-selected="false" data-cmd="go install github.com/aloki-alok/mctop@latest">go</button></div><code><span class="p">$</span> <span data-inst-code>curl -fsSL https://mctop.org/install | sh</span></code><button class="copy" type="button" data-copy="curl -fsSL https://mctop.org/install | sh" aria-label="Copy the install command">Copy</button></div>
+  </section>
+
+  <section class="why" id="why" aria-labelledby="why-title">
+    <h2 id="why-title">Your tool works. The agent still gets it wrong.</h2>
+    <ol class="why-list"><li><h3>It calls the wrong tool</h3><p>gpt-5.4-mini got one Svelte task right 1 time in 20. mctop rewrote the description of svelte-autofixer, the tool it should have called. Then it got 20 in 20.</p><a href="/docs/#fix">mctop fix</a></li><li><h3>Your tools use up its memory</h3><p>Four Svelte tools add about 5,662 tokens to every turn. mctop shows which tool costs the most.</p><a href="/docs/#lint">mctop lint</a></li><li><h3>Your key instructions come too late</h3><p>Microsoft Learn sends 1,545 characters of instructions. ChatGPT and Codex ask for what matters in the first 512. mctop names each limit.</p><a href="/docs/#clients">mctop clients</a></li></ol>
   </section>
 
   <section class="demo" id="demo" aria-labelledby="demo-title">
@@ -61,19 +69,18 @@
       <h2 id="demo-title">Run the same checks from your shell</h2>
     </div>
     <div class="demo-tabs" role="tablist" aria-label="mctop commands">
-        <button type="button" role="tab" id="demo-lint" aria-controls="panel-lint" aria-selected="true" tabindex="0" data-demo="lint">lint</button>
-        <button type="button" role="tab" id="demo-clients" aria-controls="panel-clients" aria-selected="false" tabindex="-1" data-demo="clients">clients</button>
-        <button type="button" role="tab" id="demo-auth" aria-controls="panel-auth" aria-selected="false" tabindex="-1" data-demo="auth">auth</button>
-        <button type="button" role="tab" id="demo-test" aria-controls="panel-test" aria-selected="false" tabindex="-1" data-demo="test">test</button>
-        <button type="button" role="tab" id="demo-eval" aria-controls="panel-eval" aria-selected="false" tabindex="-1" data-demo="eval">eval</button>
-        <button type="button" role="tab" id="demo-fix" aria-controls="panel-fix" aria-selected="false" tabindex="-1" data-demo="fix">fix</button>
+        <button type="button" role="tab" id="demo-lint" aria-controls="panel-lint" aria-selected="true" tabindex="0">lint</button>
+        <button type="button" role="tab" id="demo-clients" aria-controls="panel-clients" aria-selected="false" tabindex="-1">clients</button>
+        <button type="button" role="tab" id="demo-auth" aria-controls="panel-auth" aria-selected="false" tabindex="-1">auth</button>
+        <button type="button" role="tab" id="demo-test" aria-controls="panel-test" aria-selected="false" tabindex="-1">test</button>
+        <button type="button" role="tab" id="demo-eval" aria-controls="panel-eval" aria-selected="false" tabindex="-1">eval</button>
+        <button type="button" role="tab" id="demo-fix" aria-controls="panel-fix" aria-selected="false" tabindex="-1">fix</button>
     </div>
     <div class="demo-stage">
-        <div class="demo-panel is-on" role="tabpanel" id="panel-lint" aria-labelledby="demo-lint" data-panel="lint"><p class="demo-cmd">Scores names, descriptions, schemas, and token cost.</p><pre class="out" aria-label="lint output"><span class="ln"><span class="o-dim">$ </span><b>mctop lint https://mcp.svelte.dev/mcp</b></span>
-<span class="ln">Svelte MCP 0.0.1 · MCP 2026-07-28</span>
+        <div class="demo-panel" role="tabpanel" id="panel-lint" aria-labelledby="demo-lint"><p class="demo-cmd">Scores names, descriptions, schemas, and token cost.</p><div class="code" data-install><div class="code-top"><span class="ps" aria-hidden="true">$</span><code data-inst-code>mctop lint https://mcp.svelte.dev/mcp</code><button class="code-copy" type="button" data-copy="mctop lint https://mcp.svelte.dev/mcp" aria-label="Copy this command">Copy</button></div><pre class="out" tabindex="0" role="region" aria-label="lint output"><span class="ln">Svelte MCP 0.0.1 · MCP 2026-07-28</span>
 <span class="ln">score 87/100 · 4 tools · about 5662 tokens per agent turn</span>
 <span class="ln"></span>
-<span class="ln">get-documentation</span>
+<span class="ln"><span class="o-tool">get-documentation</span></span>
 <span class="ln">  <span class="o-dim">low</span>  no-output-schema  no outputSchema, so an agent parses free text</span>
 <span class="ln">  <span class="o-dim">fix: declare an outputSchema and return structuredContent</span></span>
 <span class="ln">  <span class="o-dim">low</span>  no-size-control  a read tool with no argument to choose how much comes back, so a big record overflows the agent's context</span>
@@ -81,23 +88,22 @@
 <span class="ln">  <span class="o-warn">medium</span>  heavy-tool  this tool costs about 1343 tokens on every agent turn</span>
 <span class="ln">  <span class="o-dim">fix: shorten the description and move examples into the parameter descriptions</span></span>
 <span class="ln"></span>
-<span class="ln">list-sections</span>
+<span class="ln"><span class="o-tool">list-sections</span></span>
 <span class="ln">  <span class="o-dim">low</span>  no-output-schema  no outputSchema, so an agent parses free text</span>
 <span class="ln">  <span class="o-dim">fix: declare an outputSchema and return structuredContent</span></span>
 <span class="ln">  <span class="o-warn">medium</span>  heavy-tool  this tool costs about 1363 tokens on every agent turn</span>
 <span class="ln">  <span class="o-dim">fix: shorten the description and move examples into the parameter descriptions</span></span>
 <span class="ln"></span>
-<span class="ln">playground-link</span>
+<span class="ln"><span class="o-tool">playground-link</span></span>
 <span class="ln">  <span class="o-warn">medium</span>  heavy-tool  this tool costs about 1443 tokens on every agent turn</span>
 <span class="ln">  <span class="o-dim">fix: shorten the description and move examples into the parameter descriptions</span></span>
 <span class="ln"></span>
-<span class="ln">svelte-autofixer</span>
+<span class="ln"><span class="o-tool">svelte-autofixer</span></span>
 <span class="ln">  <span class="o-dim">low</span>  undocumented-params  parameters without a description: code</span>
 <span class="ln">  <span class="o-dim">fix: describe each parameter, with its format and an example value</span></span>
 <span class="ln">  <span class="o-warn">medium</span>  heavy-tool  this tool costs about 1513 tokens on every agent turn</span>
-<span class="ln">  <span class="o-dim">fix: shorten the description and move examples into the parameter descriptions</span></span></pre></div>
-        <div class="demo-panel" role="tabpanel" id="panel-clients" aria-labelledby="demo-clients" data-panel="clients" hidden><p class="demo-cmd">Unknown is never a pass.</p><pre class="out" aria-label="clients output"><span class="ln"><span class="o-dim">$ </span><b>mctop clients https://learn.microsoft.com/api/mcp</b></span>
-<span class="ln">Microsoft Learn MCP Server 1.0.0 · MCP 2026-07-28 · 3 tools</span>
+<span class="ln">  <span class="o-dim">fix: shorten the description and move examples into the parameter descriptions</span></span></pre></div></div>
+        <div class="demo-panel" role="tabpanel" id="panel-clients" aria-labelledby="demo-clients" hidden><p class="demo-cmd">Unknown is never a pass.</p><div class="code" data-install><div class="code-top"><span class="ps" aria-hidden="true">$</span><code data-inst-code>mctop clients https://learn.microsoft.com/api/mcp</code><button class="code-copy" type="button" data-copy="mctop clients https://learn.microsoft.com/api/mcp" aria-label="Copy this command">Copy</button></div><pre class="out" tabindex="0" role="region" aria-label="clients output"><span class="ln">Microsoft Learn MCP Server 1.0.0 · MCP 2026-07-28 · 3 tools</span>
 <span class="ln"></span>
 <span class="ln">  <span class="o-ok">works</span>    Claude Code</span>
 <span class="ln">  <span class="o-dim">unknown</span>  claude.ai      no published limit for tools, names, descriptions, instructions</span>
@@ -106,10 +112,10 @@
 <span class="ln">  <span class="o-dim">unknown</span>  Cursor         no published limit for tools, names, descriptions, instructions</span>
 <span class="ln">                          tool cap: 40 is often cited and 80+ reported working, neither confirmed</span>
 <span class="ln">  <span class="o-bad">limit</span>    Codex          instructions are 1545 chars; Codex reads the first 512</span>
-<span class="ln">  <span class="o-dim">fix: put what an agent must know in the first 512 chars</span></span>
+<span class="ln">                          <span class="o-dim">fix: put what an agent must know in the first 512 chars</span></span>
 <span class="ln">                          no published limit for tools, names, descriptions</span>
 <span class="ln">  <span class="o-bad">limit</span>    ChatGPT        instructions are 1545 chars; ChatGPT reads the first 512</span>
-<span class="ln">  <span class="o-dim">fix: put what an agent must know in the first 512 chars</span></span>
+<span class="ln">                          <span class="o-dim">fix: put what an agent must know in the first 512 chars</span></span>
 <span class="ln">                          no published limit for tools, names, descriptions</span>
 <span class="ln">  <span class="o-dim">unknown</span>  Gemini CLI     no published limit for tools, descriptions, instructions</span>
 <span class="ln">  <span class="o-dim">unknown</span>  Windsurf       no published limit for tools, names, descriptions, instructions, transport</span>
@@ -117,36 +123,33 @@
 <span class="ln">  <span class="o-dim">unknown</span>  Zed            no published limit for tools, names, descriptions, instructions</span>
 <span class="ln">  <span class="o-dim">unknown</span>  Goose          no published limit for tools, names, descriptions, instructions</span>
 <span class="ln"></span>
-<span class="ln"><span class="o-dim">unknown</span> is never a pass: it means the client has not published that limit</span></pre></div>
-        <div class="demo-panel" role="tabpanel" id="panel-auth" aria-labelledby="demo-auth" data-panel="auth" hidden><p class="demo-cmd">Reads sign-in metadata. Does not sign in.</p><pre class="out" aria-label="auth output"><span class="ln"><span class="o-dim">$ </span><b>mctop auth https://api.githubcopilot.com/mcp/</b></span>
-<span class="ln"><span class="o-key">https</span>://api.githubcopilot.com/mcp/</span>
+<span class="ln"><span class="o-dim">unknown</span> is never a pass: it means the client has not published that limit</span></pre></div></div>
+        <div class="demo-panel" role="tabpanel" id="panel-auth" aria-labelledby="demo-auth" hidden><p class="demo-cmd">Reads sign-in metadata. Does not sign in.</p><div class="code" data-install><div class="code-top"><span class="ps" aria-hidden="true">$</span><code data-inst-code>mctop auth https://api.githubcopilot.com/mcp/</code><button class="code-copy" type="button" data-copy="mctop auth https://api.githubcopilot.com/mcp/" aria-label="Copy this command">Copy</button></div><pre class="out" tabindex="0" role="region" aria-label="auth output"><span class="ln">https://api.githubcopilot.com/mcp/</span>
 <span class="ln"></span>
 <span class="ln">  pass  challenge           401 names its metadata: https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/</span>
 <span class="ln">  pass  protected-resource  protected resource metadata at https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/</span>
 <span class="ln">  pass  resource-match      resource is the server URL</span>
 <span class="ln">  pass  auth-server         authorization server metadata for https://github.com/login/oauth</span>
 <span class="ln">  warn  dcr                 no registration_endpoint, so clients cannot register themselves with DCR</span>
-<span class="ln">  <span class="o-dim">fix: offer RFC 7591 registration, or rely on client ID metadata documents</span></span>
+<span class="ln">                            <span class="o-dim">fix: offer RFC 7591 registration, or rely on client ID metadata documents</span></span>
 <span class="ln">  warn  cimd                client ID metadata documents not offered</span>
-<span class="ln">  <span class="o-dim">fix: set client_id_metadata_document_supported: true and accept an https client_id URL</span></span>
+<span class="ln">                            <span class="o-dim">fix: set client_id_metadata_document_supported: true and accept an https client_id URL</span></span>
 <span class="ln">  fail  registration        a new client cannot register: no DCR and no usable client ID metadata documents</span>
-<span class="ln">  <span class="o-dim">fix: offer DCR or client ID metadata documents; otherwise every user must paste a client ID by hand</span></span>
+<span class="ln">                            <span class="o-dim">fix: offer DCR or client ID metadata documents; otherwise every user must paste a client ID by hand</span></span>
 <span class="ln">  pass  pkce                PKCE S256 advertised</span>
 <span class="ln">  pass  https               token and authorization endpoints use HTTPS</span>
 <span class="ln">  pass  refresh             refresh_token grant and offline_access scope offered</span>
 <span class="ln">  pass  iss                 RFC 9207 iss returned with the code</span>
 <span class="ln">  fail  claude.ai           claude.ai cannot sign in on its own: it needs DCR or client ID metadata documents</span>
-<span class="ln">  <span class="o-dim">fix: fix the registration check above</span></span></pre></div>
-        <div class="demo-panel" role="tabpanel" id="panel-test" aria-labelledby="demo-test" data-panel="test" hidden><p class="demo-cmd">Exit 0 on pass, 1 on fail.</p><pre class="out" aria-label="test output"><span class="ln"><span class="o-dim">$ </span><b>mctop test time.yaml</b></span>
-<span class="ln">  <span class="o-ok">PASS</span>  tool get_current_time  (present)</span>
+<span class="ln">                            <span class="o-dim">fix: fix the registration check above</span></span></pre></div></div>
+        <div class="demo-panel" role="tabpanel" id="panel-test" aria-labelledby="demo-test" hidden><p class="demo-cmd">Exit 0 on pass, 1 on fail.</p><div class="code" data-install><div class="code-top"><span class="ps" aria-hidden="true">$</span><code data-inst-code>mctop test time.yaml</code><button class="code-copy" type="button" data-copy="mctop test time.yaml" aria-label="Copy this command">Copy</button></div><pre class="out" tabindex="0" role="region" aria-label="test output"><span class="ln">  <span class="o-ok">PASS</span>  tool get_current_time  (present)</span>
 <span class="ln">  <span class="o-ok">PASS</span>  tool convert_time  (present)</span>
 <span class="ln">  <span class="o-ok">PASS</span>  call get_current_time  (ok)</span>
 <span class="ln">  <span class="o-ok">PASS</span>  bad arguments come back as tool errors  (1 tools tried, 0 skipped because they are not marked read-only)</span>
 <span class="ln">  <span class="o-ok">PASS</span>  tool list is the same on a second connection  (3 tools, same order)</span>
 <span class="ln"></span>
-<span class="ln">5 passed, 0 failed</span></pre></div>
-        <div class="demo-panel" role="tabpanel" id="panel-eval" aria-labelledby="demo-eval" data-panel="eval" hidden><p class="demo-cmd">Needs a model key.</p><pre class="out" aria-label="eval output"><span class="ln"><span class="o-dim">$ </span><b>mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini</b></span>
-<span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 1/5</span>
+<span class="ln">5 passed, 0 failed</span></pre></div></div>
+        <div class="demo-panel" role="tabpanel" id="panel-eval" aria-labelledby="demo-eval" hidden><p class="demo-cmd">Needs a model key.</p><div class="code" data-install><div class="code-top"><span class="ps" aria-hidden="true">$</span><code data-inst-code>mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini</code><button class="code-copy" type="button" data-copy="mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini" aria-label="Copy this command">Copy</button></div><pre class="out" tabindex="0" role="region" aria-label="eval output"><span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 1/5</span>
 <span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 2/5</span>
 <span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 3/5</span>
 <span class="ln">playground-share  openai:openai/gpt-5.4-mini  run 4/5</span>
@@ -173,9 +176,8 @@
 <span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 4: wrong tool at step 1: called list-sections instead of svelte-autofixer</span>
 <span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-4.json</span>
 <span class="ln">  <span class="o-bad">FAIL</span>  autofix-check  openai:openai/gpt-5.4-mini run 5: wrong tool at step 1: called list-sections instead of svelte-autofixer</span>
-<span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-5.json</span></pre></div>
-        <div class="demo-panel" role="tabpanel" id="panel-fix" aria-labelledby="demo-fix" data-panel="fix" hidden><p class="demo-cmd">Keeps the patch only when the after range sits above the before range.</p><pre class="out" aria-label="fix output"><span class="ln"><span class="o-dim">$ </span><b>mctop fix svelte.yaml --model openai:openai/gpt-5.4-mini --runs 20</b></span>
-<span class="ln">running the tasks before and after a proposed patch...</span>
+<span class="ln">        <span class="o-key">transcript</span>: .mctop/eval/autofix-check-openai_openai_gpt-5.4-mini-5.json</span></pre></div></div>
+        <div class="demo-panel" role="tabpanel" id="panel-fix" aria-labelledby="demo-fix" hidden><p class="demo-cmd">Keeps the patch only when the after range sits above the before range.</p><div class="code" data-install><div class="code-top"><span class="ps" aria-hidden="true">$</span><code data-inst-code>mctop fix svelte.yaml --model openai:openai/gpt-5.4-mini --runs 20</code><button class="code-copy" type="button" data-copy="mctop fix svelte.yaml --model openai:openai/gpt-5.4-mini --runs 20" aria-label="Copy this command">Copy</button></div><pre class="out" tabindex="0" role="region" aria-label="fix output"><span class="ln">running the tasks before and after a proposed patch...</span>
 <span class="ln"><span class="o-key">patch</span>:</span>
 <span class="ln">{</span>
 <span class="ln">  "tools": {</span>
@@ -196,7 +198,7 @@
 <span class="ln">  autofix-check        1/20 -&gt; 20/20</span>
 <span class="ln"></span>
 <span class="ln"><span class="o-ok">accepted</span>: the after range is wholly above the before range, and no task regressed. Saved to svelte-patch.json.</span>
-<span class="ln">exit 0</span></pre></div>
+<span class="ln">exit 0</span></pre></div></div>
     </div>
     <p class="demo-note">Also in the same binary: <a href="/docs/#explore">mctop &lt;url&gt;</a> opens the TUI, and <a href="/docs/#call">mctop ls</a> and <a href="/docs/#call">mctop call</a> script a server.</p>
   </section>
@@ -206,18 +208,18 @@
       <h2 id="seen-title">What lint finds on servers you know</h2>
     </div>
     <div class="seen-tabs" role="tablist" aria-label="Server">
-        <button type="button" role="tab" id="seen-svelte" aria-controls="seen-panel-svelte" aria-selected="true" tabindex="0" data-seen="svelte">Svelte</button>
-        <button type="button" role="tab" id="seen-huggingface" aria-controls="seen-panel-huggingface" aria-selected="false" tabindex="-1" data-seen="huggingface">Hugging Face</button>
-        <button type="button" role="tab" id="seen-astro" aria-controls="seen-panel-astro" aria-selected="false" tabindex="-1" data-seen="astro">Astro Docs</button>
-        <button type="button" role="tab" id="seen-gitmcp-mctop" aria-controls="seen-panel-gitmcp-mctop" aria-selected="false" tabindex="-1" data-seen="gitmcp-mctop">GitMCP</button>
-        <button type="button" role="tab" id="seen-cloudflare-docs" aria-controls="seen-panel-cloudflare-docs" aria-selected="false" tabindex="-1" data-seen="cloudflare-docs">Cloudflare Docs</button>
+        <button type="button" role="tab" id="seen-svelte" aria-controls="seen-panel-svelte" aria-selected="true" tabindex="0">Svelte</button>
+        <button type="button" role="tab" id="seen-huggingface" aria-controls="seen-panel-huggingface" aria-selected="false" tabindex="-1">Hugging Face</button>
+        <button type="button" role="tab" id="seen-astro" aria-controls="seen-panel-astro" aria-selected="false" tabindex="-1">Astro Docs</button>
+        <button type="button" role="tab" id="seen-gitmcp-mctop" aria-controls="seen-panel-gitmcp-mctop" aria-selected="false" tabindex="-1">GitMCP</button>
+        <button type="button" role="tab" id="seen-cloudflare-docs" aria-controls="seen-panel-cloudflare-docs" aria-selected="false" tabindex="-1">Cloudflare Docs</button>
     </div>
     <div class="seen-stage">
-        <div class="seen-panel is-on" role="tabpanel" id="seen-panel-svelte" aria-labelledby="seen-svelte" data-seen-panel="svelte"><div class="seen-term"><p class="s-top"><span>Svelte MCP 0.0.1 · MCP 2026-07-28</span><span>mcp.svelte.dev/mcp</span></p><p class="s-score"><b class="p-low">87</b><span>/100 · 4 tools · about 5,662 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev low">low</span><b>no-output-schema</b><span>get-documentation: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>no-size-control</b><span>get-documentation: a read tool with no argument to choose how much comes back, so a big record overflows the agent&#x27;s context</span></li><li><span class="sev medium">medium</span><b>heavy-tool</b><span>get-documentation: this tool costs about 1343 tokens on every agent turn</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>list-sections: no outputSchema, so an agent parses free text</span></li><li><span class="sev medium">medium</span><b>heavy-tool</b><span>list-sections: this tool costs about 1363 tokens on every agent turn</span></li><li><span class="sev medium">medium</span><b>heavy-tool</b><span>playground-link: this tool costs about 1443 tokens on every agent turn</span></li></ul><p class="s-more">2 more in the saved lint output.</p></div></div>
-        <div class="seen-panel" role="tabpanel" id="seen-panel-huggingface" aria-labelledby="seen-huggingface" data-seen-panel="huggingface" hidden><div class="seen-term"><p class="s-top"><span>co.huggingface/mcp 0.5.7 · MCP 2026-07-28</span><span>huggingface.co/mcp</span></p><p class="s-score"><b class="p-mid">91</b><span>/100 · 3 tools · about 4,570 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev medium">medium</span><b>heavy-tool</b><span>hf_whoami: this tool costs about 1701 tokens on every agent turn</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>hub_repo_details: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>undocumented-params</b><span>hf_fs: parameters without a description: operations</span></li><li><span class="sev medium">medium</span><b>heavy-tool</b><span>hf_fs: this tool costs about 2342 tokens on every agent turn</span></li></ul></div></div>
-        <div class="seen-panel" role="tabpanel" id="seen-panel-astro" aria-labelledby="seen-astro" data-seen-panel="astro" hidden><div class="seen-term"><p class="s-top"><span>Astro Docs server 1.0.0 · MCP 2025-06-18</span><span>mcp.docs.astro.build/mcp</span></p><p class="s-score"><b class="p-low">88</b><span>/100 · 1 tool · about 80 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev low">low</span><b>old-protocol</b><span>server: the server speaks MCP 2025-06-18, the current spec is 2026-07-28</span></li><li><span class="sev low">low</span><b>deprecated-logging</b><span>server: the server advertises MCP logging, which 2026-07-28 deprecates</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>search_astro_docs: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>no-annotations</b><span>search_astro_docs: no annotations, so a client cannot tell reads from writes</span></li></ul></div></div>
-        <div class="seen-panel" role="tabpanel" id="seen-panel-gitmcp-mctop" aria-labelledby="seen-gitmcp-mctop" data-seen-panel="gitmcp-mctop" hidden><div class="seen-term"><p class="s-top"><span>GitMCP 1.1.0 · MCP 2025-03-26</span><span>gitmcp.io/aloki-alok/mctop</span></p><p class="s-score"><b class="p-mid">91</b><span>/100 · 4 tools · about 442 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev low">low</span><b>old-protocol</b><span>server: the server speaks MCP 2025-03-26, the current spec is 2026-07-28</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>fetch_mctop_documentation: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>search_mctop_documentation: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>no-annotations</b><span>search_mctop_documentation: no annotations, so a client cannot tell reads from writes</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>search_mctop_code: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>no-annotations</b><span>search_mctop_code: no annotations, so a client cannot tell reads from writes</span></li></ul><p class="s-more">3 more in the saved lint output.</p></div></div>
-        <div class="seen-panel" role="tabpanel" id="seen-panel-cloudflare-docs" aria-labelledby="seen-cloudflare-docs" data-seen-panel="cloudflare-docs" hidden><div class="seen-term"><p class="s-top"><span>docs-ai-search 0.5.0 · MCP 2026-07-28</span><span>docs.mcp.cloudflare.com/mcp</span></p><p class="s-score"><b class="p-full">97</b><span>/100 · 2 tools · about 445 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev low">low</span><b>undocumented-params</b><span>search_cloudflare_documentation: parameters without a description: query</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>migrate_pages_to_workers_guide: no outputSchema, so an agent parses free text</span></li></ul></div></div>
+        <div class="seen-panel" role="tabpanel" id="seen-panel-svelte" aria-labelledby="seen-svelte"><div class="seen-term"><p class="s-top"><span>Svelte MCP 0.0.1 · MCP 2026-07-28</span><span>mcp.svelte.dev/mcp</span></p><p class="s-score"><b class="p-low">87</b><span>/100 · 4 tools · about 5,662 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev low">low</span><b>no-output-schema</b><span>get-documentation: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>no-size-control</b><span>get-documentation: a read tool with no argument to choose how much comes back, so a big record overflows the agent&#x27;s context</span></li><li><span class="sev medium">medium</span><b>heavy-tool</b><span>get-documentation: this tool costs about 1343 tokens on every agent turn</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>list-sections: no outputSchema, so an agent parses free text</span></li><li><span class="sev medium">medium</span><b>heavy-tool</b><span>list-sections: this tool costs about 1363 tokens on every agent turn</span></li><li><span class="sev medium">medium</span><b>heavy-tool</b><span>playground-link: this tool costs about 1443 tokens on every agent turn</span></li></ul><p class="s-more"><a href="/leaderboard/#ls-svelte">See all 8 findings</a></p></div></div>
+        <div class="seen-panel" role="tabpanel" id="seen-panel-huggingface" aria-labelledby="seen-huggingface" hidden><div class="seen-term"><p class="s-top"><span>co.huggingface/mcp 0.5.7 · MCP 2026-07-28</span><span>huggingface.co/mcp</span></p><p class="s-score"><b class="p-mid">91</b><span>/100 · 3 tools · about 4,570 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev medium">medium</span><b>heavy-tool</b><span>hf_whoami: this tool costs about 1701 tokens on every agent turn</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>hub_repo_details: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>undocumented-params</b><span>hf_fs: parameters without a description: operations</span></li><li><span class="sev medium">medium</span><b>heavy-tool</b><span>hf_fs: this tool costs about 2342 tokens on every agent turn</span></li></ul></div></div>
+        <div class="seen-panel" role="tabpanel" id="seen-panel-astro" aria-labelledby="seen-astro" hidden><div class="seen-term"><p class="s-top"><span>Astro Docs server 1.0.0 · MCP 2025-06-18</span><span>mcp.docs.astro.build/mcp</span></p><p class="s-score"><b class="p-low">88</b><span>/100 · 1 tool · about 80 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev low">low</span><b>old-protocol</b><span>server: the server speaks MCP 2025-06-18, the current spec is 2026-07-28</span></li><li><span class="sev low">low</span><b>deprecated-logging</b><span>server: the server advertises MCP logging, which 2026-07-28 deprecates</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>search_astro_docs: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>no-annotations</b><span>search_astro_docs: no annotations, so a client cannot tell reads from writes</span></li></ul></div></div>
+        <div class="seen-panel" role="tabpanel" id="seen-panel-gitmcp-mctop" aria-labelledby="seen-gitmcp-mctop" hidden><div class="seen-term"><p class="s-top"><span>GitMCP 1.1.0 · MCP 2025-03-26</span><span>gitmcp.io/aloki-alok/mctop</span></p><p class="s-score"><b class="p-mid">91</b><span>/100 · 4 tools · about 442 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev low">low</span><b>old-protocol</b><span>server: the server speaks MCP 2025-03-26, the current spec is 2026-07-28</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>fetch_mctop_documentation: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>search_mctop_documentation: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>no-annotations</b><span>search_mctop_documentation: no annotations, so a client cannot tell reads from writes</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>search_mctop_code: no outputSchema, so an agent parses free text</span></li><li><span class="sev low">low</span><b>no-annotations</b><span>search_mctop_code: no annotations, so a client cannot tell reads from writes</span></li></ul><p class="s-more"><a href="/leaderboard/#ls-gitmcp-mctop">See all 9 findings</a></p></div></div>
+        <div class="seen-panel" role="tabpanel" id="seen-panel-cloudflare-docs" aria-labelledby="seen-cloudflare-docs" hidden><div class="seen-term"><p class="s-top"><span>docs-ai-search 0.5.0 · MCP 2026-07-28</span><span>docs.mcp.cloudflare.com/mcp</span></p><p class="s-score"><b class="p-full">97</b><span>/100 · 2 tools · about 445 tokens per agent turn</span></p><ul class="s-list"><li><span class="sev low">low</span><b>undocumented-params</b><span>search_cloudflare_documentation: parameters without a description: query</span></li><li><span class="sev low">low</span><b>no-output-schema</b><span>migrate_pages_to_workers_guide: no outputSchema, so an agent parses free text</span></li></ul></div></div>
     </div>
   </section>
 
@@ -233,13 +235,30 @@
     <div class="sec-head">
       <h2 id="how-title">Four commands, in the order to run them</h2>
     </div>
-        <article class="job">
+        <article class="job job-wide">
       <div class="job-copy">
         <p class="cmd"><span>$</span> mctop &lt;url&gt;</p>
         <h3>Open any server and try its tools.</h3>
         <p>Opens the TUI. <a href="/docs/#explore">Docs</a>.</p>
       </div>
-      <div class="job-visual"><div class="tui job-tui"><div class="tui-top"><span class="tui-app">mctop</span><span class="tui-url">uvx mcp-server-time</span></div><div class="tui-body"><div class="tui-tools"><p class="t-head">tools 3</p><ul><li class=is-sel><i class="mod"></i><span>get_current_time</span></li><li><i class="mod"></i><span>convert_time</span></li><li><i class="mod"></i><span>get_time_ago</span></li></ul></div><div class="tui-main"><p class="xp-name">get_current_time</p><p class="xp-desc">Get current time in a specific timezone</p><p class="t-line t-ok">connected · enter to call</p></div></div></div></div>
+      <div class="job-visual">    <div class="xp" data-xp>
+      <div class="xp-top"><b>mctop</b><span class="xp-url" data-xp-title>uvx mcp-server-time</span><span class="xp-st" data-xp-st>connected</span></div>
+      <div data-xp-browse>
+        <div class="xp-tabs" role="tablist" aria-label="What this server offers" data-xp-tabs><button type="button" role="tab" id="xp-tab-tools" aria-controls="xp-tools" aria-selected="true" tabindex="0">Tools <span>3</span></button><button type="button" role="tab" id="xp-tab-resources" aria-controls="xp-resources" aria-selected="false" tabindex="-1">Resources <span>0</span></button><button type="button" role="tab" id="xp-tab-prompts" aria-controls="xp-prompts" aria-selected="false" tabindex="-1">Prompts <span>0</span></button></div>
+        <div class="xp-body" role="tabpanel" id="xp-tools" aria-labelledby="xp-tab-tools">
+          <ul class="xp-list" role="listbox" tabindex="0" aria-label="Tools" aria-activedescendant="xp-t0" data-xp-list><li role="option" id="xp-t0" data-tool="0" aria-selected="true" class=is-sel>get_current_time</li><li role="option" id="xp-t1" data-tool="1" aria-selected="false">convert_time</li><li role="option" id="xp-t2" data-tool="2" aria-selected="false">get_time_ago</li></ul>
+          <div class="xp-main">
+            <div class="xp-detail" data-detail="0"><p class="xp-name">get_current_time</p><p class="xp-desc">Get current time in a specific timezone</p><p class="xp-h">Arguments</p><dl class="xp-args"><div><dt>timezone<span>string</span></dt><dd>IANA timezone name, such as America/New_York or Europe/London.</dd></div></dl></div><div class="xp-detail" data-detail="1" hidden><p class="xp-name">convert_time</p><p class="xp-desc">Convert time between timezones</p><p class="xp-h">Arguments</p><dl class="xp-args"><div><dt>time<span>string, required</span></dt><dd>Time to convert in 24-hour format (HH:MM)</dd></div><div><dt>source_timezone<span>string</span></dt><dd>Source IANA timezone name, such as America/New_York.</dd></div><div><dt>target_timezone<span>string</span></dt><dd>Target IANA timezone name, such as Asia/Tokyo.</dd></div></dl></div><div class="xp-detail" data-detail="2" hidden><p class="xp-name">get_time_ago</p><p class="xp-desc">Get the time a given number of days, hours, minutes and seconds ago in a specific timezone</p><p class="xp-h">Arguments</p><dl class="xp-args"><div><dt>days_ago<span>integer</span></dt><dd>Whole days before now</dd></div><div><dt>hours_ago<span>integer</span></dt><dd>Whole hours before now</dd></div><div><dt>minutes_ago<span>integer</span></dt><dd>Whole minutes before now</dd></div><div><dt>seconds_ago<span>integer</span></dt><dd>Whole seconds before now</dd></div><div><dt>timezone<span>string</span></dt><dd>IANA timezone name, such as Europe/London.</dd></div></dl></div>
+            <button class="xp-call" type="button" data-xp-call>Call this tool <kbd>enter</kbd></button>
+          </div>
+        </div>
+        <p class="xp-none" role="tabpanel" id="xp-resources" aria-labelledby="xp-tab-resources" hidden>This server has no resources.</p><p class="xp-none" role="tabpanel" id="xp-prompts" aria-labelledby="xp-tab-prompts" hidden>This server has no prompts.</p>
+      </div>
+      <div class="xp-out" data-xp-out hidden>
+        <div class="xp-result" data-result="0" hidden><dl class="xp-fields"><div><dt>Timezone</dt><dd>UTC</dd></div><div><dt>Day of week</dt><dd>Saturday</dd></div><div><dt>Datetime</dt><dd>Dec 12, 2026 00:29 <span class="o-dim">(just now)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div><div class="xp-result" data-result="1" hidden><dl class="xp-fields"><div><dt>Time difference</dt><dd>-10.5h</dd></div><div><dt>Later occurrence</dt><dd>-</dd></div></dl><div class="xp-group"><p class="xp-h">Source</p><dl class="xp-fields"><div><dt>Timezone</dt><dd>Asia/Kolkata</dd></div><div><dt>Day of week</dt><dd>Saturday</dd></div><div><dt>Datetime</dt><dd>Dec 12, 2026 14:30 <span class="o-dim">(in 8h)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div><div class="xp-group"><p class="xp-h">Target</p><dl class="xp-fields"><div><dt>Timezone</dt><dd>America/New_York</dd></div><div><dt>Day of week</dt><dd>Saturday</dd></div><div><dt>Datetime</dt><dd>Dec 12, 2026 04:00 <span class="o-dim">(in 8h)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div></div><div class="xp-result" data-result="2" hidden><dl class="xp-fields"><div><dt>Timezone</dt><dd>UTC</dd></div><div><dt>Day of week</dt><dd>Friday</dd></div><div><dt>Datetime</dt><dd>Dec 11, 2026 21:30 <span class="o-dim">(3h ago)</span></dd></div><div><dt>Is dst</dt><dd>no</dd></div></dl></div>
+        <button class="xp-call" type="button" data-xp-back>Back to the tools <kbd>esc</kbd></button>
+      </div>
+    </div></div>
     </article>
     <article class="job job-flip">
       <div class="job-copy">
@@ -247,7 +266,7 @@
         <h3>See the tool list the way an agent reads it.</h3>
         <p>Scores the tool list out of 100 and names a fix for each finding. <a href="/docs/#lint">Docs</a>.</p>
       </div>
-      <div class="job-visual"><p><a href="#demo">Saved lint run</a></p></div>
+      <div class="job-visual"><p><a class="btn btn-ghost" href="#demo" data-show-tab="demo-lint">See a saved lint run</a></p></div>
     </article>
     <article class="job">
       <div class="job-copy">
@@ -263,16 +282,14 @@
         <h3>Fail the build, then measure the miss.</h3>
         <p>test fails the build. eval reports the pass rate. <a href="/docs/#test">Docs</a>.</p>
       </div>
-      <div class="job-visual"><div class="job-split"><pre class="out" aria-label="Test output"><span class="ln"><span class="o-dim">$ </span><b>mctop test time.yaml</b></span>
-<span class="ln">  <span class="o-ok">PASS</span>  tool get_current_time  (present)</span>
+      <div class="job-visual"><div class="job-split"><div class="code" data-install><div class="code-top"><span class="ps" aria-hidden="true">$</span><code data-inst-code>mctop test time.yaml</code><button class="code-copy" type="button" data-copy="mctop test time.yaml" aria-label="Copy this command">Copy</button></div><pre class="out" tabindex="0" role="region" aria-label="Test output"><span class="ln">  <span class="o-ok">PASS</span>  tool get_current_time  (present)</span>
 <span class="ln">  <span class="o-ok">PASS</span>  tool convert_time  (present)</span>
 <span class="ln">  <span class="o-ok">PASS</span>  call get_current_time  (ok)</span>
 <span class="ln">  <span class="o-ok">PASS</span>  bad arguments come back as tool errors  (1 tools tried, 0 skipped because they are not marked read-only)</span>
 <span class="ln">  <span class="o-ok">PASS</span>  tool list is the same on a second connection  (3 tools, same order)</span>
 <span class="ln"></span>
-<span class="ln">5 passed, 0 failed</span></pre><pre class="out" aria-label="Eval summary"><span class="ln"><span class="o-dim">$ </span><b>mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini</b></span>
-<span class="ln">playground-share  3/5  60%  95% range 23-88%</span>
-<span class="ln">autofix-check  0/5  0%  95% range 0-43%</span></pre></div></div>
+<span class="ln">5 passed, 0 failed</span></pre></div><div class="code" data-install><div class="code-top"><span class="ps" aria-hidden="true">$</span><code data-inst-code>mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini</code><button class="code-copy" type="button" data-copy="mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini" aria-label="Copy this command">Copy</button></div><pre class="out" tabindex="0" role="region" aria-label="Eval summary"><span class="ln">playground-share  3/5  60%  95% range 23-88%</span>
+<span class="ln">autofix-check  0/5  0%  95% range 0-43%</span></pre></div></div></div>
     </article>
   </section>
 
@@ -291,10 +308,9 @@
       <p class="cmd"><span>$</span> mctop mcp</p>
       <h2 id="mcp-title">Let your agent run the checks</h2>
     </div>
-        <ul class="mcp-tools"><li>call_tool</li><li>eval</li><li>fix</li><li>inspect</li><li>lint</li><li>run_spec</li></ul>
-    <pre class="out" aria-label="mctop mcp tools"><span class="ln"><span class="o-dim">$ </span><b>claude mcp add mctop -- mctop mcp</b></span>
-<span class="ln"></span>
-<span class="ln">tools  call_tool  eval  fix  inspect  lint  run_spec</span></pre>
+        <div class="install" data-install><div class="inst-bar"><button class="inst-copy" type="button" data-copy="claude mcp add mctop -- mctop mcp" aria-label="Copy the command that adds mctop to Claude Code"><span class="ps">$</span><code data-inst-code>claude mcp add mctop -- mctop mcp</code><svg class="ico ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div></div>
+    <div class="mcp-tools" role="tablist" aria-label="mctop mcp tools"><button type="button" role="tab" id="mcp-call_tool" aria-controls="mcp-panel-call_tool" aria-selected="true" tabindex="0">call_tool</button><button type="button" role="tab" id="mcp-eval" aria-controls="mcp-panel-eval" aria-selected="false" tabindex="-1">eval</button><button type="button" role="tab" id="mcp-fix" aria-controls="mcp-panel-fix" aria-selected="false" tabindex="-1">fix</button><button type="button" role="tab" id="mcp-inspect" aria-controls="mcp-panel-inspect" aria-selected="false" tabindex="-1">inspect</button><button type="button" role="tab" id="mcp-lint" aria-controls="mcp-panel-lint" aria-selected="false" tabindex="-1">lint</button><button type="button" role="tab" id="mcp-run_spec" aria-controls="mcp-panel-run_spec" aria-selected="false" tabindex="-1">run_spec</button></div>
+    <div class="mcp-stage"><p class="mcp-does" role="tabpanel" id="mcp-panel-call_tool" aria-labelledby="mcp-call_tool">Call one tool on an MCP server with arguments and return its text and structured result, and whether it reported an error.</p><p class="mcp-does" role="tabpanel" id="mcp-panel-eval" aria-labelledby="mcp-eval" hidden>Run real models on the tasks in a tasks YAML file against the MCP server it names, and return the pass rate per task and model with a 95% range, plus each failure&#x27;s kind and transcript path. Needs the model&#x27;s API key in the environment.</p><p class="mcp-does" role="tabpanel" id="mcp-panel-fix" aria-labelledby="mcp-fix" hidden>Run the tasks in a tasks YAML file, have a model propose new tool names and descriptions from the failures, then rerun the tasks with them. Returns the patch, the pass rate before and after with 95% ranges, and accepted: true only when the after range is wholly above the before range. Does not change the server. Needs the model&#x27;s API key in the environment.</p><p class="mcp-does" role="tabpanel" id="mcp-panel-inspect" aria-labelledby="mcp-inspect" hidden>Connect to an MCP server and list its tools, resources and prompts, with the server name and protocol version.</p><p class="mcp-does" role="tabpanel" id="mcp-panel-lint" aria-labelledby="mcp-lint" hidden>Score an MCP server&#x27;s tool list out of 100 for how well agents can use it, with the token cost per agent turn and each finding&#x27;s tool and fix. Needs no model or API key.</p><p class="mcp-does" role="tabpanel" id="mcp-panel-run_spec" aria-labelledby="mcp-run_spec" hidden>Run a spec YAML contract against the MCP server it names: expected tools, pinned schemas and asserted calls. Returns each check with pass or fail.</p></div>
   </section>
 
   <section class="board" id="leaderboard" aria-labelledby="board-title">
@@ -304,9 +320,9 @@
     </div>
     <div class="heat" role="table" aria-label="Runs passed by server and model">
       <div class="h-row h-cols" role="row"><span role="columnheader">server</span><span role="columnheader"><span class="mn"><span class="mn-a">claude</span><span class="mn-hy">-</span><span class="mn-b">haiku-5.5</span></span></span><span role="columnheader"><span class="mn"><span class="mn-a">gpt</span><span class="mn-hy">-</span><span class="mn-b">5.4-mini</span></span></span><span role="columnheader"><span class="mn"><span class="mn-a">gemini</span><span class="mn-hy">-</span><span class="mn-b">3.7-flash</span></span></span><span role="columnheader"><span class="mn"><span class="mn-a">deepseek</span><span class="mn-hy">-</span><span class="mn-b">v4.1-flash</span></span></span></div>
-      <div class="h-row" role="row"><span role="rowheader">GitHub</span><span role="cell" class="p-full">30/30</span><span role="cell" class="p-high">29/30</span><span role="cell" class="p-full">30/30</span><span role="cell" class="p-high">28/30</span></div>
-      <div class="h-row" role="row"><span role="rowheader">DeepWiki</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span></div>
-      <div class="h-row" role="row"><span role="rowheader">Microsoft Learn</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-mid">12/15</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span></div>
+      <div class="h-row" role="row"><span role="rowheader"><a href="/leaderboard/#github">GitHub</a></span><span role="cell" class="p-full">30/30</span><span role="cell" class="p-high">29/30</span><span role="cell" class="p-full">30/30</span><span role="cell" class="p-high">28/30</span></div>
+      <div class="h-row" role="row"><span role="rowheader"><a href="/leaderboard/#deepwiki">DeepWiki</a></span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span></div>
+      <div class="h-row" role="row"><span role="rowheader"><a href="/leaderboard/#mslearn">Microsoft Learn</a></span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-mid">12/15</span><span role="cell" class="p-full">15/15</span><span role="cell" class="p-full">15/15</span></div>
     </div>
     <a class="btn btn-ghost" href="/leaderboard/">See the leaderboard</a>
   </section>
@@ -314,7 +330,7 @@
   <section class="faq" id="faq" aria-labelledby="faq-title">
     <h2 id="faq-title">Questions</h2>
     <div class="faq-list">
-      <details class="qa"><summary>What is mctop?</summary><p>One free, open source Go binary.</p></details>
+      <details class="qa"><summary>What is mctop?</summary><p>A free, open source tool that shows why AI agents skip or misuse the tools on an MCP server, and how to fix each one.</p></details>
       <details class="qa"><summary>Do I need an API key?</summary><p>Not for lint, clients, or test. eval and fix need a model key: OPENAI_API_KEY and OPENAI_BASE_URL for OpenAI-compatible APIs, or ANTHROPIC_API_KEY for Anthropic.</p></details>
       <details class="qa"><summary>Which models can it test with?</summary><p>Any model behind an OpenAI-compatible API, including OpenRouter, Ollama and llama.cpp, plus Anthropic models. Pass --model more than once to compare them side by side.</p></details>
       <details class="qa"><summary>Does mctop fix change my server?</summary><p>No. It saves a patch file. You apply it to your server&#x27;s code.</p></details>
@@ -334,27 +350,13 @@
 
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-cols">
-      <div class="foot-brand">
-        <p class="foot-word">mctop</p>
-        <p>Lint, test, and eval MCP servers from your shell.</p>
-        <p class="ver">Latest release: <a href="https://github.com/aloki-alok/mctop/releases/tag/v0.22.4">v0.22.4, 12 Dec 2026</a></p>
-        <p class="ver">MIT license</p>
-      </div>
-      <nav aria-label="Product">
-        <p class="f-h">Product</p>
-        <ul><li><a href="/docs/">Docs</a></li><li><a href="/leaderboard/">Leaderboard</a></li><li><a href="/docs/#install">Install</a></li><li><a href="https://github.com/aloki-alok/mctop/blob/main/CHANGELOG.md">Changelog</a></li></ul>
-      </nav>
-      <nav aria-label="Project">
-        <p class="f-h">Project</p>
-        <ul><li><a href="https://github.com/aloki-alok/mctop">Source</a></li><li><a href="https://github.com/aloki-alok/mctop/releases">Releases</a></li><li><a href="https://github.com/aloki-alok/mctop/blob/main/CONTRIBUTING.md">Contribute</a></li><li><a href="https://github.com/aloki-alok/mctop/discussions">Discussions</a></li><li><a href="https://github.com/aloki-alok/mctop/issues">Issues</a></li><li><a href="https://github.com/aloki-alok/mctop/blob/main/SECURITY.md">Security</a></li><li><a href="https://github.com/aloki-alok/mctop/blob/main/LICENSE">License</a></li></ul>
-      </nav>
-      <nav aria-label="Author">
-        <p class="f-h">Made by</p>
-        <ul><li><a href="https://alokranjan.me/" rel="me author">Alok Ranjan</a></li><li><a href="https://x.com/aloki_alok" rel="me">X</a></li><li><a href="https://github.com/aloki-alok" rel="me">GitHub</a></li><li><a href="https://linkedin.com/in/ryulore" rel="me">LinkedIn</a></li></ul>
-      </nav>
-    </div>
+    <p class="foot-line">Find out why agents skip your tools. Then fix it.</p>
+    <nav aria-label="Product"><p class="f-h">Product</p><ul><li><a href="/docs/">Docs</a></li><li><a href="/leaderboard/">Leaderboard</a></li><li><a href="/docs/#install">Install</a></li><li><a href="https://github.com/aloki-alok/mctop/blob/main/CHANGELOG.md">Changelog</a></li></ul></nav>
+    <nav aria-label="Project"><p class="f-h">Project</p><ul><li><a href="https://github.com/aloki-alok/mctop">GitHub</a></li><li><a href="https://github.com/aloki-alok/mctop/blob/main/CONTRIBUTING.md">Contribute</a></li><li><a href="https://github.com/aloki-alok/mctop/discussions">Discussions</a></li><li><a href="https://github.com/aloki-alok/mctop/issues">Issues</a></li><li><a href="https://github.com/aloki-alok/mctop/blob/main/SECURITY.md">Security</a></li></ul></nav>
+    <nav aria-label="Made by"><p class="f-h">Made by</p><ul><li><a href="https://alokranjan.me/" rel="me author">Alok Ranjan</a></li><li><a href="https://x.com/aloki_alok" rel="me">X</a></li><li><a href="https://github.com/aloki-alok" rel="me">GitHub</a></li><li><a href="https://linkedin.com/in/ryulore" rel="me">LinkedIn</a></li></ul></nav>
   </div>
+  <p class="foot-end"><a href="https://github.com/aloki-alok/mctop/releases/tag/v0.22.4">v0.22.4, 12 Dec 2026</a><a href="https://github.com/aloki-alok/mctop/blob/main/LICENSE">MIT license</a></p>
+  <p class="foot-word" aria-hidden="true" data-foot-word>mctop</p>
 </footer>
 <p class="sr-only" aria-live="polite" data-status></p>
 </body>

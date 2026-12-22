@@ -14,6 +14,7 @@ Safari and WebKit stall on `wrangler dev`, because the security policy upgrades 
 ## Check a change
 
 - `uv run --with playwright python -I checks/pages.py http://127.0.0.1:8788 /tmp/shot / /docs/ /leaderboard/ /404.html` takes desktop and phone screenshots, and prints sideways scroll and page errors.
+- `uv run --with playwright python -I checks/home.py http://127.0.0.1:8788` clicks every control on the home page at desktop and phone width. It exits 1 if one does not respond.
 - `uv run --with playwright python -I checks/explore.py http://127.0.0.1:8788/docs/ /tmp/xp` clicks and keys through the Explore demo on the docs page.
 
 ## Where things live
