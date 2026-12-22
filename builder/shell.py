@@ -8,8 +8,6 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = ROOT / 'public'
-LOGO = HERE / 'dots-inline.svg'
-LOGO_GRID = HERE / 'dots-grid-inline.svg'
 REPO = 'https://github.com/aloki-alok/mctop'
 CHANGELOG = f'{REPO}/blob/main/CHANGELOG.md'
 SITE = 'https://mctop.org'
@@ -89,20 +87,15 @@ def install(hero=False):
         for i, (n, c) in enumerate(INSTALLS)
     )
     tablist = f'<div class="inst-tabs" role="tablist" aria-label="Install with">{tabs}</div>'
-    link = (
-        f'<a class="btn btn-ghost inst-star" href="{REPO}">{GH}Star on GitHub</a>'
-        if hero
-        else ''
-    )
     kind = 'install install-hero' if hero else 'install'
     return (
-        f'<div class="{kind} reveal" data-install><div class="inst-bar">{tablist}'
+        f'<div class="{kind}" data-install><div class="inst-bar">{tablist}'
         f'<button class="inst-copy" type="button" data-copy="{first}" aria-label="Copy the install command">'
-        f'<span class="ps">$</span><code data-inst-code>{first}</code>{COPY}</button></div>{link}</div>'
+        f'<span class="ps">$</span><code data-inst-code>{first}</code>{COPY}</button></div></div>'
     )
 
 
-def close(title, art='/img/valley.jpg'):
+def close(title):
     return (
         f'  <section class="close" id="install" aria-labelledby="close-title">\n'
         f'    <div class="close-in">\n'
@@ -119,27 +112,15 @@ def nav(current):
         for label, p in NAV
     )
     items += f'<li class="wide"><a href="{CHANGELOG}">Changelog</a></li>'
-    install_to = '#install' if current == '/' else '/docs/#install'
-    if current == '/':
-        return (
-            '<div class="spine" aria-hidden="true"><span>mctop, one go binary, mit</span></div>\n'
-            '<header class="nav" id="top">\n'
-            '  <div class="nav-in">\n'
-            '    <a class="brand" href="/" aria-label="mctop home">mctop</a>\n'
-            f'    <nav aria-label="Main"><ul class="links">{items}'
-            f'<li><a href="{REPO}">GitHub</a></li></ul></nav>\n'
-            '  </div>\n'
-            '</header>'
-        )
+    items += f'<li><a href="{REPO}">GitHub</a></li>'
     return (
-        f'<header class="nav" id="top">\n'
-        f'  <div class="nav-in">\n'
-        f'    <a class="brand" href="/" aria-label="mctop home">{LOGO.read_text()}</a>\n'
+        '<div class="spine" aria-hidden="true"><span>mctop, one go binary, mit</span></div>\n'
+        '<header class="nav" id="top">\n'
+        '  <div class="nav-in">\n'
+        '    <a class="brand" href="/" aria-label="mctop home">mctop</a>\n'
         f'    <nav aria-label="Main"><ul class="links">{items}</ul></nav>\n'
-        f'    <a class="gh-link" href="{REPO}" aria-label="mctop on GitHub">{GH}</a>\n'
-        f'    <a class="btn btn-ink btn-sm" href="{install_to}">Install</a>\n'
-        f'  </div>\n'
-        f'</header>'
+        '  </div>\n'
+        '</header>'
     )
 
 
@@ -150,7 +131,8 @@ def foot():
   <div class="foot-in">
     <div class="foot-cols">
       <div class="foot-brand">
-        <p>One Go binary that lints, tests, and evals MCP servers from your shell.</p>
+        <p class="foot-word">mctop</p>
+        <p>Lint, test, and eval MCP servers from your shell.</p>
         <p class="ver">Latest release: <a href="{REPO}/releases/tag/{tag}">{tag}, {day.day} {day:%b %Y}</a></p>
         <p class="ver">MIT license</p>
       </div>
@@ -167,7 +149,6 @@ def foot():
         <ul><li><a href="https://alokranjan.me/" rel="me author">Alok Ranjan</a></li><li><a href="https://x.com/aloki_alok" rel="me">X</a></li><li><a href="https://github.com/aloki-alok" rel="me">GitHub</a></li><li><a href="https://linkedin.com/in/ryulore" rel="me">LinkedIn</a></li></ul>
       </nav>
     </div>
-    <div class="foot-mark" aria-hidden="true">{LOGO_GRID.read_text()}</div>
   </div>
 </footer>
 <p class="sr-only" aria-live="polite" data-status></p>"""
@@ -210,7 +191,7 @@ def head(
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 {where}
-<meta name="theme-color" content="#eceef1">
+<meta name="theme-color" content="#fbfaf7">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="mctop">
 <meta property="og:title" content="{esc(og_title or title)}">
@@ -225,7 +206,8 @@ def head(
 <link rel="icon" href="{versioned('/brand/icon.svg')}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{versioned('/brand/icon-180.png')}">
 <link rel="author" href="https://alokranjan.me/">
-<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>{preload}
+<link rel="preload" href="/fonts/HostGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>{preload}
 {links}
 {scripts}{extra}
 </head>
@@ -253,16 +235,6 @@ def write(path, title, desc, main, css=(), js=(), preload_img=None, **kw):
     )
     if path == '/':
         doc = doc.replace('<body>', '<body class="home">', 1)
-        doc = doc.replace(
-            '<meta name="theme-color" content="#eceef1">',
-            '<meta name="theme-color" content="#fbfaf7">',
-            1,
-        )
-        doc = doc.replace(
-            '<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>',
-            '<link rel="preload" href="/fonts/HostGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>',
-            1,
-        )
     dest = (
         OUT / '404.html'
         if path == '/404.html'

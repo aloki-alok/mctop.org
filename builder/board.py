@@ -33,8 +33,19 @@ SERVERS = [
 ]
 
 
-def model_name(ref):
+def model_name(ref: str) -> str:
     return ref.removeprefix('openai:').split('/', 1)[-1]
+
+
+def model_label(ref: str) -> str:
+    name = model_name(ref)
+    vendor, sep, rest = name.partition('-')
+    if not sep:
+        return esc(name)
+    return (
+        f'<span class="mn"><span class="mn-a">{esc(vendor)}</span>'
+        f'<span class="mn-hy">-</span><span class="mn-b">{esc(rest)}</span></span>'
+    )
 
 
 def load():
@@ -71,9 +82,9 @@ def level(passes, runs):
     return 'p-low'
 
 
-def heat(results, link_rows=False):
+def heat(results: list[tuple], link_rows: bool = False) -> str:
     ms = models(results)
-    cols = ''.join(f'<span role="columnheader">{esc(model_name(m))}</span>' for m in ms)
+    cols = ''.join(f'<span role="columnheader">{model_label(m)}</span>' for m in ms)
     rows = []
     for key, name, _, _, r in results:
         label = f'<a href="#{key}">{esc(name)}</a>' if link_rows else esc(name)
@@ -92,9 +103,9 @@ def heat(results, link_rows=False):
     )
 
 
-def task_table(key, r, ms):
+def task_table(key: str, r: dict, ms: list[str]) -> str:
     by = {(s['task'], s['model']): s for s in r['stats']}
-    head = ''.join(f'<th scope="col">{esc(model_name(m))}</th>' for m in ms)
+    head = ''.join(f'<th scope="col">{model_label(m)}</th>' for m in ms)
     body = []
     for task in dict.fromkeys(s['task'] for s in r['stats']):
         cells = []
@@ -114,7 +125,7 @@ def task_table(key, r, ms):
     )
 
 
-def failures(r):
+def failures(r: dict) -> str:
     groups = {}
     for f in r['failures']:
         groups.setdefault((f['task'], f['model'], f['kind']), []).append(f)
@@ -124,10 +135,10 @@ def failures(r):
     for (task, model, kind), fs in sorted(groups.items()):
         times = f' x{len(fs)}' if len(fs) > 1 else ''
         lines.append(
-            f'<span class="ln"><span class="o-bad">FAIL</span> {esc(task)}  <span class="o-dim">{esc(model_name(model))}</span>  {esc(kind)}{times}</span>'
+            f'<span class="ln"><span class="o-bad">FAIL</span> {esc(task)}  <span class="o-dim">{esc(model_name(model))}</span>  <span class="fail-kind">{esc(kind)}{times}</span></span>\n'
             f'<span class="ln">     {esc(fs[0]["detail"][:220])}</span>'
         )
-    return f'<pre class="out fails" aria-label="Failed runs">{"".join(lines)}</pre>'
+    return f'<pre class="out fails" aria-label="Failed runs">{"\n".join(lines)}</pre>'
 
 
 def server(key, name, url, scope, r, ms):
@@ -135,7 +146,7 @@ def server(key, name, url, scope, r, ms):
     n = sum(s['runs'] for s in r['stats'])
     return f'''  <section class="srv" id="{key}" aria-labelledby="{key}-title">
     <div class="srv-copy">
-      <h2 id="{key}-title" class="reveal">{esc(name)}</h2>
+      <h2 id="{key}-title">{esc(name)}</h2>
       <p>Tasks: {esc(scope)}. {p} of {n} runs passed.</p>
       <a class="text-link" href="{url}">About this server</a>
     </div>
@@ -153,16 +164,16 @@ def page(close):
     runs = first['stats'][0]['runs']
     spent = sum(totals(r['stats'], m)[2] for *_, r in results for m in ms)
     rerun = (
-        '<span class="ln"><span class="o-dim">$</span> git clone https://github.com/aloki-alok/mctop &amp;&amp; cd mctop</span>'
+        '<span class="ln"><span class="o-dim">$</span> git clone https://github.com/aloki-alok/mctop &amp;&amp; cd mctop</span>\n'
         '<span class="ln"><span class="o-dim">$</span> OPENROUTER_API_KEY=... ./leaderboard/run.sh</span>'
     )
     return f'''  <section class="phero board-hero" aria-labelledby="hero-title">
-    <h1 id="hero-title" class="reveal">How well do MCP servers work for agents?</h1>
-    <p class="lede reveal">Two measures for well-known servers: how often a real agent finishes the job, and how the tool list scores on lint. Every number comes from a run you can repeat.</p>
+    <h1 id="hero-title">How well do MCP servers work for agents?</h1>
+    <p class="lede">Agent pass rates and lint scores from saved runs.</p>
   </section>
 
   <section class="phero board-hero board-agents" id="agents" aria-labelledby="agents-title">
-    <h2 id="agents-title" class="reveal">Can an agent finish the job?</h2>
+    <h2 id="agents-title">Can an agent finish the job?</h2>
 {heat(results, link_rows=True)}
     <p class="heat-note">A run passes only when the agent calls the right tools and gives the right answer. For a write, mctop then reads GitHub to check the change happened. {runs} runs per task and model, ${spent:.2f} in model cost.</p>
   </section>
@@ -173,11 +184,10 @@ def page(close):
 
   <section class="rerun" aria-labelledby="rerun-title">
     <div class="sec-head">
-      <h2 id="rerun-title" class="reveal">Rerun it yourself.</h2>
-      <p>Lint needs no key: run <code>mctop lint &lt;url&gt;</code> on any server above. The agent runs use <code>mctop eval</code> on each server's task file through OpenRouter, and stop once they have spent $25.</p>
+      <h2 id="rerun-title">Rerun it yourself.</h2>
+      <p><code>mctop lint</code> needs no key. Agent runs use <code>mctop eval</code> through OpenRouter and stop at $25.</p>
     </div>
-    <div class="frame page-frame drift">
-      <img class="frame-art" src="/img/night.jpg" alt="" width="1536" height="1024" loading="lazy">
+    <div class="panel">
       <pre class="term">{rerun}</pre>
     </div>
     <p class="rerun-note">The GitHub tasks need <code>gh</code> logged in, and they write to <a href="https://github.com/aloki-alok/mctop-leaderboard-sandbox">a sandbox repo</a>. Point them at your own copy first. Task files, results and the script live in <a href="{LB_TREE.replace('/blob/', '/tree/')}">leaderboard/</a>.</p>
@@ -192,7 +202,7 @@ def ran_on():
         day = days[0]
         y, m, d = day.split('-')
         months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
-        return f'Agent runs on {int(d)} {months[int(m) - 1]} {y}. A run passes only when the agent calls the right tools and gives the right answer.'
+        return f'Agent runs on {int(d)} {months[int(m) - 1]} {y}.'
     return 'Agent run dates are in the leaderboard results. A run passes only when the agent calls the right tools and gives the right answer.'
 
 

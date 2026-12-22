@@ -20,11 +20,11 @@ LICENSE = f'{shell.REPO}/blob/main/LICENSE'
 FAQ = [
     (
         'What is mctop?',
-        'mctop is one free, open source Go binary. It lints an MCP server with no API key, checks clients and sign-in, tests the contract in CI, and evals how often a model picks the right tool.',
+        'One free, open source Go binary.',
     ),
     (
         'Do I need an API key?',
-        'Not for lint, clients or test. eval and fix call a model. Point them at OpenAI, OpenRouter, a local model on Ollama or llama.cpp, or anything else with an OpenAI-compatible API, using OPENAI_API_KEY and OPENAI_BASE_URL. Anthropic models use ANTHROPIC_API_KEY.',
+        'Not for lint, clients, or test. eval and fix need a model key: OPENAI_API_KEY and OPENAI_BASE_URL for OpenAI-compatible APIs, or ANTHROPIC_API_KEY for Anthropic.',
     ),
     (
         'Which models can it test with?',
@@ -32,7 +32,7 @@ FAQ = [
     ),
     (
         'Does mctop fix change my server?',
-        "No. fix measures the rewrite against the original and keeps it only when the after range is wholly above the before range. It saves the patch to a file, and you apply it to your server's code.",
+        "No. It saves a patch file. You apply it to your server's code.",
     ),
     (
         'Where does it run?',
@@ -42,7 +42,7 @@ FAQ = [
         'What can it not do yet?',
         'fix refuses tasks that use expect.check. Most clients publish no limits, so clients reports unknown for them, and unknown is never a pass.',
     ),
-    ('Is it free?', 'Yes. mctop is open source under the MIT license.'),
+    ('Is it free?', 'Yes. MIT license.'),
 ]
 
 
@@ -167,6 +167,7 @@ def faq_html():
 
 def home():
     tabs, panels = parts.demo()
+    seen_tabs, seen_panels = parts.seen()
     main = (
         (HERE / 'home.html')
         .read_text()
@@ -174,14 +175,17 @@ def home():
         .replace('%DOCK%', parts.dock())
         .replace('%DEMO_TABS%', tabs)
         .replace('%DEMO_PANELS%', panels)
-        .replace('%PROOF%', parts.proof())
+        .replace('%SEEN_TABS%', seen_tabs)
+        .replace('%SEEN_PANELS%', seen_panels)
+        .replace('%PROOF%', parts.findings_board())
         .replace('%JOBS%', parts.jobs())
         .replace('%COMPARE%', parts.compare())
+        .replace('%MCP%', parts.mcp())
         .replace('%BOARD_DATE%', board.ran_on())
         .replace('%HEAT%', board.home_heat())
         .replace('%FAQ%', faq_html())
         + '\n'
-        + shell.close('Start with lint. It needs no API key.')
+        + shell.close('Install mctop.')
     )
     return shell.write(
         '/',
@@ -308,7 +312,6 @@ built = [
         'The page you are looking for does not exist.',
         pages.not_found(),
         css=['docs.css'],
-        preload_img='/img/fix.jpg',
     ),
     write_text(lintboard.JSON_PATH.lstrip('/'), lintboard.json_export()),
     write_text('llms.txt', llms()),

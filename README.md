@@ -25,13 +25,14 @@ Safari and WebKit stall on `wrangler dev`, because the security policy upgrades 
 | `data/runs/` | Real mctop output shown on the docs page |
 | `data/servers/` | Lint and client results for the public servers. Rerun with `python3 data/servers/collect.py` |
 | `public/assets/` | Stylesheets and scripts, written by hand |
-| `public/img/` | Riso pictures, each in a full and an 800-wide version |
+| `public/img/` | Older pictures kept for history. Pages no longer frame content in them. |
 
-`builder/share_images.py` renders the link preview images in `public/brand/`. `builder/wordmark.py builder` redraws the dot wordmark.
+`builder/share_images.py` renders the link preview images in `public/brand/`.
 
 ## Design rules
 
-- Cool grey paper (#eceef1, #f7f8fa), cobalt ink (#1d3f7c) and one orange accent (#df6a22). Orange text is #a8470f. Code sits on one night surface (#0f1a33).
-- Host Grotesk for the home page, Instrument Sans for docs and leaderboard text, Instrument Serif for docs and leaderboard headlines, JetBrains Mono for code, labels, and numbers.
+- Warm paper (#fbfaf7), near-black ink (#111114), electric ultramarine (#1f34e0) for the left spine and accents, and butter yellow (#f6d64a) for highlights and the copy pill. Medium findings use #e8653a.
+- Host Grotesk for text and headlines on every page. JetBrains Mono for code, labels, and numbers.
+- Every route shares one shell: text `mctop` brand, ultramarine spine, light footer, crisp ink borders, and no grain.
 - Numbers on the site come from real runs saved in `data/`. No "recorded on" footnotes.
 - No inline `style=` attributes and no inline scripts: the security policy blocks them.

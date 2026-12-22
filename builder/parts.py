@@ -1,8 +1,9 @@
 import json
 import pathlib
-import re
+from collections import Counter
 
 from docs import out
+from lintboard import NAMES, score_level
 from shell import esc
 
 RUNS = pathlib.Path(__file__).resolve().parent.parent / 'data'
@@ -14,58 +15,57 @@ DEMOS = [
         'lint',
         'mctop lint https://mcp.svelte.dev/mcp',
         'lint-svelte.txt',
-        'No API key. Scores names, descriptions, schemas, and the tokens each tool costs on every turn.',
+        'Scores names, descriptions, schemas, and token cost.',
     ),
     (
         'clients',
         'clients',
         'mctop clients https://learn.microsoft.com/api/mcp',
         'clients-mslearn.txt',
-        'Checks the server against the limits each client publishes. Unknown is never a pass.',
+        'Unknown is never a pass.',
     ),
     (
         'auth',
         'auth',
         'mctop auth https://api.githubcopilot.com/mcp/',
         'auth-github.txt',
-        'Reads sign-in metadata the way a client does. It never registers a client or signs in.',
+        'Reads sign-in metadata. Does not sign in.',
     ),
     (
         'test',
         'test',
         'mctop test time.yaml',
         'test-time.txt',
-        'A YAML contract. Exit 0 on pass, 1 on fail, so a renamed tool fails the build.',
+        'Exit 0 on pass, 1 on fail.',
     ),
     (
         'eval',
         'eval',
         'mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini',
         'eval-svelte.txt',
-        'Runs a real model several times per task and reports the pass rate with a 95% range. Needs a model key.',
+        'Needs a model key.',
     ),
     (
         'fix',
         'fix',
         'mctop fix svelte.yaml --model openai:openai/gpt-5.4-mini --runs 20',
         'fix-svelte.txt',
-        'Proposes a rewrite, reruns the tasks, and keeps the patch only when the after range sits above the before range.',
+        'Keeps the patch only when the after range sits above the before range.',
     ),
 ]
 
+SEEN = [
+    ('svelte', 'Svelte'),
+    ('huggingface', 'Hugging Face'),
+    ('astro', 'Astro Docs'),
+    ('gitmcp-mctop', 'GitMCP'),
+    ('cloudflare-docs', 'Cloudflare Docs'),
+]
 
-def clip(name, keep):
+
+def run_text(name):
     lines = (RUNS / 'runs' / name).read_text().rstrip('\n').split('\n')
-    if name == 'eval-svelte.txt':
-        start = next(i for i, line in enumerate(lines) if line.startswith('task '))
-        lines = lines[start:]
-    if name == 'fix-svelte.txt':
-        start = next(i for i, line in enumerate(lines) if line.startswith('before '))
-        lines = lines[start:]
-    lines = [re.sub(r' {2,}', '  ', line).rstrip() for line in lines]
-    if len(lines) <= keep:
-        return '\n'.join(lines)
-    return '\n'.join(lines[:keep] + ['...'])
+    return '\n'.join(line.rstrip() for line in lines)
 
 
 CARD_BREAK = {
@@ -101,13 +101,17 @@ def cards():
         )
         n = len(findings)
         articles.append(
-            f'<article class="card{" open" if open_ else ""}" data-card="{i}" tabindex="0" '
-            f'aria-expanded="{str(open_).lower()}">'
-            f'<div class="top"><span class="num">0{i + 1} / 04</span><span class="plus" aria-hidden="true">+</span></div>'
-            f'<h2><span>{esc(left)}</span><span>{esc(right)}</span></h2>'
-            f'<div class="tok"><b>{lint["tool_tokens"][name]:,}</b><span>tokens/turn</span></div>'
-            f'<div class="dots" aria-hidden="true">{dots}</div>'
-            f'<div class="fx"><h3>{n} finding{"s" if n != 1 else ""}</h3>{items}</div>'
+            f'<article class="card{" open" if open_ else ""}">'
+            f'<button type="button" class="card-hit" data-card="{i}" id="card-{i}" '
+            f'aria-expanded="{str(open_).lower()}" aria-controls="fx-{i}">'
+            f'<span class="top"><span class="num">0{i + 1} / 04</span>'
+            f'<span class="plus" aria-hidden="true">+</span></span>'
+            f'<span class="name"><span>{esc(left)}</span><span>{esc(right)}</span></span>'
+            f'<span class="tok"><b>{lint["tool_tokens"][name]:,}</b><span>tokens/turn</span></span>'
+            f'<span class="dots" aria-hidden="true">{dots}</span>'
+            f'</button>'
+            f'<div class="fx" id="fx-{i}" role="region" aria-labelledby="card-{i}">'
+            f'<h3>{n} finding{"s" if n != 1 else ""}</h3>{items}</div>'
             f'</article>'
         )
     return '\n        '.join(articles)
@@ -145,7 +149,7 @@ def demo():
             f'<button type="button" role="tab" id="demo-{key}" aria-controls="panel-{key}" '
             f'aria-selected="{str(on).lower()}" tabindex="{0 if on else -1}" data-demo="{key}">{label}</button>'
         )
-        body = clip(src, 16 if key != 'fix' else 22)
+        body = run_text(src)
         panels.append(
             f'<div class="demo-panel{" is-on" if on else ""}" role="tabpanel" id="panel-{key}" '
             f'aria-labelledby="demo-{key}" data-panel="{key}"{"" if on else " hidden"}>'
@@ -156,23 +160,44 @@ def demo():
     return '\n        '.join(tabs), '\n        '.join(panels)
 
 
-def proof():
+def lint_rows():
     urls = json.loads((SERVERS / 'urls.json').read_text())
+    rows = []
+    for key, name in NAMES.items():
+        lint = json.loads((SERVERS / f'{key}-lint.json').read_text())
+        text = (SERVERS / f'{key}-lint.txt').read_text()
+        title = text.split('\n', 1)[0]
+        rows.append(
+            {
+                'key': key,
+                'name': name,
+                'url': urls[key],
+                'score': lint['score'],
+                'tokens': lint['tokens'],
+                'findings': lint['findings'],
+                'title': title,
+                'tools': len(lint.get('tool_tokens') or {}),
+            }
+        )
+    return rows
+
+
+def proof():
+    rows = lint_rows()
     no_schema_servers = 0
     no_schema_tools = 0
     heavy_servers = 0
     heavy_tools = 0
-    for key in urls:
-        findings = json.loads((SERVERS / f'{key}-lint.json').read_text())['findings']
-        schema = [f for f in findings if f['rule'] == 'no-output-schema']
-        heavy = [f for f in findings if f['rule'] == 'heavy-tool']
+    for row in rows:
+        schema = [f for f in row['findings'] if f['rule'] == 'no-output-schema']
+        heavy = [f for f in row['findings'] if f['rule'] == 'heavy-tool']
         if schema:
             no_schema_servers += 1
             no_schema_tools += len(schema)
         if heavy:
             heavy_servers += 1
             heavy_tools += len(heavy)
-    n = len(urls)
+    n = len(rows)
     return (
         f'{no_schema_servers} of {n} servers have at least one tool with no outputSchema, '
         f'{no_schema_tools} tools in total. {heavy_servers} servers have a tool that costs '
@@ -180,37 +205,154 @@ def proof():
     )
 
 
+def findings_board():
+    rows = sorted(lint_rows(), key=lambda r: (-int(r['score']), r['name']))
+    tiles = ''.join(
+        f'<a class="score-tile {score_level(r["score"])}" href="/leaderboard/#ls-{r["key"]}">'
+        f'<b>{r["score"]}</b><span>{esc(r["name"])}</span>'
+        f'<i>{len(r["findings"])} finding{"s" if len(r["findings"]) != 1 else ""}</i></a>'
+        for r in rows
+    )
+    rules = Counter(f['rule'] for r in rows for f in r['findings'])
+    bars = ''.join(
+        f'<li><span class="rb-name">{esc(rule)}</span>'
+        f'<span class="rb-n">{n} tools</span></li>'
+        for rule, n in rules.most_common(5)
+    )
+    return (
+        f'    <p>{proof()}</p>\n'
+        f'    <div class="score-grid">{tiles}</div>\n'
+        f'    <ol class="rule-bars">{bars}</ol>\n'
+        f'    <p class="src">From the lint runs saved in this site\'s <code>data/servers</code> files, '
+        f'committed 12 Dec 2026. <a href="/leaderboard/#lint-scores">Open the scores</a>.</p>'
+    )
+
+
+def seen():
+    rows = {r['key']: r for r in lint_rows()}
+    tabs = []
+    panels = []
+    for i, (key, label) in enumerate(SEEN):
+        row = rows[key]
+        on = i == 0
+        tabs.append(
+            f'<button type="button" role="tab" id="seen-{key}" aria-controls="seen-panel-{key}" '
+            f'aria-selected="{str(on).lower()}" tabindex="{0 if on else -1}" data-seen="{key}">{esc(label)}</button>'
+        )
+        findings = ''.join(
+            f'<li><span class="sev {esc(f["severity"])}">{esc(f["severity"])}</span>'
+            f'<b>{esc(f["rule"])}</b>'
+            f'<span>{esc(f.get("tool") or "server")}: {esc(f["message"])}</span></li>'
+            for f in row['findings'][:6]
+        )
+        extra = len(row['findings']) - 6
+        more = f'<p class="s-more">{extra} more in the saved lint output.</p>' if extra > 0 else ''
+        host = row['url'].removeprefix('https://').rstrip('/')
+        panels.append(
+            f'<div class="seen-panel{" is-on" if on else ""}" role="tabpanel" id="seen-panel-{key}" '
+            f'aria-labelledby="seen-{key}" data-seen-panel="{key}"{"" if on else " hidden"}>'
+            f'<div class="seen-term">'
+            f'<p class="s-top"><span>{esc(row["title"])}</span><span>{esc(host)}</span></p>'
+            f'<p class="s-score"><b class="{score_level(row["score"])}">{row["score"]}</b>'
+            f'<span>/100 · {row["tools"]} tool{"s" if row["tools"] != 1 else ""} · '
+            f'about {row["tokens"]:,} tokens per agent turn</span></p>'
+            f'<ul class="s-list">{findings}</ul>{more}'
+            f'</div></div>'
+        )
+    return '\n        '.join(tabs), '\n        '.join(panels)
+
+
+def explore_panel():
+    lines = (RUNS / 'runs' / 'ls-time.txt').read_text().rstrip('\n').split('\n')
+    tools = [line.strip() for line in lines if line.startswith('  ') and not line.startswith('tools')]
+    items = ''.join(
+        f'<li{" class=is-sel" if i == 0 else ""}><i class="mod"></i><span>{esc(t.split()[0])}</span></li>'
+        for i, t in enumerate(tools)
+    )
+    first = tools[0].split(None, 1)
+    return (
+        '<div class="tui job-tui">'
+        '<div class="tui-top"><span class="tui-app">mctop</span>'
+        '<span class="tui-url">uvx mcp-server-time</span></div>'
+        '<div class="tui-body">'
+        f'<div class="tui-tools"><p class="t-head">tools {len(tools)}</p><ul>{items}</ul></div>'
+        f'<div class="tui-main"><p class="xp-name">{esc(first[0])}</p>'
+        f'<p class="xp-desc">{esc(first[1] if len(first) > 1 else "")}</p>'
+        '<p class="t-line t-ok">connected · enter to call</p></div>'
+        '</div></div>'
+    )
+
+
+def lint_panel():
+    return '<p><a href="#demo">Saved lint run</a></p>'
+
+
+def fix_panel():
+    return (
+        '<div class="job-panel">'
+        '<p class="fix-row"><span>before</span><b>1/20</b><span>5% · 95% range 1-24%</span></p>'
+        '<p class="fix-row is-after"><span>after</span><b>20/20</b><span>100% · 95% range 84-100%</span></p>'
+        '<p class="t-line t-ok">accepted: saved to svelte-patch.json. The server is unchanged.</p>'
+        '</div>'
+    )
+
+
+def test_eval_panel():
+    test = run_text('test-time.txt')
+    eval_lines = [
+        line
+        for line in run_text('eval-svelte.txt').split('\n')
+        if line.startswith(('playground-share', 'autofix-check'))
+        and 'openai:' in line
+        and 'run ' not in line
+    ]
+    summary = []
+    for line in eval_lines:
+        parts = line.split()
+        summary.append(f'{parts[0]}  {parts[2]}  {parts[3]}  95% range {parts[4]}')
+    return (
+        '<div class="job-split">'
+        f'{out("$ mctop test time.yaml" + chr(10) + test, "Test output")}'
+        f'{out("$ mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini" + chr(10) + chr(10).join(summary), "Eval summary")}'
+        '</div>'
+    )
+
+
 JOBS = [
+    (
+        'mctop <url>',
+        'Open any server and try its tools.',
+        'Opens the TUI.',
+        '/docs/#explore',
+        explore_panel,
+    ),
     (
         'mctop lint',
         'See the tool list the way an agent reads it.',
-        'lint scores the server out of 100 and names a fix for each finding. The Svelte server scores 87/100, and svelte-autofixer costs about 1513 tokens on every turn.',
+        'Scores the tool list out of 100 and names a fix for each finding.',
         '/docs/#lint',
+        lint_panel,
     ),
     (
-        'mctop clients and mctop auth',
-        'Find the client that will cut the server short.',
-        'Microsoft Learn sends 1545 characters of instructions. Codex and ChatGPT read the first 512. auth checks whether a new client can register, including claude.ai.',
-        '/docs/#clients',
+        'mctop fix',
+        'Rewrite the description, then prove it worked.',
+        'On the saved Svelte run, gpt-5.4-mini called list-sections instead of svelte-autofixer. fix took that task from 1/20 to 20/20 and saved svelte-patch.json.',
+        '/docs/#fix',
+        fix_panel,
     ),
     (
-        'mctop test',
-        'Fail the build when the contract drifts.',
-        'Write the tools a server must have and how its calls must behave. test exits 0 on pass and 1 on fail.',
+        'mctop test and mctop eval',
+        'Fail the build, then measure the miss.',
+        'test fails the build. eval reports the pass rate.',
         '/docs/#test',
-    ),
-    (
-        'mctop eval and mctop fix',
-        'Measure the miss, then keep a rewrite only if it wins.',
-        'On the saved Svelte run, gpt-5.4-mini called list-sections instead of svelte-autofixer on 5 of 5 tries. fix took that task from 1/20 to 20/20 and saved svelte-patch.json. The server itself is unchanged.',
-        '/docs/#eval',
+        test_eval_panel,
     ),
 ]
 
 
 def jobs():
     rows = []
-    for i, (cmd, title, copy, href) in enumerate(JOBS):
+    for i, (cmd, title, copy, href, panel) in enumerate(JOBS):
         flip = ' job-flip' if i % 2 else ''
         rows.append(
             f'    <article class="job{flip}">\n'
@@ -219,9 +361,21 @@ def jobs():
             f'        <h3>{esc(title)}</h3>\n'
             f'        <p>{esc(copy)} <a href="{href}">Docs</a>.</p>\n'
             f'      </div>\n'
+            f'      <div class="job-visual">{panel()}</div>\n'
             f'    </article>'
         )
     return '\n'.join(rows)
+
+
+def mcp():
+    lines = (RUNS / 'runs' / 'ls-mctop-mcp.txt').read_text().split('\n')
+    tools = [x.split()[0] for x in lines if x.startswith('  ')]
+    chips = ''.join(f'<li>{esc(name)}</li>' for name in tools)
+    body = '$ claude mcp add mctop -- mctop mcp\n\ntools  ' + '  '.join(tools)
+    return (
+        '    <ul class="mcp-tools">' + chips + '</ul>\n'
+        f'    {out(body, "mctop mcp tools")}'
+    )
 
 
 COMPARE = [

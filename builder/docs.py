@@ -16,14 +16,14 @@ TONES = [
     (re.compile(r'^(\s*)(FAIL)(\s)'), r'\1<span class="o-bad">\2</span>\3'),
     (re.compile(r'^(\s*)(PASS)(\s)'), r'\1<span class="o-ok">\2</span>\3'),
     (re.compile(r'^(accepted)(:)'), r'<span class="o-ok">\1</span>\2'),
-    (re.compile(r'^(\s+)(fix: .*)$'), r'\1<span class="o-dim">\2</span>'),
+    (re.compile(r'^(\s+)(fix: .*)$'), r'  <span class="o-dim">\2</span>'),
     (re.compile(r'^(\$ )(.*)$'), r'<span class="o-dim">\1</span><b>\2</b>'),
     (re.compile(r'^(#.*)$'), r'<span class="o-dim">\1</span>'),
     (re.compile(r'^(\s*-?\s*)([a-z_]+)(:)'), r'\1<span class="o-key">\2</span>\3'),
 ]
 
 
-def tone(line):
+def tone(line: str) -> str:
     line = html.escape(line, quote=False)
     for pattern, repl in TONES:
         line, n = pattern.subn(repl, line)
@@ -32,9 +32,15 @@ def tone(line):
     return line
 
 
-def out(text, label=None):
-    lines = ''.join(
-        f'<span class="ln">{tone(x)}</span>' for x in text.strip('\n').split('\n')
+def tidy(line: str) -> str:
+    if re.match(r'\s+(low|medium|high)\s', line) or re.match(r'\s+fix:', line):
+        return re.sub(r' {3,}', '  ', line)
+    return line
+
+
+def out(text: str, label: str | None = None) -> str:
+    lines = '\n'.join(
+        f'<span class="ln">{tone(tidy(x))}</span>' for x in text.strip('\n').split('\n')
     )
     aria = f' aria-label="{esc(label)}"' if label else ''
     return f'<pre class="out"{aria}>{lines}</pre>'
@@ -86,32 +92,23 @@ def lint_out():
 
 
 def clients_out():
-    lines = (RUNS / 'clients-mslearn.txt').read_text().split('\n')
-    return '$ mctop clients https://learn.microsoft.com/api/mcp\n' + '\n'.join(
-        lines[0:5] + ['  ...'] + lines[8:14] + ['  ...']
+    return (
+        '$ mctop clients https://learn.microsoft.com/api/mcp\n'
+        + (RUNS / 'clients-mslearn.txt').read_text().rstrip('\n')
     )
 
 
 def auth_out():
-    lines = (RUNS / 'auth-github.txt').read_text().rstrip('\n').split('\n')
-    keep = [x for i, x in enumerate(lines) if i < 3 or ' fail ' in x or (i and ' fail ' in lines[i - 1])]
-    return '$ mctop auth https://api.githubcopilot.com/mcp/\n' + '\n'.join(keep[:3] + ['  ...'] + keep[3:])
+    return (
+        '$ mctop auth https://api.githubcopilot.com/mcp/\n'
+        + (RUNS / 'auth-github.txt').read_text().rstrip('\n')
+    )
 
 
 def eval_out():
-    lines = (RUNS / 'eval-svelte.txt').read_text().split('\n')
-    table = [
-        x
-        for x in lines
-        if x.startswith(('task ', 'playground-share  openai', 'autofix-check  openai'))
-        and 'run ' not in x
-    ]
-    fails = [x for x in lines if x.strip().startswith('FAIL')]
     return (
         '$ mctop eval svelte.yaml --model openai:openai/gpt-5.4-mini\n'
-        + '\n'.join(table)
-        + '\n'
-        + '\n'.join([fails[0], fails[2], '  ...'])
+        + (RUNS / 'eval-svelte.txt').read_text().rstrip('\n')
     )
 
 
@@ -210,7 +207,7 @@ def install_section():
         'install',
         None,
         'Install it in one line.',
-        'One static binary for macOS and Linux, on Intel and ARM. Windows builds are on '
+        'macOS and Linux, Intel and ARM. Windows builds are on '
         f'<a href="{REPO}/releases/latest">the releases page</a>.',
         install(),
         facts(
@@ -230,8 +227,7 @@ def lint_section():
         'lint',
         'mctop lint &lt;target&gt;',
         'Score the tools the way an agent reads them.',
-        'lint reads the tool list and scores it out of 100. Each finding names its tool and a fix. '
-        'It needs no model and no API key.',
+        'Scores the tool list out of 100. Each finding names a fix. No API key.',
         out(lint_out(), 'Lint output'),
         facts(
             [
@@ -254,8 +250,7 @@ def clients_section():
         'clients',
         'mctop clients &lt;target&gt;',
         'See which clients will cut it short.',
-        'Each MCP client has its own limits on tool counts, names, descriptions, instructions and transports. '
-        'clients checks a server against the limits each client publishes.',
+        'Checks a server against the limits each client publishes.',
         out(clients_out(), 'Clients output'),
         terms(
             [
@@ -281,9 +276,7 @@ def auth_section():
         'auth',
         'mctop auth &lt;url&gt;',
         'See whether clients can sign in.',
-        'auth reads a server\'s sign-in metadata the way a client does: '
-        'registration, PKCE, HTTPS, refresh tokens and the issuer check. '
-        'It ends with whether claude.ai can sign in on its own. It never registers a client or signs in.',
+        'Reads sign-in metadata. Does not register a client or sign in.',
         out(auth_out(), 'Auth output'),
         terms(
             [
@@ -300,8 +293,7 @@ def eval_section():
         'eval',
         'mctop eval &lt;tasks.yaml&gt;',
         'Measure how often an agent gets it right.',
-        'Write tasks in plain language and say what success looks like. eval runs a real model against your server '
-        'several times per task, and reports the pass rate with a 95% range.',
+        'Runs a model several times per task and reports the pass rate with a 95% range.',
         out(TASKS_YAML, 'Tasks file'),
         out(eval_out(), 'Eval output'),
         facts(
@@ -322,8 +314,7 @@ def fix_section():
         'fix',
         'mctop fix &lt;tasks.yaml&gt;',
         'Rewrite the descriptions agents trip on.',
-        'fix proposes new tool names and descriptions from the failures, reruns the same tasks with them, '
-        'and keeps the change only when the pass rate rises clear of the run-to-run spread.',
+        'Rewrites descriptions, reruns the tasks, and keeps the change only when the pass rate rises.',
         out(fix_out(), 'Fix output'),
         facts(
             [
@@ -340,8 +331,7 @@ def test_section():
         'test',
         'mctop test &lt;spec.yaml&gt;',
         'Fail the build when the server drifts.',
-        'Write down the tools a server must have and how its calls must behave. '
-        'test exits 0 on pass and 1 on fail, so a renamed tool fails the build instead of an agent.',
+        'Exits 0 on pass and 1 on fail.',
         spec_and_run(),
         terms(
             [
@@ -379,9 +369,8 @@ def explore_section():
         'explore',
         'mctop &lt;target&gt;',
         'Open any server and try its tools.',
-        "Browse a server's tools, resources and prompts, fill in a tool's arguments, run it, "
-        'and read the result as fields and tables. Try it here: pick a tool and call it.',
-        frame('/img/lint.jpg', explorer(), 'frame-xp').strip(),
+        'Pick a tool and call it.',
+        frame(explorer(), 'frame-xp').strip(),
         keys_inline(),
     )
 
@@ -409,8 +398,7 @@ def agents_section():
         'agents',
         'mctop mcp',
         'Let your agent run the checks.',
-        'mctop mcp serves its checks as MCP tools, so a coding agent can inspect, lint, call, test, '
-        'eval and fix the server it is building.',
+        'Serves the checks as MCP tools.',
         out(agents_out(), 'Adding mctop to Claude Code'),
         facts(
             [
@@ -449,8 +437,7 @@ BUILDERS = [
 def docs(close):
     hero = (
         '  <section class="phero docs-hero" aria-labelledby="hero-title">\n'
-        '    <h1 id="hero-title" class="reveal">Every mctop command, with real output.</h1>\n'
-        '    <p class="lede reveal">Install it, then lint, check, measure, fix and test any MCP server from your shell.</p>\n'
+        '    <h1 id="hero-title">Every mctop command, with real output.</h1>\n'
         '  </section>'
     )
     body = '\n'.join(build() for build in BUILDERS)
