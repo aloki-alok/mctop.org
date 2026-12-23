@@ -1,4 +1,4 @@
-import { command, copy, h, plural, shell } from "./dom.js";
+import { command, copy, fill, h, plural, shell } from "./dom.js";
 import { bare, day, keyed } from "./history.js";
 import { cost, groupByRule, pathTo100, questionOf, QUESTIONS, RANK, RULES, scoreOf, todo } from "./rules.js";
 import { tablist } from "./tabs.js";
@@ -165,6 +165,6 @@ export function report(run) {
   view.number.removeAttribute("aria-hidden");
   view.side.classList.add("is-in");
   view.below.classList.add("is-in");
-  view.side.replaceChildren(...side(run, name, steps));
-  view.below.replaceChildren(...[command(`mctop lint ${shell(url)}`), standing(name, data.report.score, run.scan), path(data, steps, openTool), questions(name, data, openTool), look].filter(Boolean));
+  fill(view.side, side(run, name, steps));
+  fill(view.below, command(`mctop lint ${shell(url)}`), standing(name, data.report.score, run.scan), path(data, steps, openTool), questions(name, data, openTool), look);
 }
