@@ -257,8 +257,11 @@ def picky_server(ctx, name):
     check('a server that forbids only browsers is scored, with no sign-in', page.locator('.sc-login').is_hidden())
 
 
+RELAY_ANSWERS = (('refuses the address', 400, {'x-mctop-refused': '1'}), ('refuses a redirect', 502, {'x-mctop-refused': '1'}), ('gets a server error', 503, {}), ('is rate limited', 429, {}))
+
+
 def relay_is_no_use(ctx, name):
-    for status, headers in ((400, {'x-mctop-refused': '1'}), (502, {'x-mctop-refused': '1'}), (503, {}), (429, {})):
+    for what, status, headers in RELAY_ANSWERS:
         ctx.unroute_all()
         fake = Provider(ctx, login=None)
         fake.open, fake.check_fails, fake.refuses = True, True, (status, headers)
@@ -266,18 +269,22 @@ def relay_is_no_use(ctx, name):
         page.set_default_timeout(12000)
         page.goto(f'{base}/score/?url={SERVER}')
         page.wait_for_selector('.sc-say')
-        check(f'a server is scored from the browser when the relay answers {status}', page.locator('.sc-login').is_hidden())
+        check(f'no login needed, relay {what} ({status}): the browser gets the score', page.locator('.sc-login').is_hidden() and page.inner_text('.sc-num')[0].isdigit())
         page.close()
 
 
 def relay_is_no_use_with_key(ctx, name):
-    fake = Provider(ctx, server={'registration_endpoint': None}, login='key-9')
-    page = arrive(ctx)
-    fake.check_fails, fake.refuses = True, (503, {})
-    page.fill('#si-key', 'key-9')
-    page.press('#si-key', 'Enter')
-    page.wait_for_selector('.sc-say')
-    check('a key is used from the browser when the relay is no use', 'Bearer key-9' in fake.direct)
+    for what, status, headers in RELAY_ANSWERS:
+        ctx.unroute_all()
+        fake = Provider(ctx, server={'registration_endpoint': None}, login='key-9')
+        page = arrive(ctx)
+        page.set_default_timeout(12000)
+        fake.check_fails, fake.refuses = True, (status, headers)
+        page.fill('#si-key', 'key-9')
+        page.press('#si-key', 'Enter')
+        page.wait_for_selector('.sc-say')
+        check(f'with a key, relay {what} ({status}): the browser gets the score', 'Bearer key-9' in fake.direct and page.inner_text('.sc-num')[0].isdigit())
+        page.close()
 
 
 def picky_with_key(ctx, name):
