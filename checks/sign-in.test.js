@@ -38,13 +38,20 @@ test("a long list of permissions is never asked for as a whole", () => {
 
 test("access that can change things is never called read-only", () => {
   assert.deepEqual(leastAccess(undefined, ["omnidim:all"]), { scopes: ["omnidim:all"], readOnly: false });
-  assert.equal(leastAccess(undefined, ["threads:manage"]).readOnly, false);
+  for (const change of ["write", "admin", "delete", "manage", "send", "create", "update", "edit", "modify", "execute"]) assert.equal(leastAccess(undefined, [`threads:${change}:read`]).readOnly, false, change);
 });
 
 test("a permission entry is read word by word", () => {
   assert.deepEqual(leastAccess(undefined, ["repo read"]), { scopes: ["read"], readOnly: true });
   assert.equal(leastAccess(undefined, ["mail.read.send"]).readOnly, false);
   assert.equal(leastAccess(undefined, ["orders:create:read"]).readOnly, false);
+});
+
+test("only a login for more than this address is called wide", async () => {
+  provider();
+  assert.equal((await discover(`${SERVER}?team=1`)).wide, false);
+  provider({ about: { resource: "https://mcp.shop.example" } });
+  assert.equal((await discover(SERVER)).wide, true);
 });
 
 test("a server that names no resource is not called wide", async () => {

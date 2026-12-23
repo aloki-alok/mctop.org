@@ -9,7 +9,7 @@ const KEY_ONLY = "We cannot sign you in to this server safely from a web page, s
 const UNREADABLE = "We could not read how this server signs people in. If you have a key, use it here.";
 
 const wrong = (text) => h("p", { class: "si-wrong", role: "alert" }, text);
-const promise = () => h("p", { class: "si-promise" }, "Your login stays in this tab until you close or reload it. If your browser cannot reach the server, the login passes through mctop.org, which never saves it. Scoring only reads the tool list.");
+const promise = () => h("p", { class: "si-promise" }, "Your login stays in this tab until you close or reload it. If the server refuses your browser, or does not answer it, the login passes through mctop.org, which never saves it. Scoring only reads the tool list.");
 
 function terminal(url) {
   return h("details", { class: "si-term" }, h("summary", {}, "Use the terminal instead"),

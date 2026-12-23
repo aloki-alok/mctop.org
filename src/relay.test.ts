@@ -87,6 +87,15 @@ test("a visitor over the limit gets 429, counted by address", async () => {
   assert.equal(sent.length, 0);
 });
 
+test("the relay marks its own refusals, and never a server's", async () => {
+  const { send } = upstream(new Response("no", { status: 403, headers: { "x-mctop-refused": "1" } }));
+  const refused = await relay({ request: ask({ headers: { "x-mctop-target": "https://mcp.example.com:8443/mcp" } }), limiter: open, send });
+  assert.equal(refused.headers.get("x-mctop-refused"), "1");
+  const passed = await relay({ request: ask(), limiter: open, send });
+  assert.equal(passed.status, 403);
+  assert.equal(passed.headers.get("x-mctop-refused"), null);
+});
+
 test("a refused target is never fetched", async () => {
   const { sent, send } = upstream();
   const answer = await relay({ request: ask({ headers: { "x-mctop-target": "https://127.0.0.1/" } }), limiter: open, send });
@@ -228,6 +237,7 @@ test("any other redirect is refused", async () => {
     const { sent, send } = upstream(new Response(null, { status, headers: location ? { location } : {} }));
     const answer = await relay({ request: ask(), limiter: open, send });
     assert.equal(answer.status, 502, `${status} ${location}`);
+    assert.equal(answer.headers.get("x-mctop-refused"), "1");
     assert.equal(sent.length, 1);
   }
 });

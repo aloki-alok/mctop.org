@@ -4,6 +4,7 @@ import { q } from "./page.js";
 const DIRECT_MS = 9000;
 const RELAY_MS = 20000;
 const CHECK_MS = 6000;
+const REFUSED = 0;
 const direct = window.fetch.bind(window);
 let ready;
 let relayed = "";
@@ -65,7 +66,7 @@ async function knock(url, signal, relay) {
   if (relay) headers["x-mctop-target"] = url;
   const answer = await direct(relay ? "/relay" : url, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), credentials: relay ? "same-origin" : "omit", redirect: "error", signal });
   await answer.body?.cancel();
-  return answer.status;
+  return answer.headers.has("x-mctop-refused") ? REFUSED : answer.status;
 }
 
 export async function needsLogin(url) {
@@ -75,7 +76,8 @@ export async function needsLogin(url) {
     const near = await knock(url, signal, false).catch((reason) => { if (signal.aborted) throw reason; return 403; });
     if (near !== 403) return near === 401;
     const far = await knock(url, signal, true);
-    if (far < 500 && far !== 429) relayOnly.add(url);
+    if (far === REFUSED) return false;
+    if (hasLogin(url) && far < 500 && far !== 429) relayOnly.add(url);
     return far === 401 || far === 403;
   } catch {
     return false;

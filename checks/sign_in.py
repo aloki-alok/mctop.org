@@ -29,7 +29,8 @@ class Provider:
             'issuer': AUTH, 'authorization_endpoint': f'{AUTH}/authorize', 'token_endpoint': f'{AUTH}/token', 'registration_endpoint': f'{AUTH}/register',
             'code_challenge_methods_supported': ['S256'], 'token_endpoint_auth_methods_supported': ['none'], 'authorization_response_iss_parameter_supported': True,
         } | (server or {})
-        self.open, self.browser_status = False, None
+        self.open, self.browser_status, self.check_fails = False, None, False
+        self.refuses = None
         self.asked, self.direct, self.relayed, self.steps, self.exchanged = None, [], [], [], []
         ctx.route('https://*.fake.example.com/**', self.outside)
         ctx.route('**/relay', self.relay)
@@ -68,12 +69,18 @@ class Provider:
         if at.path == '/mcp':
             if request.method != 'POST':
                 return route.fulfill(status=405, headers=ALLOW)
+            if self.check_fails and 'initialize' in request.post_data:
+                self.check_fails = False
+            if self.check_fails:
+                return route.abort()
             if self.browser_status:
                 return route.fulfill(status=self.browser_status, headers=ALLOW, body='no')
             return self.mcp(route, self.direct, ALLOW)
         return route.fulfill(status=404, headers=ALLOW)
 
     def relay(self, route):
+        if self.refuses:
+            return route.fulfill(status=self.refuses[0], headers=self.refuses[1], body='no')
         if route.request.method != 'POST':
             return route.fulfill(status=204 if route.request.method == 'DELETE' else 405)
         return self.mcp(route, self.relayed, {})
@@ -136,6 +143,7 @@ def good_path(ctx, name):
     page = arrive(ctx)
     page.get_by_role('button', name='Sign in and score').wait_for()
     check('the page says who you sign in to and for what', 'Sign in at login.fake.example.com' in page.inner_text('.si-body') and 'mcp.fake.example.com' in page.inner_text('.si-body'))
+    check('the page says when a login passes through mctop.org', 'If the server refuses your browser' in page.inner_text('.si-promise'))
     check('the page says to check whose sign-in page opens', 'same company as login.fake.example.com' in page.inner_text('.si-body'))
     check('the sign-in box fits the screen', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
     page.screenshot(path=f'{shots}/si-{name}-ask.png')
@@ -249,6 +257,36 @@ def picky_server(ctx, name):
     check('a server that forbids only browsers is scored, with no sign-in', page.locator('.sc-login').is_hidden())
 
 
+RELAY_ANSWERS = (('refuses the address', 400, {'x-mctop-refused': '1'}), ('refuses a redirect', 502, {'x-mctop-refused': '1'}), ('gets a server error', 503, {}), ('is rate limited', 429, {}))
+
+
+def relay_is_no_use(ctx, name):
+    for what, status, headers in RELAY_ANSWERS:
+        ctx.unroute_all()
+        fake = Provider(ctx, login=None)
+        fake.open, fake.check_fails, fake.refuses = True, True, (status, headers)
+        page = ctx.new_page()
+        page.set_default_timeout(12000)
+        page.goto(f'{base}/score/?url={SERVER}')
+        page.wait_for_selector('.sc-say')
+        check(f'no login needed, relay {what} ({status}): the browser gets the score', page.locator('.sc-login').is_hidden() and page.inner_text('.sc-num')[0].isdigit())
+        page.close()
+
+
+def relay_is_no_use_with_key(ctx, name):
+    for what, status, headers in RELAY_ANSWERS:
+        ctx.unroute_all()
+        fake = Provider(ctx, server={'registration_endpoint': None}, login='key-9')
+        page = arrive(ctx)
+        page.set_default_timeout(12000)
+        fake.check_fails, fake.refuses = True, (status, headers)
+        page.fill('#si-key', 'key-9')
+        page.press('#si-key', 'Enter')
+        page.wait_for_selector('.sc-say')
+        check(f'with a key, relay {what} ({status}): the browser gets the score', 'Bearer key-9' in fake.direct and page.inner_text('.sc-num')[0].isdigit())
+        page.close()
+
+
 def picky_with_key(ctx, name):
     fake = Provider(ctx, server={'registration_endpoint': None}, login='key|9')
     fake.browser_status = 403
@@ -290,7 +328,7 @@ def blocked_window(ctx, name):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     width, height = (1440, 900) if only == 'd' else (390, 844)
-    for part in (good_path, through_relay, refused_answers, hostile, with_key, open_server, picky_server, picky_with_key, return_page, says_access, blocked_window):
+    for part in (good_path, through_relay, refused_answers, hostile, with_key, open_server, picky_server, relay_is_no_use, relay_is_no_use_with_key, picky_with_key, return_page, says_access, blocked_window):
         ctx = browser.new_context(viewport={'width': width, 'height': height})
         try:
             part(ctx, only)
