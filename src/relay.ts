@@ -26,7 +26,7 @@ export function targetOf(value: string | null): URL | null {
 }
 
 export function refuse(status: number, reason: string, headers: Record<string, string> = {}): Response {
-  return new Response(reason, { status, headers: { "content-type": "text/plain", "cache-control": "no-store", ...headers } });
+  return new Response(reason, { status, headers: { "content-type": "text/plain", "cache-control": "no-store", "x-mctop-refused": "1", ...headers } });
 }
 
 function visitorKey(address: string): string {

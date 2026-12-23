@@ -23,7 +23,7 @@ const onlyReads = (scope) => parts(scope).some((part) => part === "read" || part
 export function leastAccess(challenge, offered) {
   const words = (text) => String(text).split(/\s+/).filter(Boolean);
   const asked = words(challenge ?? "");
-  const all = asked.length ? asked : (offered ?? []).flatMap(words);
+  const all = asked.length ? asked : [...new Set((offered ?? []).flatMap(words))];
   const reading = all.filter(onlyReads);
   if (reading.length) return { scopes: reading, readOnly: true };
   return { scopes: asked.length || all.length <= 3 ? all : [], readOnly: false };
@@ -79,7 +79,7 @@ export async function discover(url) {
   const auth = ["none", "client_secret_post"].find((way) => ways.includes(way));
   if (!auth) return null;
   const resource = about?.resource ?? url;
-  return { server, auth, resource, wide: Boolean(about) && !covers(url, resource), ...leastAccess(challenge.scope, about?.scopes_supported), host: new URL(server.authorization_endpoint).hostname };
+  return { server, auth, resource, wide: Boolean(about) && !covers(`${origin}${path}`, resource), ...leastAccess(challenge.scope, about?.scopes_supported), host: new URL(server.authorization_endpoint).hostname };
 }
 
 const base64 = (bytes) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
