@@ -1,5 +1,5 @@
 import { capital, h, plural, shell } from "./dom.js";
-import { connect, engine, hasLogin, isRefusal, load, needsLogin } from "./engine.js";
+import { challengeOf, connect, engine, hasLogin, isRefusal, load, needsLogin, wasUnreached } from "./engine.js";
 import { day, forget, keyed, past, remember } from "./history.js";
 import { logo } from "./logo.js";
 import { q, qa } from "./page.js";
@@ -101,8 +101,10 @@ async function inspect(view, data, mine) {
   await pause(320);
 }
 
+const isBusy = (url) => hasLogin(url) && wasUnreached(url);
+
 function explain(url, reason) {
-  if (isRefusal(reason, url) && url.startsWith("https://")) {
+  if ((isRefusal(reason, url) || isBusy(url)) && url.startsWith("https://")) {
     openBox(url);
     return;
   }
@@ -118,17 +120,19 @@ function busy(label) {
 
 function closeBox() {
   leaveBox();
+  document.body.classList.remove("is-asking");
   login.hidden = true;
   login.replaceChildren();
 }
 
 function openBox(url) {
   closeBox();
-  document.body.classList.remove("is-scored");
+  document.body.classList.replace("is-scored", "is-asking") || document.body.classList.add("is-asking");
   result.hidden = true;
+  scrollTo({ top: 0, behavior: "instant" });
   say("");
   busy("");
-  leaveBox = signInBox(login, url, () => score(url));
+  leaveBox = signInBox(login, { url, challenge: challengeOf(url), busy: isBusy(url) }, () => score(url));
 }
 
 async function score(text) {

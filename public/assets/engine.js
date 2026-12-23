@@ -4,7 +4,8 @@ import { q } from "./page.js";
 const DIRECT_MS = 9000;
 const RELAY_MS = 20000;
 const CHECK_MS = 6000;
-const REFUSED = 0;
+const challenges = new Map();
+const unreached = new Set();
 const direct = window.fetch.bind(window);
 let ready;
 let relayed = "";
@@ -56,6 +57,8 @@ export function load() {
   return ready;
 }
 
+export const challengeOf = (url) => challenges.get(url);
+export const wasUnreached = (url) => unreached.has(url);
 export const hasLogin = (url) => logins.has(url);
 export const useLogin = (url, login) => logins.set(url, login);
 export const isRefusal = (reason, url) => /unauthorized|forbidden/i.test(String(reason.message ?? reason).replaceAll(url, ""));
@@ -66,19 +69,24 @@ async function knock(url, signal, relay) {
   if (relay) headers["x-mctop-target"] = url;
   const answer = await direct(relay ? "/relay" : url, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), credentials: relay ? "same-origin" : "omit", redirect: "error", signal });
   await answer.body?.cancel();
-  return answer.headers.has("x-mctop-refused") ? REFUSED : answer.status;
+  const challenge = answer.headers.get("x-mctop-challenge");
+  if (challenge) challenges.set(url, challenge);
+  return { status: answer.status, refused: answer.headers.has("x-mctop-refused") };
 }
 
 export async function needsLogin(url) {
   const signal = AbortSignal.timeout(CHECK_MS);
   relayOnly.delete(url);
+  unreached.delete(url);
   try {
-    const near = await knock(url, signal, false).catch((reason) => { if (signal.aborted) throw reason; return 403; });
-    if (near !== 403) return near === 401;
-    const far = await knock(url, signal, true);
-    if (far === REFUSED) return false;
-    if (hasLogin(url) && far < 500 && far !== 429) relayOnly.add(url);
-    return far === 401 || far === 403;
+    const near = await knock(url, signal, false).catch((reason) => { if (signal.aborted) throw reason; return { status: 403 }; });
+    if (near.status !== 403) return near.status === 401;
+    const { status, refused } = await knock(url, signal, true);
+    const isBusy = status >= 500 || status === 429;
+    if (isBusy) unreached.add(url);
+    if (isBusy || refused) return false;
+    if (hasLogin(url)) relayOnly.add(url);
+    return status === 401 || status === 403;
   } catch {
     return false;
   }

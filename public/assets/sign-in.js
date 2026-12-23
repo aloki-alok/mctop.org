@@ -50,11 +50,13 @@ async function firstOf(addresses, fits) {
   return null;
 }
 
+const readChallenge = (text) => ({ metadata: /resource_metadata="?([^",\s]+)/i.exec(text)?.[1], scope: /(?:^|[\s,])scope="([^"]*)"/i.exec(text)?.[1] });
+
 async function challengeOf(url) {
   const answer = await fetch("/relay", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "x-mctop-target": url }, body: JSON.stringify(HELLO) });
   const text = answer.headers.get("x-mctop-challenge") ?? "";
   await answer.body?.cancel();
-  return { metadata: /resource_metadata="?([^",\s]+)/i.exec(text)?.[1], scope: /(?:^|[\s,])scope="([^"]*)"/i.exec(text)?.[1] };
+  return readChallenge(text);
 }
 
 function issuerAddresses(issuer) {
@@ -63,10 +65,10 @@ function issuerAddresses(issuer) {
   return [...new Set([`${origin}/.well-known/oauth-authorization-server${path}`, `${origin}/.well-known/openid-configuration${path}`, `${origin}${path}/.well-known/openid-configuration`])];
 }
 
-export async function discover(url) {
+export async function discover(url, known) {
   const { origin, pathname } = new URL(url);
-  const challenge = await challengeOf(url);
   const path = pathname.replace(/\/$/, "");
+  const challenge = known ? readChallenge(known) : await challengeOf(url);
   const about = await firstOf([...new Set([challenge.metadata, `${origin}/.well-known/oauth-protected-resource${path}`, `${origin}/.well-known/oauth-protected-resource`].filter(Boolean))], (found) => typeof found.resource === "string");
   if (about && !covers(about.resource, url)) throw new SignInError("This server's sign-in details name a different address, so we stopped before asking you to sign in.");
   const issuer = about ? about.authorization_servers?.[0] : origin;

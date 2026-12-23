@@ -142,9 +142,12 @@ def good_path(ctx, name):
     fake = Provider(ctx)
     page = arrive(ctx)
     page.get_by_role('button', name='Sign in and score').wait_for()
-    check('the page says who you sign in to and for what', 'Sign in at login.fake.example.com' in page.inner_text('.si-body') and 'mcp.fake.example.com' in page.inner_text('.si-body'))
-    check('the page says when a login passes through mctop.org', 'If the server refuses your browser' in page.inner_text('.si-promise'))
+    check('the page says who you sign in to and for what', 'mcp.fake.example.com will receive your login.fake.example.com login' in page.inner_text('.si-warn'))
+    check('the page says when a login passes through mctop.org', 'may pass through mctop.org' in page.inner_text('.si-body'))
     check('the page says to check whose sign-in page opens', 'same company as login.fake.example.com' in page.inner_text('.si-body'))
+    order = page.evaluate("[...document.querySelectorAll('.si-body .si-warn, .si-body .si-promise, .si-body .main')].map((node) => node.className)")
+    check('everything to know comes before the button', order == ['si-warn', 'si-promise', 'si-promise', 'main'], order)
+    check('the button is on the first screen', page.evaluate("document.querySelector('.si-body .main').getBoundingClientRect().bottom < innerHeight"))
     check('the sign-in box fits the screen', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
     page.screenshot(path=f'{shots}/si-{name}-ask.png')
     check('no stray words in the box', not page.evaluate(STRAY))
@@ -223,6 +226,9 @@ def hostile(ctx, name):
 def with_key(ctx, name):
     fake = Provider(ctx, server={'registration_endpoint': None}, login='key-9')
     page = arrive(ctx)
+    page.locator('#si-key').wait_for()
+    check('the key form says where the login goes before its button', page.evaluate("document.querySelector('.si-promise').compareDocumentPosition(document.querySelector('.si-key button')) === Node.DOCUMENT_POSITION_FOLLOWING"))
+    check('the key button is on the first screen', page.evaluate("document.querySelector('.si-key button').getBoundingClientRect().bottom < innerHeight"))
     page.fill('#si-key', 'Bearer key-9')
     page.press('#si-key', 'Enter')
     page.locator('.si-key .si-wrong').wait_for()
@@ -261,7 +267,7 @@ RELAY_ANSWERS = (('refuses the address', 400, {'x-mctop-refused': '1'}), ('refus
 
 
 def relay_is_no_use(ctx, name):
-    for what, status, headers in RELAY_ANSWERS:
+    for what, status, headers in (*RELAY_ANSWERS, ('gets a plain 404', 404, {})):
         ctx.unroute_all()
         fake = Provider(ctx, login=None)
         fake.open, fake.check_fails, fake.refuses = True, True, (status, headers)
@@ -287,6 +293,28 @@ def relay_is_no_use_with_key(ctx, name):
         page.close()
 
 
+def busy_relay(ctx, name):
+    for status, headers in ((429, {'x-mctop-refused': '1'}), (502, {'x-mctop-refused': '1'}), (503, {})):
+        ctx.unroute_all()
+        fake = Provider(ctx, server={'registration_endpoint': None}, login='key-9')
+        page = arrive(ctx)
+        fake.browser_status, fake.refuses = 403, (status, headers)
+        page.fill('#si-key', 'key-9')
+        page.press('#si-key', 'Enter')
+        page.get_by_role('button', name='Try again').wait_for()
+        words = page.inner_text('.sc-login')
+        check(f'with a good key and a busy relay ({status}), the page says "Try again in a minute" and does not call the key refused', 'Try again in a minute' in words and 'did not accept' not in words, words)
+        page.screenshot(path=f'{shots}/si-{name}-busy.png')
+        page.get_by_role('button', name='Use another login').click()
+        page.locator('#si-key').wait_for()
+        check(f'a busy relay ({status}) still leaves a way to change the key', page.locator('#si-key').is_editable())
+        fake.refuses = None
+        page.press('#sc-url', 'Enter')
+        page.wait_for_selector('.sc-say')
+        check(f'trying again after {status} uses the same key', 'Bearer key-9' in fake.relayed)
+        page.close()
+
+
 def picky_with_key(ctx, name):
     fake = Provider(ctx, server={'registration_endpoint': None}, login='key|9')
     fake.browser_status = 403
@@ -306,10 +334,18 @@ def return_page(ctx, name):
 def says_access(ctx, name):
     Provider(ctx, about={'scopes_supported': ['orders:all'], 'resource': 'https://mcp.fake.example.com'})
     page = arrive(ctx)
-    page.locator('.si-access').wait_for()
-    words = page.inner_text('.si-access')
-    check('the box says who receives the login and what it can do', all(part in words for part in ('mcp.fake.example.com will receive your login.fake.example.com login', 'no read-only access', 'orders:all', 'works for all of mcp.fake.example.com')), words)
+    page.get_by_text('What this login allows').click()
+    words = page.inner_text('.si-body')
+    check('the box says who receives the login and what it can do', all(part in words for part in ('mcp.fake.example.com will receive your login.fake.example.com login', 'no read-only login', 'orders:all', 'It works for all of mcp.fake.example.com')), words)
     page.screenshot(path=f'{shots}/si-{name}-access.png')
+
+
+def says_unknown_access(ctx, name):
+    Provider(ctx, about={'scopes_supported': []})
+    page = arrive(ctx)
+    page.get_by_role('button', name='Sign in and score').wait_for()
+    words = page.inner_text('.si-body')
+    check('a server that lists no access is not called one without a read-only login', 'does not say what the login allows' in words and 'no read-only' not in words, words)
 
 
 def blocked_window(ctx, name):
@@ -328,7 +364,7 @@ def blocked_window(ctx, name):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     width, height = (1440, 900) if only == 'd' else (390, 844)
-    for part in (good_path, through_relay, refused_answers, hostile, with_key, open_server, picky_server, relay_is_no_use, relay_is_no_use_with_key, picky_with_key, return_page, says_access, blocked_window):
+    for part in (good_path, through_relay, refused_answers, hostile, with_key, open_server, picky_server, relay_is_no_use, relay_is_no_use_with_key, busy_relay, picky_with_key, return_page, says_access, says_unknown_access, blocked_window):
         ctx = browser.new_context(viewport={'width': width, 'height': height})
         try:
             part(ctx, only)
