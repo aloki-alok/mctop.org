@@ -5,6 +5,8 @@ const DIRECT_MS = 9000;
 const RELAY_MS = 20000;
 const CHECK_MS = 6000;
 const REFUSED = 0;
+const challenges = new Map();
+const unreached = new Set();
 const direct = window.fetch.bind(window);
 let ready;
 let relayed = "";
@@ -56,6 +58,8 @@ export function load() {
   return ready;
 }
 
+export const challengeOf = (url) => challenges.get(url);
+export const wasUnreached = (url) => unreached.has(url);
 export const hasLogin = (url) => logins.has(url);
 export const useLogin = (url, login) => logins.set(url, login);
 export const isRefusal = (reason, url) => /unauthorized|forbidden/i.test(String(reason.message ?? reason).replaceAll(url, ""));
@@ -66,18 +70,22 @@ async function knock(url, signal, relay) {
   if (relay) headers["x-mctop-target"] = url;
   const answer = await direct(relay ? "/relay" : url, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), credentials: relay ? "same-origin" : "omit", redirect: "error", signal });
   await answer.body?.cancel();
+  const challenge = answer.headers.get("x-mctop-challenge");
+  if (challenge) challenges.set(url, challenge);
   return answer.headers.has("x-mctop-refused") ? REFUSED : answer.status;
 }
 
 export async function needsLogin(url) {
   const signal = AbortSignal.timeout(CHECK_MS);
   relayOnly.delete(url);
+  unreached.delete(url);
   try {
     const near = await knock(url, signal, false).catch((reason) => { if (signal.aborted) throw reason; return 403; });
     if (near !== 403) return near === 401;
     const far = await knock(url, signal, true);
     if (far === REFUSED) return false;
-    if (hasLogin(url) && far < 500 && far !== 429) relayOnly.add(url);
+    if (far >= 500 || far === 429) unreached.add(url);
+    else if (hasLogin(url)) relayOnly.add(url);
     return far === 401 || far === 403;
   } catch {
     return false;

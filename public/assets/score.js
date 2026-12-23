@@ -1,5 +1,5 @@
 import { capital, h, plural, shell } from "./dom.js";
-import { connect, engine, hasLogin, isRefusal, load, needsLogin } from "./engine.js";
+import { challengeOf, connect, engine, hasLogin, isRefusal, load, needsLogin, wasUnreached } from "./engine.js";
 import { day, forget, keyed, past, remember } from "./history.js";
 import { logo } from "./logo.js";
 import { q, qa } from "./page.js";
@@ -102,6 +102,7 @@ async function inspect(view, data, mine) {
 }
 
 function explain(url, reason) {
+  if (hasLogin(url) && wasUnreached(url)) return fail("We could not reach this server just now. Try again in a minute. Your login is still in this tab.");
   if (isRefusal(reason, url) && url.startsWith("https://")) {
     openBox(url);
     return;
@@ -118,17 +119,19 @@ function busy(label) {
 
 function closeBox() {
   leaveBox();
+  document.body.classList.remove("is-asking");
   login.hidden = true;
   login.replaceChildren();
 }
 
 function openBox(url) {
   closeBox();
-  document.body.classList.remove("is-scored");
+  document.body.classList.replace("is-scored", "is-asking") || document.body.classList.add("is-asking");
   result.hidden = true;
+  scrollTo({ top: 0, behavior: "instant" });
   say("");
   busy("");
-  leaveBox = signInBox(login, url, () => score(url));
+  leaveBox = signInBox(login, { url, challenge: challengeOf(url) }, () => score(url));
 }
 
 async function score(text) {
