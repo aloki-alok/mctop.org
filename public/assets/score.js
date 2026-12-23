@@ -1,14 +1,16 @@
 import { capital, h, plural, shell } from "./dom.js";
-import { connect, engine, load } from "./engine.js";
+import { connect, engine, hasLogin, isRefusal, load, needsLogin } from "./engine.js";
 import { day, forget, keyed, past, remember } from "./history.js";
 import { logo } from "./logo.js";
 import { q, qa } from "./page.js";
 import { report } from "./report.js";
 import { cost, RANK } from "./rules.js";
+import { signInBox } from "./sign-in-box.js";
 
-const [ask, result, form, error] = ["ask", "result", "form", "error"].map((name) => q(`[data-${name}]`));
+const [ask, result, form, error, login] = ["ask", "result", "form", "error", "login"].map((name) => q(`[data-${name}]`));
 const field = q("#sc-url");
 let run = 0;
+let leaveBox = () => {};
 const CALM = matchMedia("(prefers-reduced-motion: reduce)");
 const NARROW = matchMedia("(max-width: 719px)");
 const scan = JSON.parse(ask.dataset.scan);
@@ -99,35 +101,62 @@ async function inspect(view, data, mine) {
   await pause(320);
 }
 
-function wayOut(url, reason) {
-  const lint = h("code", {}, `mctop lint ${shell(url)}`);
-  const login = /unauthorized|forbidden/i.test(reason.replaceAll(url, ""));
-  if (!login) return ["We could not read this server. Check the address, or score it from your terminal:", lint];
-  return [
-    "This server needs you to sign in first. Sign in and score it from your terminal:",
-    h("code", {}, `mctop login ${shell(url)}`),
-    lint,
-    h("p", {}, "If it uses a key instead, skip the login and add this to the lint command:"),
-    h("code", {}, '-H "Authorization: Bearer YOUR-KEY"'),
-  ];
+function explain(url, reason) {
+  if (isRefusal(reason, url) && url.startsWith("https://")) {
+    openBox(url);
+    return;
+  }
+  fail("We could not read this server. Check the address, or score it from your terminal:", h("code", {}, `mctop lint ${shell(url)}`));
+}
+
+function busy(label) {
+  const go = q("[data-go]");
+  if (label) go.setAttribute("aria-busy", "true");
+  else go.removeAttribute("aria-busy");
+  go.textContent = label || "Score it";
+}
+
+function closeBox() {
+  leaveBox();
+  login.hidden = true;
+  login.replaceChildren();
+}
+
+function openBox(url) {
+  closeBox();
+  document.body.classList.remove("is-scored");
+  result.hidden = true;
+  say("");
+  busy("");
+  leaveBox = signInBox(login, url, () => score(url));
 }
 
 async function score(text) {
   const url = clean(text);
   error.hidden = true;
+  if (!hasLogin(url)) closeBox();
   if (!url) return fail("That is not a web address. It should look like https://your-server.com/mcp");
   const mine = ++run;
-  const go = q("[data-go]");
   field.value = url;
   field.blur();
+  busy("Checking");
+  say("Checking if this server needs a sign-in");
+  load().catch((reason) => console.info(reason.message));
+  const locked = url.startsWith("https://") && await needsLogin(url);
+  if (mine !== run) return;
+  if (locked) return openBox(url);
+  closeBox();
+  await measure(url, mine);
+}
+
+async function measure(url, mine) {
   const view = stage(url);
   const started = performance.now();
   document.body.classList.add("is-scored");
   result.hidden = false;
   result.setAttribute("aria-busy", "true");
   scrollTo({ top: 0, behavior: "instant" });
-  go.setAttribute("aria-busy", "true");
-  go.textContent = "Scoring";
+  busy("Scoring");
   view.step(0);
   view.load(engine.loaded);
   engine.onLoad = view.load;
@@ -158,12 +187,11 @@ async function score(text) {
     result.hidden = true;
     yours();
     say("");
-    fail(...wayOut(url, String(reason.message ?? reason)));
+    explain(url, reason);
   } finally {
     if (mine === run) {
       result.removeAttribute("aria-busy");
-      go.removeAttribute("aria-busy");
-      go.textContent = "Score it";
+      busy("");
     }
   }
 }

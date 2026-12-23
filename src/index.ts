@@ -1,4 +1,5 @@
 import { type Limiter, relay } from "./relay.ts";
+import { signIn } from "./sign-in.ts";
 
 interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
@@ -12,9 +13,8 @@ export default {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 308);
     }
-    if (url.pathname === "/relay") {
-      return relay({ request: req, limiter: env.RELAY_LIMIT, send: (target, init) => fetch(target, init) });
-    }
+    const serve = url.pathname === "/relay" ? relay : url.pathname === "/relay/sign-in" ? signIn : null;
+    if (serve) return serve({ request: req, limiter: env.RELAY_LIMIT, send: (target, init) => fetch(target, init) });
     return env.ASSETS.fetch(req);
   },
 };

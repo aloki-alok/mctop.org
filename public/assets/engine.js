@@ -3,17 +3,24 @@ import { q } from "./page.js";
 
 const DIRECT_MS = 9000;
 const RELAY_MS = 20000;
+const CHECK_MS = 6000;
 const direct = window.fetch.bind(window);
 let ready;
 let relayed = "";
+const logins = new Map();
+const relayOnly = new Set();
 
 export const engine = { loaded: 0, onLoad: () => {}, onRequest: () => {} };
 
 window.fetch = (input, init) => {
   const url = typeof input === "string" ? input : input.url;
   if (init?.body instanceof Uint8Array) engine.onRequest(new TextDecoder().decode(init.body));
-  if (!relayed || url !== relayed) return direct(input, init);
+  const login = logins.get(url);
+  const isRelayed = relayed !== "" && url === relayed;
+  if (!login && !isRelayed) return direct(input, init);
   const headers = new Headers(init?.headers);
+  if (login) headers.set("authorization", `Bearer ${login}`);
+  if (!isRelayed) return direct(url, { ...init, headers, credentials: "omit", redirect: "error" });
   headers.set("x-mctop-target", url);
   return direct("/relay", { ...init, headers, mode: "same-origin" });
 };
@@ -48,12 +55,40 @@ export function load() {
   return ready;
 }
 
+export const hasLogin = (url) => logins.has(url);
+export const useLogin = (url, login) => logins.set(url, login);
+export const isRefusal = (reason, url) => /unauthorized|forbidden/i.test(String(reason.message ?? reason).replaceAll(url, ""));
+
+async function knock(url, signal, relay) {
+  const headers = { "content-type": "application/json", accept: "application/json, text/event-stream" };
+  if (hasLogin(url)) headers.authorization = `Bearer ${logins.get(url)}`;
+  if (relay) headers["x-mctop-target"] = url;
+  const answer = await direct(relay ? "/relay" : url, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), credentials: relay ? "same-origin" : "omit", redirect: "error", signal });
+  await answer.body?.cancel();
+  return answer.status;
+}
+
+export async function needsLogin(url) {
+  const signal = AbortSignal.timeout(CHECK_MS);
+  relayOnly.delete(url);
+  try {
+    const near = await knock(url, signal, false).catch((reason) => { if (signal.aborted) throw reason; return 403; });
+    if (near !== 403) return near === 401;
+    const far = await knock(url, signal, true);
+    if (far < 500 && far !== 429) relayOnly.add(url);
+    return far === 401 || far === 403;
+  } catch {
+    return false;
+  }
+}
+
 export async function connect(url, wanted) {
-  relayed = "";
+  relayed = relayOnly.has(url) ? url : "";
+  if (relayed) return window.mctopScore(url, RELAY_MS);
   try {
     return await window.mctopScore(url, DIRECT_MS);
   } catch (reason) {
-    if (!wanted()) throw reason;
+    if (!wanted() || (hasLogin(url) && isRefusal(reason, url))) throw reason;
     relayed = url;
     return window.mctopScore(url, RELAY_MS);
   }

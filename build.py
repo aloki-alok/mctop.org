@@ -324,6 +324,14 @@ built = [
         js=['score.js'],
     ),
     shell.write(
+        '/score/signed-in/',
+        'Signed in - mctop',
+        'Go back to the mctop tab to see the score.',
+        score.signed_in(),
+        css=['docs.css', 'score.css'],
+        js=['signed-in.js'],
+    ),
+    shell.write(
         '/404.html',
         'Page not found - mctop',
         'The page you are looking for does not exist.',

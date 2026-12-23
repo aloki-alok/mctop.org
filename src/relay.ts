@@ -7,7 +7,8 @@ const OWN_DOMAIN = "mctop.org";
 const PRIVATE_SUFFIXES = ["localhost", "local", "internal", "localdomain", "lan", "intranet", "home", "corp", "arpa", "onion", "test", "invalid"];
 const PUBLIC_NAME = /^(?:[a-z0-9_-]{1,63}\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/;
 const METHODS = new Set(["server/discover", "initialize", "notifications/initialized", "notifications/cancelled", "tools/list", "tools/call"]);
-const REQUEST_HEADERS = new Set(["accept", "content-type", "last-event-id", "mcp-protocol-version", "mcp-session-id", "mcp-method", "mcp-name"]);
+const REQUEST_HEADERS = new Set(["accept", "authorization", "content-type", "last-event-id", "mcp-protocol-version", "mcp-session-id", "mcp-method", "mcp-name"]);
+const BEARER = /^Bearer [!-~]+$/;
 const REQUEST_HEADER_PREFIX = "mcp-param-";
 const RESPONSE_HEADERS = ["mcp-session-id", "mcp-protocol-version"];
 const RESPONSE_TYPES = new Set(["application/json", "text/event-stream"]);
@@ -24,7 +25,7 @@ export function targetOf(value: string | null): URL | null {
   return isPlainHttps && isPublic ? url : null;
 }
 
-function refuse(status: number, reason: string, headers: Record<string, string> = {}): Response {
+export function refuse(status: number, reason: string, headers: Record<string, string> = {}): Response {
   return new Response(reason, { status, headers: { "content-type": "text/plain", "cache-control": "no-store", ...headers } });
 }
 
@@ -37,11 +38,11 @@ function visitorKey(address: string): string {
   return [...front, ...gap, ...back].slice(0, 4).join(":");
 }
 
-async function readCapped(request: Request, cap: number): Promise<string | null> {
+export async function readCapped(source: Request | Response, cap: number): Promise<string | null> {
   const decoder = new TextDecoder();
   let text = "";
   let size = 0;
-  const reader = request.body?.getReader();
+  const reader = source.body?.getReader();
   while (reader) {
     const { done, value } = await reader.read();
     if (done) break;
@@ -55,9 +56,9 @@ async function readCapped(request: Request, cap: number): Promise<string | null>
   return text + decoder.decode();
 }
 
-type Fields = Record<string, unknown>;
+export type Fields = Record<string, unknown>;
 
-const isFields = (value: unknown): value is Fields => typeof value === "object" && value !== null && !Array.isArray(value);
+export const isFields = (value: unknown): value is Fields => typeof value === "object" && value !== null && !Array.isArray(value);
 const isId = (value: unknown): value is string | number => typeof value === "string" || typeof value === "number";
 const hasOnly = (value: Fields, key: string) => Object.keys(value).every((name) => name === key);
 
@@ -138,21 +139,31 @@ function returned(answer: Response): Response {
     const value = answer.headers.get(name);
     if (value) headers.set(name, value);
   }
+  const challenge = answer.headers.get("www-authenticate");
+  if (challenge) headers.set("x-mctop-challenge", challenge);
   return new Response(answer.body && capped(answer.body, LIMITS.response), { status: answer.status, headers });
+}
+
+export async function refusedCaller(request: Request, limiter: Limiter): Promise<Response | null> {
+  const sameOrigin = request.headers.get("origin") === new URL(request.url).origin && request.headers.get("sec-fetch-site") === "same-origin";
+  if (!sameOrigin) return refuse(403, "only this site may use the relay");
+
+  const { success } = await limiter.limit({ key: visitorKey(request.headers.get("cf-connecting-ip") ?? "") });
+  if (!success) return refuse(429, "too many requests, wait a minute", { "retry-after": "60" });
+  return null;
 }
 
 export async function relay({ request, limiter, send }: { request: Request; limiter: Limiter; send: Send }): Promise<Response> {
   const { method } = request;
   if (method !== "POST" && method !== "DELETE") return refuse(405, "method not allowed", { allow: ALLOWED_METHODS });
 
-  const sameOrigin = request.headers.get("origin") === new URL(request.url).origin && request.headers.get("sec-fetch-site") === "same-origin";
-  if (!sameOrigin) return refuse(403, "only this site may use the relay");
-
-  const { success } = await limiter.limit({ key: visitorKey(request.headers.get("cf-connecting-ip") ?? "") });
-  if (!success) return refuse(429, "too many requests, wait a minute", { "retry-after": "60" });
+  const refused = await refusedCaller(request, limiter);
+  if (refused) return refused;
 
   const target = targetOf(request.headers.get("x-mctop-target"));
   if (!target) return refuse(400, "the target must be a public https address");
+  const login = request.headers.get("authorization");
+  if (login !== null && !BEARER.test(login)) return refuse(400, "only a bearer login is passed on");
 
   const init: RequestInit = { method, headers: forwardedHeaders(request.headers), redirect: "manual" };
   let patience: number = LIMITS.milliseconds;

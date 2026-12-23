@@ -84,7 +84,7 @@ jobs:
           node-version: 22
 
       - name: Test the relay
-        run: node --test src/relay.test.ts
+        run: node --test src/relay.test.ts src/sign-in.test.ts checks/sign-in.test.js
 
       - name: Deploy
         env:

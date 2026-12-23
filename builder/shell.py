@@ -178,6 +178,9 @@ def image_preload(src):
     return f'\n<link rel="preload" as="image" href="{src}" imagesrcset="{sizes}" imagesizes="{SIZES}" fetchpriority="high">'
 
 
+UNLISTED = ('/404.html', '/score/signed-in/')
+
+
 def head(
     title,
     desc,
@@ -241,7 +244,7 @@ def write(path, title, desc, main, css=(), js=(), preload_img=None, **kw):
         head(
             title,
             desc,
-            None if path == '/404.html' else path,
+            None if path in UNLISTED else path,
             list(css),
             list(js),
             preload_img,
