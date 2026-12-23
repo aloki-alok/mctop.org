@@ -107,8 +107,8 @@ def terminal(page):
 
 def copying(page):
     page.goto(base + '/')
-    names = page.evaluate("performance.getEntriesByType('resource').map(r => r.name).filter(n => n.includes('/page.js'))")
-    check('page.js loads once', len(names) == 1)
+    names = page.evaluate("performance.getEntriesByType('resource').map(r => r.name).filter(n => n.includes('/assets/pages/'))")
+    check('the page loads one script of its own', len(names) == 1)
     page.click('.dock .copy')
     page.wait_for_timeout(100)
     check('copy says Copied', page.inner_text('.dock .copy') == 'Copied')

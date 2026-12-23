@@ -83,6 +83,14 @@ jobs:
         with:
           node-version: 22
 
+      - name: Pack each page's scripts into one file, so a deploy never mixes old and new
+        run: |
+          npx --yes esbuild@0.28.2 public/assets/pages/*.js --bundle --format=esm --target=es2022 \
+            --outdir=public/assets/pages --allow-overwrite
+          if grep -lE '^import ' public/assets/pages/*.js; then
+            echo "::error::a page script still loads another file"; exit 1
+          fi
+
       - name: Test the relay
         run: node --test src/relay.test.ts src/sign-in.test.ts checks/sign-in.test.js
 

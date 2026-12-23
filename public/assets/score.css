@@ -271,9 +271,13 @@
   .is-asking .sc-form { flex-wrap: nowrap; border-radius: 999px; }
   .is-asking .sc-form input { flex: 1 1 0; }
   .is-asking .sc-form button { flex: none; min-width: 0; padding: 0 18px; font-size: 16px; }
-  .sc-login { padding: 20px; }
+  .sc-login { padding: 16px 20px; }
+  .is-asking .sc-ask { padding-top: 4px; }
+  .si-top h2 { font-size: 19px; }
+  .si-body .si-warn { padding: 10px 14px; }
   .si-body > p { margin-top: 12px; }
-  .si-body .si-promise { margin-top: 12px; }
+  .si-body .si-promise { margin-top: 10px; }
+  .si-body .sc-acts { margin-top: 16px; }
   .sc-clients li { grid-template-columns: minmax(0, 1fr); }
   .sc-side { min-height: 0; }
   :is(.sc-stand, .sc-path, .sc-asks, .sc-look) { margin-top: 60px; }
