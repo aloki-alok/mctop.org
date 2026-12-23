@@ -295,7 +295,7 @@ def busy_relay(ctx, name):
     page.fill('#si-key', 'key-9')
     page.press('#si-key', 'Enter')
     page.locator('[data-error]:not([hidden])').wait_for()
-    check('a good key is not called refused when the relay is busy', 'Try again in a minute' in page.inner_text('[data-error]') and page.locator('.sc-login').is_hidden())
+    check('with a good key and a busy relay, the page says "Try again in a minute" and does not call the key refused', 'Try again in a minute' in page.inner_text('[data-error]') and page.locator('.sc-login').is_hidden())
     page.screenshot(path=f'{shots}/si-{name}-busy.png')
     fake.refuses = None
     page.press('#sc-url', 'Enter')
