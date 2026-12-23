@@ -9,6 +9,7 @@
 .sc-acts button, .sc-acts a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 500 15px/1 var(--sans); text-decoration: none; cursor: pointer; }
 .sc-promise { margin-top: 28px; color: var(--mute); }
 .sc-error { margin-top: 16px; padding: 16px 20px; border: 1.5px solid var(--terra); border-radius: 16px; background: var(--white); overflow-wrap: anywhere; }
+.sc-error p { margin-top: 14px; }
 .sc-error code { display: block; margin-top: 8px; font: 400 14px/1.6 var(--mono); }
 .sc-or { margin-top: 56px; font: 500 24px/1.1 var(--sans); letter-spacing: -.03em; }
 .sc-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }

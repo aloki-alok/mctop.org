@@ -99,6 +99,19 @@ async function inspect(view, data, mine) {
   await pause(320);
 }
 
+function wayOut(url, reason) {
+  const lint = h("code", {}, `mctop lint ${shell(url)}`);
+  const login = /unauthorized|forbidden/i.test(reason.replaceAll(url, ""));
+  if (!login) return ["We could not read this server. Check the address, or score it from your terminal:", lint];
+  return [
+    "This server needs you to sign in first. Sign in and score it from your terminal:",
+    h("code", {}, `mctop login ${shell(url)}`),
+    lint,
+    h("p", {}, "If it uses a key instead, skip the login and add this to the lint command:"),
+    h("code", {}, '-H "Authorization: Bearer YOUR-KEY"'),
+  ];
+}
+
 async function score(text) {
   const url = clean(text);
   error.hidden = true;
@@ -141,16 +154,11 @@ async function score(text) {
     result.focus({ preventScroll: true });
   } catch (reason) {
     if (mine !== run) return;
-    const text = String(reason.message ?? reason);
-    const login = /unauthorized|forbidden/i.test(text.replaceAll(url, ""));
     document.body.classList.remove("is-scored");
     result.hidden = true;
     yours();
     say("");
-    fail(
-      login ? "This server needs you to sign in first. Score it from your terminal instead:" : "We could not read this server. Check the address, or score it from your terminal:",
-      h("code", {}, `mctop lint ${shell(url)}`),
-    );
+    fail(...wayOut(url, String(reason.message ?? reason)));
   } finally {
     if (mine === run) {
       result.removeAttribute("aria-busy");
