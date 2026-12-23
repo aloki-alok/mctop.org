@@ -77,7 +77,7 @@ export async function needsLogin(url) {
     if (near !== 403) return near === 401;
     const far = await knock(url, signal, true);
     if (far === REFUSED) return false;
-    relayOnly.add(url);
+    if (hasLogin(url) && far < 500 && far !== 429) relayOnly.add(url);
     return far === 401 || far === 403;
   } catch {
     return false;

@@ -237,6 +237,7 @@ test("any other redirect is refused", async () => {
     const { sent, send } = upstream(new Response(null, { status, headers: location ? { location } : {} }));
     const answer = await relay({ request: ask(), limiter: open, send });
     assert.equal(answer.status, 502, `${status} ${location}`);
+    assert.equal(answer.headers.get("x-mctop-refused"), "1");
     assert.equal(sent.length, 1);
   }
 });

@@ -99,7 +99,7 @@ function forwardedHeaders(incoming: Headers): Headers {
   return headers;
 }
 
-async function sendOnOneHost(first: URL, init: RequestInit, send: Send): Promise<Response> {
+async function sendOnOneHost(first: URL, init: RequestInit, send: Send): Promise<Response | null> {
   let url = first;
   for (let hop = 0; hop <= LIMITS.hops; hop++) {
     const answer = await send(url.href, init);
@@ -111,7 +111,7 @@ async function sendOnOneHost(first: URL, init: RequestInit, send: Send): Promise
     if (!next || next.hostname !== first.hostname) break;
     url = next;
   }
-  return refuse(502, "the server redirected somewhere the relay does not go");
+  return null;
 }
 
 function capped(body: ReadableStream<Uint8Array>, cap: number): ReadableStream<Uint8Array> {
@@ -180,7 +180,8 @@ export async function relay({ request, limiter, send }: { request: Request; limi
 
   init.signal = AbortSignal.timeout(patience);
   try {
-    return returned(await sendOnOneHost(target, init, send));
+    const answer = await sendOnOneHost(target, init, send);
+    return answer ? returned(answer) : refuse(502, "the server redirected somewhere the relay does not go");
   } catch (error) {
     if (error instanceof Error) return refuse(502, "the server did not answer");
     throw error;

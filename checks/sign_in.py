@@ -30,7 +30,7 @@ class Provider:
             'code_challenge_methods_supported': ['S256'], 'token_endpoint_auth_methods_supported': ['none'], 'authorization_response_iss_parameter_supported': True,
         } | (server or {})
         self.open, self.browser_status, self.check_fails = False, None, False
-        self.refuses = False
+        self.refuses = None
         self.asked, self.direct, self.relayed, self.steps, self.exchanged = None, [], [], [], []
         ctx.route('https://*.fake.example.com/**', self.outside)
         ctx.route('**/relay', self.relay)
@@ -80,7 +80,7 @@ class Provider:
 
     def relay(self, route):
         if self.refuses:
-            return route.fulfill(status=400, headers={'x-mctop-refused': '1'}, body='no')
+            return route.fulfill(status=self.refuses[0], headers=self.refuses[1], body='no')
         if route.request.method != 'POST':
             return route.fulfill(status=204 if route.request.method == 'DELETE' else 405)
         return self.mcp(route, self.relayed, {})
@@ -257,13 +257,27 @@ def picky_server(ctx, name):
     check('a server that forbids only browsers is scored, with no sign-in', page.locator('.sc-login').is_hidden())
 
 
-def odd_port(ctx, name):
-    fake = Provider(ctx, login=None)
-    fake.open, fake.check_fails, fake.refuses = True, True, True
-    page = ctx.new_page()
-    page.goto(f'{base}/score/?url={SERVER}')
+def relay_is_no_use(ctx, name):
+    for status, headers in ((400, {'x-mctop-refused': '1'}), (502, {'x-mctop-refused': '1'}), (503, {}), (429, {})):
+        ctx.unroute_all()
+        fake = Provider(ctx, login=None)
+        fake.open, fake.check_fails, fake.refuses = True, True, (status, headers)
+        page = ctx.new_page()
+        page.set_default_timeout(12000)
+        page.goto(f'{base}/score/?url={SERVER}')
+        page.wait_for_selector('.sc-say')
+        check(f'a server is scored from the browser when the relay answers {status}', page.locator('.sc-login').is_hidden())
+        page.close()
+
+
+def relay_is_no_use_with_key(ctx, name):
+    fake = Provider(ctx, server={'registration_endpoint': None}, login='key-9')
+    page = arrive(ctx)
+    fake.check_fails, fake.refuses = True, (503, {})
+    page.fill('#si-key', 'key-9')
+    page.press('#si-key', 'Enter')
     page.wait_for_selector('.sc-say')
-    check('a server the relay does not serve is still scored from the browser', page.locator('.sc-login').is_hidden())
+    check('a key is used from the browser when the relay is no use', 'Bearer key-9' in fake.direct)
 
 
 def picky_with_key(ctx, name):
@@ -307,7 +321,7 @@ def blocked_window(ctx, name):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     width, height = (1440, 900) if only == 'd' else (390, 844)
-    for part in (good_path, through_relay, refused_answers, hostile, with_key, open_server, picky_server, odd_port, picky_with_key, return_page, says_access, blocked_window):
+    for part in (good_path, through_relay, refused_answers, hostile, with_key, open_server, picky_server, relay_is_no_use, relay_is_no_use_with_key, picky_with_key, return_page, says_access, blocked_window):
         ctx = browser.new_context(viewport={'width': width, 'height': height})
         try:
             part(ctx, only)
