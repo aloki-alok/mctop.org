@@ -354,7 +354,7 @@ def says_access(ctx, name):
     page = arrive(ctx)
     page.get_by_text('What this login allows').click()
     words = page.inner_text('.si-body')
-    check('the box says who receives the login and what it can do', all(part in words for part in ('mcp.fake.example.com will receive your login.fake.example.com login', 'no read-only login', 'orders:all', 'It works for all of mcp.fake.example.com')), words)
+    check('the box says who receives the login and what it can do', all(part in words for part in ('This server will receive your login.fake.example.com login', 'no read-only login', 'orders:all', 'It works for all of mcp.fake.example.com')), words)
     page.screenshot(path=f'{shots}/si-{name}-access.png')
 
 
