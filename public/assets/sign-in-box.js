@@ -5,7 +5,7 @@ import { discover, signIn, SignInError } from "./sign-in.js";
 
 const WINDOW = "popup,width=560,height=760";
 const PLAIN = /^[!-~]+$/;
-const KEY_ONLY = "Signing in from the browser is not available for this server. Use a key instead.";
+const KEY_ONLY = "This server needs a key. mctop cannot open its sign-in page.";
 const UNREADABLE = "We could not read how this server signs people in. If you have a key, use it here.";
 
 const wrong = (text) => h("p", { class: "si-wrong", role: "alert" }, text);
@@ -26,7 +26,7 @@ function keyForm(use) {
     fill(note, wrong("Paste only the key, without spaces or the word Bearer."));
     input.focus();
   };
-  return h("form", { class: "si-key", novalidate: true, onsubmit: send }, h("label", { for: "si-key" }, "Key or access token"), h("p", { class: "si-hint", id: "si-hint" }, "Look for API keys or access tokens in your account there. A read-only one is enough."), h("div", { class: "si-row" }, input, h("button", { type: "submit" }, "Score with this key")), note);
+  return h("form", { class: "si-key", novalidate: true, onsubmit: send }, h("label", { for: "si-key" }, "Key or access token"), h("p", { class: "si-hint", id: "si-hint" }, "Look for API keys in your account there. A read-only one is enough."), h("div", { class: "si-row" }, input, h("button", { type: "submit" }, "Score with this key")), note);
 }
 
 function askKey(visit, lead) {

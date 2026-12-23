@@ -226,7 +226,9 @@ def hostile(ctx, name):
 def with_key(ctx, name):
     fake = Provider(ctx, server={'registration_endpoint': None}, login='key-9')
     page = arrive(ctx)
+    page.locator('#si-key').wait_for()
     check('the key form says where the login goes before its button', page.evaluate("document.querySelector('.si-promise').compareDocumentPosition(document.querySelector('.si-key button')) === Node.DOCUMENT_POSITION_FOLLOWING"))
+    check('the key button is on the first screen', page.evaluate("document.querySelector('.si-key button').getBoundingClientRect().bottom < innerHeight"))
     page.fill('#si-key', 'Bearer key-9')
     page.press('#si-key', 'Enter')
     page.locator('.si-key .si-wrong').wait_for()
