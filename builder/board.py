@@ -1,6 +1,9 @@
 import json
 
 import lintboard
+import registry
+from brands import logo
+from docs import command_block
 from shell import REPO, ROOT, esc
 
 RESULTS = ROOT / 'leaderboard'
@@ -31,6 +34,12 @@ SERVERS = [
         'Microsoft and Azure documentation',
     ),
 ]
+TARGETS = {
+    'github': 'https://api.githubcopilot.com/mcp/',
+    'deepwiki': 'https://mcp.deepwiki.com/mcp',
+    'context7': 'https://mcp.context7.com/mcp',
+    'mslearn': 'https://learn.microsoft.com/api/mcp',
+}
 
 
 def model_name(ref: str) -> str:
@@ -87,7 +96,7 @@ def heat(results: list[tuple], page: str = '') -> str:
     cols = ''.join(f'<span role="columnheader">{model_label(m)}</span>' for m in ms)
     rows = []
     for key, name, _, _, r in results:
-        label = f'<a href="{page}#{key}">{esc(name)}</a>'
+        label = f'{logo(TARGETS[key], 24)}<a href="{page}#{key}">{esc(name)}</a>'
         cells = ''.join(
             f'<span role="cell" class="{level(p, n)}">{p}/{n}</span>'
             for p, n, _ in (totals(r['stats'], m) for m in ms)
@@ -146,7 +155,7 @@ def server(key, name, url, scope, r, ms):
     n = sum(s['runs'] for s in r['stats'])
     return f'''  <section class="srv" id="{key}" aria-labelledby="{key}-title">
     <div class="srv-copy">
-      <h2 id="{key}-title">{esc(name)}</h2>
+      <h2 id="{key}-title">{logo(TARGETS[key], 44)}{esc(name)}</h2>
       <p>Tasks: {esc(scope)}. {p} of {n} runs passed.</p>
       <a class="text-link" href="{url}">About this server</a>
     </div>
@@ -163,34 +172,29 @@ def page(close):
     first = results[0][4]
     runs = first['stats'][0]['runs']
     spent = sum(totals(r['stats'], m)[2] for *_, r in results for m in ms)
-    rerun = (
-        '<span class="ln"><span class="o-dim">$</span> git clone https://github.com/aloki-alok/mctop &amp;&amp; cd mctop</span>\n'
-        '<span class="ln"><span class="o-dim">$</span> OPENROUTER_API_KEY=... ./leaderboard/run.sh</span>'
-    )
     return f'''  <section class="phero board-hero" aria-labelledby="hero-title">
     <h1 id="hero-title">How well do MCP servers work for agents?</h1>
-    <p class="lede">Agent pass rates and lint scores from saved runs.</p>
+    <p class="lede">{registry.intro()}</p>
   </section>
+
+{registry.board(lintboard.section(), len(lintboard.NAMES))}
 
   <section class="phero board-hero board-agents" id="agents" aria-labelledby="agents-title">
     <h2 id="agents-title">Can an agent finish the job?</h2>
+    <p class="lede">A score reads the tool list. This test goes further: a real model gets a real task and the server's tools, and we check what it did.</p>
 {heat(results)}
     <p class="heat-note">A run passes only when the agent calls the right tools and gives the right answer. For a write, mctop then reads GitHub to check the change happened. {runs} runs per task and model, ${spent:.2f} in model cost.</p>
   </section>
 
 {''.join(server(*res, ms) for res in results)}
 
-{lintboard.section()}
-
   <section class="rerun" aria-labelledby="rerun-title">
     <div class="sec-head">
-      <h2 id="rerun-title">Rerun it yourself.</h2>
-      <p><code>mctop lint</code> needs no key. Agent runs use <code>mctop eval</code> through OpenRouter and stop at $25.</p>
+      <h2 id="rerun-title">Check your own server</h2>
+      <p>Paste its address on <a href="/score/">the score page</a>, or run mctop yourself. A score is free and needs no key.</p>
     </div>
-    <div class="panel">
-      <pre class="term">{rerun}</pre>
-    </div>
-    <p class="rerun-note">The GitHub tasks need <code>gh</code> logged in, and they write to <a href="https://github.com/aloki-alok/mctop-leaderboard-sandbox">a sandbox repo</a>. Point them at your own copy first. Task files, results and the script live in <a href="{LB_TREE.replace('/blob/', '/tree/')}">leaderboard/</a>.</p>
+    {command_block('$ mctop lint https://your-server.com/mcp', 'Score a server')}
+    <p class="rerun-note">To test it with a real model, <a href="/docs/#eval">write a task and run mctop eval</a>. That uses your own model key. The tasks behind the results above are <a href="{LB_TREE.replace('/blob/', '/tree/')}">on GitHub</a>.</p>
   </section>
 
 {close}'''

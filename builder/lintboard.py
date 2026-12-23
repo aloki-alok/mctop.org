@@ -1,34 +1,12 @@
 import json
 from collections import Counter
 
+from brands import NAMES, logo
 from docs import out
 from shell import REPO, ROOT, SITE, esc
 
 RUNS = ROOT / 'data/servers'
 JSON_PATH = '/leaderboard/lint-scores.json'
-
-NAMES = {
-    'microsoft-learn': 'Microsoft Learn',
-    'context7': 'Context7',
-    'cloudflare-docs': 'Cloudflare Docs',
-    'kiwi': 'Kiwi.com flight search',
-    'exa': 'Exa search',
-    'aws-knowledge': 'AWS Knowledge',
-    'mcp-docs': 'Model Context Protocol docs',
-    'langchain-docs': 'LangChain docs',
-    'fastmcp-docs': 'FastMCP docs',
-    'openai-docs': 'OpenAI docs',
-    'deepwiki': 'DeepWiki',
-    'huggingface': 'Hugging Face',
-    'grep-app': 'Grep by Vercel',
-    'gitmcp-mctop': 'GitMCP',
-    'coingecko': 'CoinGecko',
-    'manifold': 'Manifold Markets',
-    'jina': 'Jina AI',
-    'astro': 'Astro Docs',
-    'svelte': 'Svelte',
-}
-
 
 def load():
     urls = json.loads((RUNS / 'urls.json').read_text())
@@ -101,7 +79,7 @@ def row(r):
     heat = score_level(r['score'])
     return f"""      <details class="ls-row" id="ls-{r['key']}">
         <summary>
-          <span class="ls-name"><b>{esc(r['name'])}</b><span>{esc(host(r['url']))}</span></span>
+          <span class="ls-name">{logo(r['url'], 40)}<b>{esc(r['name'])}</b><span>{esc(host(r['url']))}</span></span>
           <span class="ls-score {heat}" aria-label="score {r['score']}">{r['score']}</span>
           <span class="ls-num"><span class="ls-k">tools</span> {r['tools']}</span>
           <span class="ls-num"><span class="ls-k">tokens per turn</span> {r['tokens']:,}</span>
@@ -118,16 +96,9 @@ def section():
         '<div class="ls-head" aria-hidden="true"><span>server</span><span>score</span><span>tools</span>'
         '<span>tokens per turn</span><span>findings</span><span>cut short in</span></div>'
     )
-    return f"""  <section class="lint-scores" id="lint-scores" aria-labelledby="ls-title">
-    <div class="sec-head">
-      <h2 id="ls-title">How {len(rows)} public servers score on lint.</h2>
-      <p>{summary(rows)} <a href="{JSON_PATH}">JSON</a>.</p>
-    </div>
-    <div class="ls-table">
-      {head}
-{chr(10).join(row(r) for r in rows)}
-    </div>
-  </section>"""
+    table = f'<div class="ls-table">{head}{"".join(row(r) for r in rows)}</div>'
+    note = f'<p class="lb-foot">{summary(rows)} <a href="{JSON_PATH}">JSON</a>.</p>'
+    return f'<div class="lint-scores" id="lint-scores">{table}{note}</div>'
 
 
 def json_export():

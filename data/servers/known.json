@@ -1,0 +1,246 @@
+[
+ {
+  "name": "Astro Docs",
+  "url": "https://mcp.docs.astro.build/mcp",
+  "key": "astro"
+ },
+ {
+  "name": "AWS Knowledge",
+  "url": "https://knowledge-mcp.global.api.aws",
+  "key": "aws-knowledge"
+ },
+ {
+  "name": "Cloudflare Docs",
+  "url": "https://docs.mcp.cloudflare.com/mcp",
+  "key": "cloudflare-docs",
+  "registry": "com.cloudflare.mcp/mcp"
+ },
+ {
+  "name": "CoinGecko",
+  "url": "https://mcp.api.coingecko.com/mcp",
+  "key": "coingecko"
+ },
+ {
+  "name": "Context7",
+  "url": "https://mcp.context7.com/mcp",
+  "key": "context7",
+  "registry": "io.github.upstash/context7"
+ },
+ {
+  "name": "DeepWiki",
+  "url": "https://mcp.deepwiki.com/mcp",
+  "key": "deepwiki"
+ },
+ {
+  "name": "Exa search",
+  "url": "https://mcp.exa.ai/mcp",
+  "key": "exa",
+  "registry": "ai.exa/exa"
+ },
+ {
+  "name": "FastMCP docs",
+  "url": "https://gofastmcp.com/mcp",
+  "key": "fastmcp-docs"
+ },
+ {
+  "name": "GitMCP",
+  "url": "https://gitmcp.io/aloki-alok/mctop",
+  "key": "gitmcp-mctop"
+ },
+ {
+  "name": "Grep by Vercel",
+  "url": "https://mcp.grep.app",
+  "key": "grep-app"
+ },
+ {
+  "name": "Hugging Face",
+  "url": "https://huggingface.co/mcp",
+  "key": "huggingface"
+ },
+ {
+  "name": "Jina AI",
+  "url": "https://mcp.jina.ai/sse",
+  "key": "jina"
+ },
+ {
+  "name": "Kiwi.com flight search",
+  "url": "https://mcp.kiwi.com",
+  "key": "kiwi"
+ },
+ {
+  "name": "LangChain docs",
+  "url": "https://docs.langchain.com/mcp",
+  "key": "langchain-docs"
+ },
+ {
+  "name": "Manifold Markets",
+  "url": "https://api.manifold.markets/v0/mcp",
+  "key": "manifold"
+ },
+ {
+  "name": "Model Context Protocol docs",
+  "url": "https://modelcontextprotocol.io/mcp",
+  "key": "mcp-docs"
+ },
+ {
+  "name": "Microsoft Learn",
+  "url": "https://learn.microsoft.com/api/mcp",
+  "key": "microsoft-learn",
+  "registry": "com.microsoft/microsoft-learn-mcp"
+ },
+ {
+  "name": "OpenAI docs",
+  "url": "https://developers.openai.com/mcp",
+  "key": "openai-docs"
+ },
+ {
+  "name": "Svelte",
+  "url": "https://mcp.svelte.dev/mcp",
+  "key": "svelte",
+  "registry": "dev.svelte/mcp"
+ },
+ {
+  "name": "Clerk",
+  "url": "https://mcp.clerk.com/mcp",
+  "key": "clerk",
+  "registry": "com.clerk/mcp"
+ },
+ {
+  "name": "Firecrawl",
+  "url": "https://mcp.firecrawl.dev/v2/mcp",
+  "key": "firecrawl",
+  "registry": "io.github.firecrawl/firecrawl-mcp-server"
+ },
+ {
+  "name": "GitHub",
+  "url": "https://api.githubcopilot.com/mcp/",
+  "sign_in": true,
+  "registry": "io.github.github/github-mcp-server"
+ },
+ {
+  "name": "Notion",
+  "url": "https://mcp.notion.com/mcp",
+  "sign_in": true,
+  "registry": "com.notion/mcp"
+ },
+ {
+  "name": "Linear",
+  "url": "https://mcp.linear.app/mcp",
+  "sign_in": true,
+  "registry": "app.linear/linear"
+ },
+ {
+  "name": "Stripe",
+  "url": "https://mcp.stripe.com",
+  "sign_in": true,
+  "registry": "com.stripe/mcp"
+ },
+ {
+  "name": "Supabase",
+  "url": "https://mcp.supabase.com/mcp",
+  "sign_in": true,
+  "registry": "com.supabase/mcp"
+ },
+ {
+  "name": "Vercel",
+  "url": "https://mcp.vercel.com",
+  "sign_in": true,
+  "registry": "com.vercel/vercel-mcp"
+ },
+ {
+  "name": "Atlassian",
+  "url": "https://mcp.atlassian.com/v1/sse",
+  "sign_in": true,
+  "registry": "com.atlassian/atlassian-mcp-server"
+ },
+ {
+  "name": "Zapier",
+  "url": "https://mcp.zapier.com/api/v1/connect",
+  "sign_in": true,
+  "registry": "com.zapier/mcp"
+ },
+ {
+  "name": "GitLab",
+  "url": "https://gitlab.com/api/v4/mcp",
+  "sign_in": true,
+  "registry": "com.gitlab/mcp"
+ },
+ {
+  "name": "Airtable",
+  "url": "https://mcp.airtable.com/mcp",
+  "sign_in": true,
+  "registry": "com.airtable/mcp"
+ },
+ {
+  "name": "Webflow",
+  "url": "https://mcp.webflow.com/mcp",
+  "sign_in": true,
+  "registry": "com.webflow/mcp"
+ },
+ {
+  "name": "Wix",
+  "url": "https://mcp.wix.com/mcp",
+  "sign_in": true,
+  "registry": "com.wix/mcp"
+ },
+ {
+  "name": "PostHog",
+  "url": "https://mcp.posthog.com/mcp",
+  "sign_in": true,
+  "registry": "com.posthog/mcp"
+ },
+ {
+  "name": "Neon",
+  "url": "https://mcp.neon.tech/mcp",
+  "sign_in": true,
+  "registry": "com.neon/mcp"
+ },
+ {
+  "name": "monday.com",
+  "url": "https://mcp.monday.com/mcp",
+  "sign_in": true,
+  "registry": "com.monday/monday.com"
+ },
+ {
+  "name": "Railway",
+  "url": "https://mcp.railway.com/",
+  "sign_in": true,
+  "registry": "com.railway/mcp"
+ },
+ {
+  "name": "Resend",
+  "url": "https://mcp.resend.com/mcp",
+  "sign_in": true,
+  "registry": "com.resend/mcp"
+ },
+ {
+  "name": "Grafana",
+  "url": "https://mcp.grafana.com/mcp",
+  "sign_in": true,
+  "registry": "io.github.grafana/mcp-grafana"
+ },
+ {
+  "name": "Prisma",
+  "url": "https://mcp.prisma.io/mcp",
+  "sign_in": true,
+  "registry": "io.prisma/mcp"
+ },
+ {
+  "name": "DigitalOcean",
+  "url": "https://mcp.digitalocean.com/mcp",
+  "sign_in": true,
+  "registry": "com.digitalocean/mcp"
+ },
+ {
+  "name": "Apify",
+  "url": "https://mcp.apify.com/",
+  "sign_in": true,
+  "registry": "com.apify/apify-mcp-server"
+ },
+ {
+  "name": "Todoist",
+  "url": "https://ai.todoist.net/mcp",
+  "sign_in": true,
+  "registry": "net.todoist/mcp"
+ }
+]

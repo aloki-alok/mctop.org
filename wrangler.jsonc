@@ -13,5 +13,6 @@
     { "pattern": "mctop.org", "custom_domain": true },
     { "pattern": "www.mctop.org", "custom_domain": true }
   ],
-  "observability": { "enabled": true }
+  "ratelimits": [{ "name": "RELAY_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  "observability": { "enabled": false }
 }

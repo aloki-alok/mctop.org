@@ -1,6 +1,7 @@
 import html
 import re
 
+from brands import logo
 from pages import KEYS, TARGET, explorer, frame
 from shell import REPO, ROOT, esc, install
 
@@ -47,12 +48,22 @@ def pre(text: str, label: str) -> str:
     return f'<pre class="out" tabindex="0" role="region"{aria}>{lines}</pre>'
 
 
-def command_block(chunk: str, label: str) -> str:
+def command_logo(cmd: str) -> str:
+    target = re.search(r'https://\S+', cmd)
+    if target:
+        return logo(target[0], 24)
+    return logo('https://mcp.svelte.dev', 24) if 'svelte.yaml' in cmd else ''
+
+
+def command_block(chunk: str, label: str, short: str = '') -> str:
     cmd, _, body = chunk.removeprefix('$ ').partition('\n')
-    output = pre(body, label) if body.strip() else ''
+    output = pre(short or body, label) if body.strip() else ''
+    if short:
+        count = len(body.strip('\n').split('\n'))
+        output += f'<details class="whole"><summary>Show all {count} lines</summary>{pre(body, label + ", in full")}</details>'
     return (
         '<div class="code" data-install>'
-        '<div class="code-top"><span class="ps" aria-hidden="true">$</span>'
+        f'<div class="code-top">{command_logo(cmd)}<span class="ps" aria-hidden="true">$</span>'
         f'<code data-inst-code>{esc(cmd)}</code>'
         f'<button class="code-copy" type="button" data-copy="{esc(cmd)}" aria-label="Copy this command">Copy</button></div>'
         f'{output}</div>'
@@ -65,6 +76,45 @@ def out(text: str, label: str = '') -> str:
         return f'<div class="code">{pre(text, label)}</div>'
     blocks = [command_block(c, label) for c in re.split(r'\n(?=\$ )', text)]
     return blocks[0] if len(blocks) == 1 else f'<div class="code-set">{"".join(blocks)}</div>'
+
+
+def groups(body: str) -> list[list[str]]:
+    found = []
+    for line in body.strip('\n').split('\n'):
+        if found and re.match(r'^\s+(fix:|transcript:)|^ {10,}', line):
+            found[-1].append(line)
+        else:
+            found.append([line])
+    return found
+
+
+def sample(text: str, label: str, keep) -> str:
+    chunk = text.strip('\n')
+    body = chunk.partition('\n')[2]
+    short = '\n'.join(line for group in groups(body) if keep(group[0]) for line in group if 'transcript:' not in line)
+    return command_block(chunk, label, short)
+
+
+def lint_sample():
+    whole = '$ mctop lint https://mcp.svelte.dev/mcp\n' + (RUNS / 'lint-svelte.txt').read_text().strip('\n')
+    return command_block(whole, 'Lint output', lint_out().partition('\n')[2])
+
+
+def clients_sample():
+    return sample(clients_out(), 'Clients output', lambda line: re.match(r'^\S|\s+(works|limit)\s', line))
+
+
+def auth_sample():
+    return sample(auth_out(), 'Auth output', lambda line: re.match(r'^\S|\s+(fail)\s|\s+pass\s+(resource-match|pkce|https)\s', line))
+
+
+def eval_sample():
+    failed = iter([True])
+    return sample(eval_out(), 'Eval output', lambda line: next(failed, False) if 'FAIL' in line else not re.search(r'run \d+/\d+$', line))
+
+
+def more(title, *body):
+    return f'<details class="extra"><summary>{title}</summary><div>{"".join(body)}</div></details>'
 
 
 def run(name, start=0, stop=None):
@@ -249,19 +299,22 @@ def lint_section():
         'mctop lint &lt;target&gt;',
         'Score the tools the way an agent reads them.',
         'Scores the tool list out of 100. Each finding names a fix. No API key.',
-        out(lint_out(), 'Lint output'),
-        facts(
-            [
-                'It flags short or missing descriptions, undocumented parameters, a missing <code>outputSchema</code> or annotations, '
-                'and tools that cost over 1,000 tokens on every agent turn.',
-                'It flags read tools with no way to choose how much comes back, duplicate or overlapping tools, '
-                'and a tool list over 10,000 tokens.',
-                'It flags an old protocol version, invalid JSON Schema, injection phrases, hidden Unicode, leaked keys, '
-                'and free-form command, code and URL parameters.',
-                '<code>--min-score N</code> exits 1 below N, so lint can gate CI. '
-                '<code>--report json</code> prints the report as JSON.',
-                '<a href="/leaderboard/#lint-scores">See how 19 public servers score</a>.',
-            ]
+        lint_sample(),
+        more(
+            'What lint checks, and how to use it in CI',
+            facts(
+                [
+                    'It flags short or missing descriptions, undocumented parameters, a missing <code>outputSchema</code> or annotations, '
+                    'and tools that cost over 1,000 tokens on every agent turn.',
+                    'It flags read tools with no way to choose how much comes back, duplicate or overlapping tools, '
+                    'and a tool list over 10,000 tokens.',
+                    'It flags an old protocol version, invalid JSON Schema, injection phrases, hidden Unicode, leaked keys, '
+                    'and free-form command, code and URL parameters.',
+                    '<code>--min-score N</code> exits 1 below N, so lint can gate CI. '
+                    '<code>--report json</code> prints the report as JSON.',
+                    '<a href="/leaderboard/#lint-scores">See how public servers score</a>.',
+                ]
+            ),
         ),
     )
 
@@ -272,22 +325,25 @@ def clients_section():
         'mctop clients &lt;target&gt;',
         'See which clients will cut it short.',
         'Checks a server against the limits each client publishes.',
-        out(clients_out(), 'Clients output'),
-        terms(
-            [
-                (
-                    'works',
-                    'Every limit the client publishes is known, and the server passes all of them.',
-                ),
-                (
-                    'limit',
-                    'The server breaks a published limit. The line names the limit and the fix.',
-                ),
-                (
-                    'unknown',
-                    'The client publishes no limit for that area. Unknown is never a pass.',
-                ),
-            ]
+        clients_sample(),
+        more(
+            'What each result means',
+            terms(
+                [
+                    (
+                        'works',
+                        'Every limit the client publishes is known, and the server passes all of them.',
+                    ),
+                    (
+                        'limit',
+                        'The server breaks a published limit. The line names the limit and the fix.',
+                    ),
+                    (
+                        'unknown',
+                        'The client publishes no limit for that area. Unknown is never a pass.',
+                    ),
+                ]
+            ),
         ),
     )
 
@@ -298,13 +354,16 @@ def auth_section():
         'mctop auth &lt;url&gt;',
         'See whether clients can sign in.',
         'Reads sign-in metadata. Does not register a client or sign in.',
-        out(auth_out(), 'Auth output'),
-        terms(
-            [
-                ('pass', 'A client finds what it needs.'),
-                ('warn', 'Sign-in works, but a client loses something, such as refresh tokens or the issuer check.'),
-                ('fail', 'A client cannot sign in on its own. auth exits 1, so it can gate CI.'),
-            ]
+        auth_sample(),
+        more(
+            'What each result means',
+            terms(
+                [
+                    ('pass', 'A client finds what it needs.'),
+                    ('warn', 'Sign-in works, but a client loses something, such as refresh tokens or the issuer check.'),
+                    ('fail', 'A client cannot sign in on its own. auth exits 1, so it can gate CI.'),
+                ]
+            ),
         ),
     )
 
@@ -315,17 +374,20 @@ def eval_section():
         'mctop eval &lt;tasks.yaml&gt;',
         'Measure how often an agent gets it right.',
         'Runs a model several times per task and reports the pass rate with a 95% range.',
-        out(TASKS_YAML, 'Tasks file'),
-        out(eval_out(), 'Eval output'),
-        facts(
-            [
-                'Each failed run names the step it broke at and why: wrong tool, tool error, gave up, wrong answer, '
-                'claimed success or step limit.',
-                'Use <code>openai:&lt;model&gt;</code> with any OpenAI-compatible API, such as OpenRouter, Ollama or llama.cpp, '
-                'or <code>anthropic:&lt;model&gt;</code>. Pass <code>--model</code> more than once to compare.',
-                'Save a baseline with <code>--save-baseline</code>, and <code>--baseline</code> exits 1 when a task gets worse.',
-                '<code>--chaos</code> reruns each task with timeouts, rate limits, duplicate calls, and partial or slow results.',
-            ]
+        '<p class="sub">Write what you want an agent to do</p>' + out(TASKS_YAML, 'Tasks file'),
+        '<p class="sub">Run it against a real model</p>' + eval_sample(),
+        more(
+            'Models, baselines and stress runs',
+            facts(
+                [
+                    'Each failed run names the step it broke at and why: wrong tool, tool error, gave up, wrong answer, '
+                    'claimed success or step limit.',
+                    'Use <code>openai:&lt;model&gt;</code> with any OpenAI-compatible API, such as OpenRouter, Ollama or llama.cpp, '
+                    'or <code>anthropic:&lt;model&gt;</code>. Pass <code>--model</code> more than once to compare.',
+                    'Save a baseline with <code>--save-baseline</code>, and <code>--baseline</code> exits 1 when a task gets worse.',
+                    '<code>--chaos</code> reruns each task with timeouts, rate limits, duplicate calls, and partial or slow results.',
+                ]
+            ),
         ),
     )
 
@@ -337,12 +399,15 @@ def fix_section():
         'Rewrite the descriptions agents trip on.',
         'Rewrites descriptions, reruns the tasks, and keeps the change only when the pass rate rises.',
         out(fix_out(), 'Fix output'),
-        facts(
-            [
-                '<code>--proposer</code> picks the model that writes the patch. <code>--patch</code> measures a patch you wrote.',
-                "A patch is rejected when any task gets worse, or when a description gives away a task's answer.",
-                "fix never changes the server. Apply an accepted patch to your server's code.",
-            ]
+        more(
+            'Choose the model, or bring your own patch',
+            facts(
+                [
+                    '<code>--proposer</code> picks the model that writes the patch. <code>--patch</code> measures a patch you wrote.',
+                    "A patch is rejected when any task gets worse, or when a description gives away a task's answer.",
+                    "fix never changes the server. Apply an accepted patch to your server's code.",
+                ]
+            ),
         ),
     )
 
@@ -354,32 +419,35 @@ def test_section():
         'Fail the build when the server drifts.',
         'Exits 0 on pass and 1 on fail.',
         spec_and_run(),
-        terms(
-            [
-                (
-                    'bad arguments',
-                    'A read-only tool called with a required argument missing must return a tool error.',
-                ),
-                (
-                    'stable list',
-                    'A second connection must list the same tools, in the same order.',
-                ),
-                (
-                    'resource links',
-                    'Every <code>resource_link</code> in a reply must open with <code>resources/read</code>.',
-                ),
-                (
-                    'origin',
-                    'A local HTTP server must refuse a request from a foreign origin.',
-                ),
-            ]
-        ),
-        facts(
-            [
-                'Unknown keys are errors, so a typo never passes in silence. Pin a schema, and the report names the field that changed.',
-                'A reply that cuts text short, or runs past 10,000 tokens, fails the call.',
-                '<code>mctop record &lt;target&gt; -o spec.yaml</code> writes a spec from the calls you make in the client.',
-            ]
+        more(
+            'What test checks',
+            terms(
+                [
+                    (
+                        'bad arguments',
+                        'A read-only tool called with a required argument missing must return a tool error.',
+                    ),
+                    (
+                        'stable list',
+                        'A second connection must list the same tools, in the same order.',
+                    ),
+                    (
+                        'resource links',
+                        'Every <code>resource_link</code> in a reply must open with <code>resources/read</code>.',
+                    ),
+                    (
+                        'origin',
+                        'A local HTTP server must refuse a request from a foreign origin.',
+                    ),
+                ]
+            ),
+            facts(
+                [
+                    'Unknown keys are errors, so a typo never passes in silence. Pin a schema, and the report names the field that changed.',
+                    'A reply that cuts text short, or runs past 10,000 tokens, fails the call.',
+                    '<code>mctop record &lt;target&gt; -o spec.yaml</code> writes a spec from the calls you make in the client.',
+                ]
+            ),
         ),
         '<p class="sub">In GitHub Actions</p>' + out(CI_YAML, 'GitHub Actions steps'),
     )
@@ -403,13 +471,16 @@ def call_section():
         'Get the answer without opening the client.',
         'ls lists what a server offers. call runs one tool and prints the result on stdout, ready to pipe into jq.',
         out(call_out(), 'ls and call output'),
-        facts(
-            [
-                'Arguments are <code>key=value</code> pairs. Values that look like JSON keep their type. '
-                "Pass a whole object with <code>--json '{...}'</code>.",
-                'call exits 1 when the tool returns an error, so <code>set -e</code> and <code>&amp;&amp;</code> work.',
-                'Pass headers with <code>-H "Name: value"</code>. For OAuth servers, run <code>mctop login &lt;url&gt;</code> once.',
-            ]
+        more(
+            'Arguments, errors and headers',
+            facts(
+                [
+                    'Arguments are <code>key=value</code> pairs. Values that look like JSON keep their type. '
+                    "Pass a whole object with <code>--json '{...}'</code>.",
+                    'call exits 1 when the tool returns an error, so <code>set -e</code> and <code>&amp;&amp;</code> work.',
+                    'Pass headers with <code>-H "Name: value"</code>. For OAuth servers, run <code>mctop login &lt;url&gt;</code> once.',
+                ]
+            ),
         ),
     )
 
@@ -421,11 +492,14 @@ def agents_section():
         'Let your agent run the checks.',
         'Serves the checks as MCP tools.',
         out(agents_out(), 'Adding mctop to Claude Code'),
-        facts(
-            [
-                'eval and fix call a model, so they need its API key in the environment of <code>mctop mcp</code>.',
-                'The tools run whatever target the agent names. Approve each call in your client.',
-            ]
+        more(
+            'Before you connect it',
+            facts(
+                [
+                    'eval and fix call a model, so they need its API key in the environment of <code>mctop mcp</code>.',
+                    'The tools run whatever target the agent names. Approve each call in your client.',
+                ]
+            ),
         ),
     )
 

@@ -1,0 +1,217 @@
+{
+ "ai.todoist.net": {
+  "file": "ai-todoist-net.png",
+  "from": "https://app.todoist.com/apple-touch-icon.png",
+  "source": "registry"
+ },
+ "api.githubcopilot.com": {
+  "file": "api-githubcopilot-com.png",
+  "from": "https://github.com/github.png?size=96",
+  "source": "repository"
+ },
+ "api.manifold.markets": {
+  "file": "api-manifold-markets.png",
+  "from": "https://www.google.com/s2/favicons?domain=manifold.markets&sz=128",
+  "source": "favicon service"
+ },
+ "developers.openai.com": {
+  "file": "developers-openai-com.png",
+  "from": "https://developers.openai.com/favicon.png",
+  "source": "website"
+ },
+ "docs.langchain.com": {
+  "file": "docs-langchain-com.png",
+  "from": "https://docs.langchain.com/mintlify-assets/_mintlify/favicons/langchain-5e9cc07a/YSQua9Gt91yRswvJ/_generated/favicon/android-chrome-192x192.png",
+  "source": "website"
+ },
+ "docs.mcp.cloudflare.com": {
+  "file": "docs-mcp-cloudflare-com.png",
+  "from": "https://www.cloudflare.com/favicon.ico",
+  "source": "website"
+ },
+ "gitlab.com": {
+  "file": "gitlab-com.png",
+  "from": "https://about.gitlab.com/images/ico/favicon-192x192.png",
+  "source": "website"
+ },
+ "gitmcp.io": {
+  "file": "gitmcp-io.png",
+  "from": "https://gitmcp.io/img/icon_black_cropped.png",
+  "source": "website"
+ },
+ "gofastmcp.com": {
+  "file": "gofastmcp-com.png",
+  "from": "https://gofastmcp.com/brand/favicon-dark.svg",
+  "source": "website"
+ },
+ "huggingface.co": {
+  "file": "huggingface-co.png",
+  "from": "https://www.google.com/s2/favicons?domain=huggingface.co&sz=128",
+  "source": "favicon service"
+ },
+ "knowledge-mcp.global.api.aws": {
+  "file": "knowledge-mcp-global-api-aws.png",
+  "from": "https://github.com/awslabs.png?size=96",
+  "source": "website"
+ },
+ "learn.microsoft.com": {
+  "file": "learn-microsoft-com.png",
+  "from": "https://learn.microsoft.com/apple-touch-icon.png",
+  "source": "website"
+ },
+ "mcp.airtable.com": {
+  "file": "mcp-airtable-com.png",
+  "from": "https://www.airtable.com/favicon.ico",
+  "source": "website"
+ },
+ "mcp.api.coingecko.com": {
+  "file": "mcp-api-coingecko-com.png",
+  "from": "https://www.google.com/s2/favicons?domain=coingecko.com&sz=128",
+  "source": "favicon service"
+ },
+ "mcp.apify.com": {
+  "file": "mcp-apify-com.png",
+  "from": "https://mcp.apify.com/images/apify-icon.svg",
+  "source": "registry"
+ },
+ "mcp.atlassian.com": {
+  "file": "mcp-atlassian-com.png",
+  "from": "https://wac-cdn.atlassian.com/assets/img/favicons/atlassian/favicon.png",
+  "source": "website"
+ },
+ "mcp.clerk.com": {
+  "file": "mcp-clerk-com.png",
+  "from": "https://img.clerk.com/static/clerk.svg",
+  "source": "server"
+ },
+ "mcp.context7.com": {
+  "file": "mcp-context7-com.png",
+  "from": "https://context7.com/context7-icon-green.svg",
+  "source": "server"
+ },
+ "mcp.deepwiki.com": {
+  "file": "mcp-deepwiki-com.png",
+  "from": "https://www.google.com/s2/favicons?domain=deepwiki.com&sz=128",
+  "source": "favicon service"
+ },
+ "mcp.digitalocean.com": {
+  "file": "mcp-digitalocean-com.png",
+  "from": "https://docs.digitalocean.com/favicon.svg",
+  "source": "website"
+ },
+ "mcp.docs.astro.build": {
+  "file": "mcp-docs-astro-build.png",
+  "from": "https://docs.astro.build/favicon.ico",
+  "source": "website"
+ },
+ "mcp.exa.ai": {
+  "file": "mcp-exa-ai.png",
+  "from": "https://exa.ai/icon.svg",
+  "source": "server"
+ },
+ "mcp.firecrawl.dev": {
+  "file": "mcp-firecrawl-dev.png",
+  "from": "https://github.com/firecrawl.png?size=96",
+  "source": "repository"
+ },
+ "mcp.grafana.com": {
+  "file": "mcp-grafana-com.png",
+  "from": "https://raw.githubusercontent.com/grafana/mcp-grafana/main/assets/icon.png",
+  "source": "registry"
+ },
+ "mcp.grep.app": {
+  "file": "mcp-grep-app.png",
+  "from": "https://www.google.com/s2/favicons?domain=grep.app&sz=128",
+  "source": "favicon service"
+ },
+ "mcp.jina.ai": {
+  "file": "mcp-jina-ai.png",
+  "from": "https://jina.ai/icons/apple-icon-180x180.png",
+  "source": "website"
+ },
+ "mcp.kiwi.com": {
+  "file": "mcp-kiwi-com.png",
+  "from": "https://images.kiwi.com/favicons/icons/kiwicom/android-icon-192x192.png",
+  "source": "website"
+ },
+ "mcp.linear.app": {
+  "file": "mcp-linear-app.png",
+  "from": "https://static.linear.app/integrations/mcp/icon.svg",
+  "source": "registry"
+ },
+ "mcp.monday.com": {
+  "file": "mcp-monday-com.png",
+  "from": "https://cdn.prod.website-files.com/656da6fea306219773d04208/65af6bd6e742d497b5f23f69_645898132bbaac20f1963919_256x256.png",
+  "source": "website"
+ },
+ "mcp.neon.tech": {
+  "file": "mcp-neon-tech.png",
+  "from": "https://neon.com/brand/neon-logomark-light-color.svg",
+  "source": "registry"
+ },
+ "mcp.notion.com": {
+  "file": "mcp-notion-com.png",
+  "from": "https://www.notion.com/front-static/shared/logos/block-sticker-v3.svg",
+  "source": "website"
+ },
+ "mcp.posthog.com": {
+  "file": "mcp-posthog-com.png",
+  "from": "https://brand.posthog.com/logo/posthog-logomark-square.svg",
+  "source": "registry"
+ },
+ "mcp.prisma.io": {
+  "file": "mcp-prisma-io.png",
+  "from": "https://www.prisma.io/docs/icon.svg?icon.33jj2rcm8g1fz.svg",
+  "source": "website"
+ },
+ "mcp.railway.com": {
+  "file": "mcp-railway-com.png",
+  "from": "https://railway.com/apple-touch-icon.png",
+  "source": "website"
+ },
+ "mcp.resend.com": {
+  "file": "mcp-resend-com.png",
+  "from": "https://mcp.resend.com/icon.svg",
+  "source": "registry"
+ },
+ "mcp.stripe.com": {
+  "file": "mcp-stripe-com.png",
+  "from": "https://images.stripeassets.com/fzn2n1nzq965/1hgcBNd12BfT9VLgbId7By/01d91920114b124fb4cf6d448f9f06eb/favicon.svg",
+  "source": "website"
+ },
+ "mcp.supabase.com": {
+  "file": "mcp-supabase-com.png",
+  "from": "https://supabase.com/docs/favicon/apple-icon-180x180.png",
+  "source": "website"
+ },
+ "mcp.svelte.dev": {
+  "file": "mcp-svelte-dev.png",
+  "from": "https://mcp.svelte.dev/logo.svg",
+  "source": "server"
+ },
+ "mcp.vercel.com": {
+  "file": "mcp-vercel-com.png",
+  "from": "https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-256x256.png",
+  "source": "website"
+ },
+ "mcp.webflow.com": {
+  "file": "mcp-webflow-com.png",
+  "from": "https://cdn.prod.website-files.com/686294e263eb7e215bd232f7/686d53d0446d4237b2f38c5f_webclip.png",
+  "source": "website"
+ },
+ "mcp.wix.com": {
+  "file": "mcp-wix-com.png",
+  "from": "https://www.wix.com/favicon.ico",
+  "source": "website"
+ },
+ "mcp.zapier.com": {
+  "file": "mcp-zapier-com.png",
+  "from": "https://docs.zapier.com/mintlify-assets/_mintlify/favicons/zapier-82f0e938/YBlPOOl2M7kSqqiA/_generated/favicon/android-chrome-192x192.png",
+  "source": "website"
+ },
+ "modelcontextprotocol.io": {
+  "file": "modelcontextprotocol-io.png",
+  "from": "https://www.google.com/s2/favicons?domain=modelcontextprotocol.io&sz=128",
+  "source": "favicon service"
+ }
+}

@@ -17,5 +17,7 @@
  "mcp-docs": "https://modelcontextprotocol.io/mcp",
  "microsoft-learn": "https://learn.microsoft.com/api/mcp",
  "openai-docs": "https://developers.openai.com/mcp",
- "svelte": "https://mcp.svelte.dev/mcp"
+ "svelte": "https://mcp.svelte.dev/mcp",
+ "clerk": "https://mcp.clerk.com/mcp",
+ "firecrawl": "https://mcp.firecrawl.dev/v2/mcp"
 }

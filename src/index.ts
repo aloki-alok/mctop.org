@@ -1,9 +1,8 @@
-// mctop.org worker: canonicalise www -> apex, then serve static assets.
-// The install script ships as a static asset (public/install) with a text/plain
-// content-type via public/_headers, so the worker module carries no shell
-// content (which the upload API's WAF rejects) and stays trivial.
+import { type Limiter, relay } from "./relay.ts";
+
 interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
+  RELAY_LIMIT: Limiter;
 }
 
 export default {
@@ -12,6 +11,9 @@ export default {
     if (url.hostname.startsWith("www.")) {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 308);
+    }
+    if (url.pathname === "/relay") {
+      return relay({ request: req, limiter: env.RELAY_LIMIT, send: (target, init) => fetch(target, init) });
     }
     return env.ASSETS.fetch(req);
   },

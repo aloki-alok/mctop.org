@@ -3,10 +3,22 @@
       <h1 id="hero-title"><span class="ln">Make AI agents</span><span class="ln">actually <span class="hl">pick</span> <span class="u">your tools.</span></span></h1>
       <p class="sub">Agents see your tool names, descriptions and inputs, not your code. <b>mctop</b> shows what confuses them, and how to fix it.</p>
     </div>
+    <div class="start">
+      <form class="ask" action="/score/">
+        <label class="sr-only" for="ask-url">MCP server address</label>
+        <input id="ask-url" name="url" type="url" inputmode="url" autocomplete="url" enterkeyhint="go" spellcheck="false" required placeholder="https://your-server.com/mcp">
+        <button type="submit">Score my server</button>
+      </form>
+      %DOCK%
+    </div>
+    <div class="sample">
+      %SAMPLE_LOGO%
+      <h2>Svelte’s MCP server scores %SAMPLE%</h2>
+      <p>These are its four tools. Open one to see what trips up an agent. <a href="/score/?url=https://mcp.svelte.dev/mcp">See the full score</a></p>
+    </div>
     <div class="cards" id="cards">
         %CARDS%
     </div>
-    %DOCK%
   </section>
 
   <section class="why" id="why" aria-labelledby="why-title">
@@ -29,7 +41,7 @@
 
   <section class="seen" id="servers" aria-labelledby="seen-title">
     <div class="sec-head">
-      <h2 id="seen-title">What lint finds on servers you know</h2>
+      <h2 id="seen-title">Look inside a score</h2>
     </div>
     <div class="seen-tabs" role="tablist" aria-label="Server">
         %SEEN_TABS%
@@ -40,7 +52,7 @@
   </section>
 
   <section class="proof" id="proof" aria-labelledby="proof-title">
-    <h2 id="proof-title">What lint found on 19 public servers</h2>
+    <h2 id="proof-title">How servers you know score</h2>
     %PROOF%
   </section>
 
@@ -69,7 +81,7 @@
 
   <section class="board" id="leaderboard" aria-labelledby="board-title">
     <div class="sec-head">
-      <h2 id="board-title">How public servers score</h2>
+      <h2 id="board-title">Can an agent finish the job?</h2>
       <p>%BOARD_DATE%</p>
     </div>
 %HEAT%

@@ -43,7 +43,7 @@ def responsive(doc):
     )
 
 
-NAV = [('Docs', '/docs/'), ('Leaderboard', '/leaderboard/')]
+NAV = [('Score', '/score/'), ('Docs', '/docs/'), ('Leaderboard', '/leaderboard/')]
 
 REDIRECTS = [
     ('/explore/', '/docs/#explore'),
@@ -120,7 +120,6 @@ def nav(current):
         f'<li><a href="{p}"{" aria-current=page" if p == current else ""}>{label}</a></li>'
         for label, p in NAV
     )
-    items += f'<li class="wide"><a href="{CHANGELOG}">Changelog</a></li>'
     items += f'<li><a href="{REPO}">GitHub</a></li>'
     return (
         '<div class="spine" aria-hidden="true"><span>why agents skip your tools</span></div>\n'
