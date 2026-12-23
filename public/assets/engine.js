@@ -4,7 +4,6 @@ import { q } from "./page.js";
 const DIRECT_MS = 9000;
 const RELAY_MS = 20000;
 const CHECK_MS = 6000;
-const REFUSED = 0;
 const challenges = new Map();
 const unreached = new Set();
 const direct = window.fetch.bind(window);
@@ -72,7 +71,7 @@ async function knock(url, signal, relay) {
   await answer.body?.cancel();
   const challenge = answer.headers.get("x-mctop-challenge");
   if (challenge) challenges.set(url, challenge);
-  return answer.headers.has("x-mctop-refused") ? REFUSED : answer.status;
+  return { status: answer.status, refused: answer.headers.has("x-mctop-refused") };
 }
 
 export async function needsLogin(url) {
@@ -80,13 +79,14 @@ export async function needsLogin(url) {
   relayOnly.delete(url);
   unreached.delete(url);
   try {
-    const near = await knock(url, signal, false).catch((reason) => { if (signal.aborted) throw reason; return 403; });
-    if (near !== 403) return near === 401;
-    const far = await knock(url, signal, true);
-    if (far === REFUSED) return false;
-    if (far >= 500 || far === 429) unreached.add(url);
-    else if (hasLogin(url)) relayOnly.add(url);
-    return far === 401 || far === 403;
+    const near = await knock(url, signal, false).catch((reason) => { if (signal.aborted) throw reason; return { status: 403 }; });
+    if (near.status !== 403) return near.status === 401;
+    const { status, refused } = await knock(url, signal, true);
+    const isBusy = status >= 500 || status === 429;
+    if (isBusy) unreached.add(url);
+    if (isBusy || refused) return false;
+    if (hasLogin(url)) relayOnly.add(url);
+    return status === 401 || status === 403;
   } catch {
     return false;
   }

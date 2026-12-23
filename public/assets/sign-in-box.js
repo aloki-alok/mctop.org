@@ -26,11 +26,11 @@ function keyForm(use) {
     fill(note, wrong("Paste only the key, without spaces or the word Bearer."));
     input.focus();
   };
-  return h("form", { class: "si-key", novalidate: true, onsubmit: send }, h("label", { for: "si-key" }, "Key or access token"), h("p", { class: "si-hint", id: "si-hint" }, "Look for API keys or access tokens in your account settings there. Pick a read-only one if you can."), h("div", { class: "si-row" }, input, h("button", { type: "submit" }, "Score with this key")), note);
+  return h("form", { class: "si-key", novalidate: true, onsubmit: send }, h("label", { for: "si-key" }, "Key or access token"), h("p", { class: "si-hint", id: "si-hint" }, "Look for API keys or access tokens in your account there. A read-only one is enough."), h("div", { class: "si-row" }, input, h("button", { type: "submit" }, "Score with this key")), note);
 }
 
 function askKey(visit, lead) {
-  fill(visit.body, h("p", {}, lead), keyForm(visit.use), promise());
+  fill(visit.body, h("p", {}, lead), promise(), keyForm(visit.use));
 }
 
 function details(plan) {
@@ -42,14 +42,20 @@ function details(plan) {
     h("li", {}, "It passes through mctop.org only if the server refuses your browser, or does not answer it.")));
 }
 
+function lead(plan) {
+  if (plan.readOnly) return "mctop asks for read access only, to read the tool list.";
+  if (plan.scopes.length) return "This server has no read-only login, but scoring only reads the tool list.";
+  return "This server does not say what the login allows. Scoring only reads the tool list.";
+}
+
 function offer(visit, plan, note) {
   const start = h("button", { type: "button", class: "main", onclick: () => begin(visit, plan) }, "Sign in and score");
   const key = h("button", { type: "button", onclick: () => { askKey(visit, "Paste a key from your account on this server."); visit.body.querySelector("input").focus(); } }, "Use a key");
   fill(visit.body,
-    h("p", {}, plan.readOnly ? "mctop asks for read access only. No tool runs." : "This server has no read-only login, but mctop only reads the tool list. No tool runs."),
+    h("p", {}, lead(plan)),
     plan.host !== visit.host && h("p", { class: "si-warn" }, `${visit.host} will receive your ${plan.host} login. Continue only if you trust ${visit.host}.`),
-    note && wrong(note), h("div", { class: "sc-acts" }, start, key),
-    h("p", { class: "si-promise" }, `The next page should belong to the same company as ${plan.host}. If it does not, close it.`), promise(), details(plan));
+    h("p", { class: "si-promise" }, `The next page should belong to the same company as ${plan.host}. If it does not, close it.`), promise(),
+    note && wrong(note), h("div", { class: "sc-acts" }, start, key), details(plan));
   return start;
 }
 
@@ -79,6 +85,16 @@ async function begin(visit, plan) {
   }
 }
 
+function waitABit(visit, retry) {
+  fill(visit.body, h("p", {}, "Try again in a minute. Your login is still in this tab."), h("div", { class: "sc-acts" },
+    h("button", { type: "button", class: "main", onclick: retry }, "Try again"), h("button", { type: "button", onclick: () => look(visit) }, "Use another login")));
+}
+
+function headline(host, url, busy) {
+  if (busy) return `We could not reach ${host} just now`;
+  return hasLogin(url) ? `${host} did not accept that login` : `${host} needs you to sign in`;
+}
+
 async function look(visit) {
   fill(visit.body, h("p", {}, "Finding the sign-in page."));
   try {
@@ -91,7 +107,7 @@ async function look(visit) {
   }
 }
 
-export function signInBox(box, { url, challenge }, ready) {
+export function signInBox(box, { url, challenge, busy }, ready) {
   const { hostname: host } = new URL(url);
   const leave = new AbortController();
   const use = (login) => {
@@ -100,11 +116,12 @@ export function signInBox(box, { url, challenge }, ready) {
     fill(visit.body, h("p", {}, "Checking your login."));
     ready();
   };
-  const title = h("h2", { tabindex: "-1" }, hasLogin(url) ? `${host} did not accept that login` : `${host} needs you to sign in`);
+  const title = h("h2", { tabindex: "-1" }, headline(host, url, busy));
   const visit = { url, challenge, host, use, left: leave.signal, body: h("div", { class: "si-body", "aria-live": "polite" }) };
   fill(box, h("div", { class: "si-top" }, logo(url, host, 44), title), visit.body, terminal(url));
   box.hidden = false;
   title.focus({ preventScroll: true });
-  look(visit);
+  if (busy) waitABit(visit, ready);
+  else look(visit);
   return () => leave.abort(new SignInError(""));
 }

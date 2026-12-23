@@ -101,9 +101,10 @@ async function inspect(view, data, mine) {
   await pause(320);
 }
 
+const isBusy = (url) => hasLogin(url) && wasUnreached(url);
+
 function explain(url, reason) {
-  if (hasLogin(url) && wasUnreached(url)) return fail("We could not reach this server just now. Try again in a minute. Your login is still in this tab.");
-  if (isRefusal(reason, url) && url.startsWith("https://")) {
+  if ((isRefusal(reason, url) || isBusy(url)) && url.startsWith("https://")) {
     openBox(url);
     return;
   }
@@ -131,7 +132,7 @@ function openBox(url) {
   scrollTo({ top: 0, behavior: "instant" });
   say("");
   busy("");
-  leaveBox = signInBox(login, { url, challenge: challengeOf(url) }, () => score(url));
+  leaveBox = signInBox(login, { url, challenge: challengeOf(url), busy: isBusy(url) }, () => score(url));
 }
 
 async function score(text) {
