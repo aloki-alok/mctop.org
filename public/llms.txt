@@ -12,7 +12,7 @@
 
 - [Leaderboard](https://mctop.org/leaderboard/): agent pass rates on the GitHub, DeepWiki and Microsoft Learn MCP servers, and lint scores for 21 public MCP servers.
 - [Lint scores as JSON](https://mctop.org/leaderboard/lint-scores.json): every finding for the 21 well-known servers.
-- [Every server as JSON](https://mctop.org/leaderboard/servers.json): name, address, score and tool count for 54,147 public servers. 33,379 have a score. A null score means the server needs a sign-in.
+- [Every server as JSON](https://mctop.org/leaderboard/servers.json): name, address, score and tool count for 65,028 public servers. 41,441 have a score. A null score means the server needs a sign-in.
 - [Score any server](https://mctop.org/score/): open `https://mctop.org/score/?url=<server address>` in a browser.
 
 ## Install
