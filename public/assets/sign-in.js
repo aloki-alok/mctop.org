@@ -16,11 +16,16 @@ export function covers(resource, server) {
   return above.pathname.length <= below.pathname.length && folder(below.pathname).startsWith(folder(above.pathname));
 }
 
-export function leastScope(challenge, offered) {
-  const all = challenge ? challenge.split(/\s+/).filter(Boolean) : offered ?? [];
-  const reading = all.filter((scope) => /(?:^|[:._-])read$/i.test(scope));
-  if (reading.length) return reading.join(" ");
-  return all.length <= 3 ? all.join(" ") : "";
+const parts = (scope) => scope.toLowerCase().split(/[^a-z]+/);
+const CHANGES = ["write", "admin", "delete", "manage"];
+const onlyReads = (scope) => parts(scope).some((part) => part === "read" || part === "readonly") && !parts(scope).some((part) => CHANGES.includes(part));
+
+export function leastAccess(challenge, offered) {
+  const asked = challenge?.split(/\s+/).filter(Boolean) ?? [];
+  const all = asked.length ? asked : offered ?? [];
+  const reading = all.filter(onlyReads);
+  if (reading.length) return { scopes: reading, readOnly: true };
+  return { scopes: asked.length || all.length <= 3 ? all : [], readOnly: false };
 }
 
 async function viaRelay(step) {
@@ -67,11 +72,13 @@ export async function discover(url) {
   if (!isHttps(issuer)) return null;
   const server = await firstOf(issuerAddresses(issuer), (found) => sameIssuer(found.issuer, issuer));
   if (!server || !server.registration_endpoint || !server.code_challenge_methods_supported?.includes("S256")) return null;
+  if (server.authorization_response_iss_parameter_supported !== true) return null;
   if (![server.authorization_endpoint, server.token_endpoint, server.registration_endpoint].every(isHttps)) return null;
   const ways = server.token_endpoint_auth_methods_supported ?? ["none"];
   const auth = ["none", "client_secret_post"].find((way) => ways.includes(way));
   if (!auth) return null;
-  return { server, auth, resource: about?.resource ?? url, scope: leastScope(challenge.scope, about?.scopes_supported), host: new URL(server.authorization_endpoint).hostname };
+  const resource = about?.resource ?? url;
+  return { server, auth, resource, wide: !covers(url, resource), ...leastAccess(challenge.scope, about?.scopes_supported), host: new URL(server.authorization_endpoint).hostname };
 }
 
 const base64 = (bytes) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
@@ -98,8 +105,8 @@ function answerFor(state, signal) {
 }
 
 function codeFrom(found, server) {
-  const issuer = found.get("iss");
-  if (issuer ? !sameIssuer(issuer, server.issuer) : server.authorization_response_iss_parameter_supported) throw new SignInError("The answer did not come from the sign-in server we asked, so we ignored it.");
+  const issuers = found.getAll("iss");
+  if (issuers.length !== 1 || !sameIssuer(issuers[0], server.issuer)) throw new SignInError("The answer did not come from the sign-in server we asked, so we ignored it.");
   if (found.get("error")) throw new SignInError(found.get("error") === "access_denied" ? "You did not approve the sign-in." : found.get("error_description") || `The sign-in failed: ${found.get("error")}.`);
   if (!found.get("code")) throw new SignInError("The sign-in server did not send a code back.");
   return found.get("code");
@@ -121,14 +128,14 @@ async function exchange({ server, resource }, { client, secret, code, verifier }
 }
 
 export async function signIn(plan, { open, signal }) {
-  const { server, auth, resource, scope } = plan;
+  const { server, auth, resource, scopes } = plan;
   const { client_id: client, client_secret: secret } = await viaRelay({ step: "register", url: server.registration_endpoint, auth });
   signal.throwIfAborted();
   if (!client) throw new SignInError("The sign-in server did not register mctop.");
   const [state, verifier] = [random(), random()];
   const proof = base64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   const page = new URL(server.authorization_endpoint);
-  const asked = { response_type: "code", client_id: client, redirect_uri: back(), state, code_challenge: proof, code_challenge_method: "S256", resource, ...(scope && { scope }) };
+  const asked = { response_type: "code", client_id: client, redirect_uri: back(), state, code_challenge: proof, code_challenge_method: "S256", resource, ...(scopes.length > 0 && { scope: scopes.join(" ") }) };
   for (const [name, value] of Object.entries(asked)) page.searchParams.set(name, value);
   const answer = answerFor(state, signal);
   open(page.href);

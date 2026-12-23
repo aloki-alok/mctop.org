@@ -4,12 +4,12 @@ import { logo } from "./logo.js";
 import { discover, signIn, SignInError } from "./sign-in.js";
 
 const WINDOW = "popup,width=560,height=760";
-const PLAIN = /^[\w.~+/-]+=*$/;
-const KEY_ONLY = "This server does not let new apps sign in by themselves, so it needs a key from your account.";
+const PLAIN = /^[!-~]+$/;
+const KEY_ONLY = "We cannot sign you in to this server safely from a web page, so it needs a key from your account.";
 const UNREADABLE = "We could not read how this server signs people in. If you have a key, use it here.";
 
 const wrong = (text) => h("p", { class: "si-wrong", role: "alert" }, text);
-const promise = () => h("p", { class: "si-promise" }, "Your login stays in this tab until you close or reload it. If the server refuses browsers, the login passes through mctop.org, which never saves it. Scoring only reads the tool list.");
+const promise = () => h("p", { class: "si-promise" }, "Your login stays in this tab until you close or reload it. If your browser cannot reach the server, the login passes through mctop.org, which never saves it. Scoring only reads the tool list.");
 
 function terminal(url) {
   return h("details", { class: "si-term" }, h("summary", {}, "Use the terminal instead"),
@@ -33,11 +33,21 @@ function askKey(visit, lead) {
   fill(visit.body, h("p", {}, lead), keyForm(visit.use), promise());
 }
 
+function access(visit, plan) {
+  const lines = [
+    plan.host !== visit.host && `${visit.host} will receive your ${plan.host} login. Continue only if you trust ${visit.host}.`,
+    plan.readOnly && `It asks for reading only: ${plan.scopes.join(", ")}.`,
+    !plan.readOnly && (plan.scopes.length ? `This server offers no read-only access. It asks for: ${plan.scopes.join(", ")}.` : "This server does not say what access it gives. Check it on the sign-in page."),
+    plan.wide && `The login works for all of ${new URL(plan.resource).host}, not only this address.`,
+  ];
+  return h("ul", { class: "si-access" }, lines.map((line) => line && h("li", {}, line)));
+}
+
 function offer(visit, plan, note) {
-  const lead = plan.host === visit.host ? `Sign in at ${plan.host}, and mctop reads the tool list to score it.` : `Sign in at ${plan.host}. mctop then uses that login to read the tool list of ${visit.host}.`;
+  const lead = `Sign in at ${plan.host}, and mctop reads the tool list to score it.`;
   const start = h("button", { type: "button", class: "main", onclick: () => begin(visit, plan) }, "Sign in and score");
   const key = h("button", { type: "button", onclick: () => { askKey(visit, "Paste a key from your account on this server."); visit.body.querySelector("input").focus(); } }, "Use a key");
-  fill(visit.body, h("p", {}, lead), note && wrong(note), h("div", { class: "sc-acts" }, start, key), promise());
+  fill(visit.body, h("p", {}, lead), access(visit, plan), note && wrong(note), h("div", { class: "sc-acts" }, start, key), promise());
   return start;
 }
 
@@ -82,6 +92,7 @@ export function signInBox(box, url, ready) {
   const use = (login) => {
     if (leave.signal.aborted) return;
     useLogin(url, login);
+    fill(visit.body, h("p", {}, "Checking your login."));
     ready();
   };
   const title = h("h2", { tabindex: "-1" }, hasLogin(url) ? `${host} did not accept that login` : `${host} needs you to sign in`);

@@ -14,6 +14,8 @@
 .si-top { display: flex; align-items: center; gap: 14px; }
 .si-top h2 { min-width: 0; font: 500 clamp(21px, 5.4vw, 26px)/1.15 var(--sans); letter-spacing: -.03em; overflow-wrap: anywhere; outline: 0; }
 .si-body > p { max-width: 62ch; margin-top: 16px; }
+.si-access { max-width: 62ch; margin-top: 12px; padding-left: 20px; list-style: disc; }
+.si-access li + li { margin-top: 6px; }
 .si-body .si-promise { margin-top: 20px; color: var(--mute); font-size: 15px; }
 .si-body .si-wrong, .si-key .si-wrong { color: #8a3413; }
 .si-key { margin-top: 18px; }

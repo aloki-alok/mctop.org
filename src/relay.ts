@@ -8,7 +8,7 @@ const PRIVATE_SUFFIXES = ["localhost", "local", "internal", "localdomain", "lan"
 const PUBLIC_NAME = /^(?:[a-z0-9_-]{1,63}\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/;
 const METHODS = new Set(["server/discover", "initialize", "notifications/initialized", "notifications/cancelled", "tools/list", "tools/call"]);
 const REQUEST_HEADERS = new Set(["accept", "authorization", "content-type", "last-event-id", "mcp-protocol-version", "mcp-session-id", "mcp-method", "mcp-name"]);
-const BEARER = /^Bearer [\w.~+/-]+=*$/;
+const BEARER = /^Bearer [!-~]+$/;
 const REQUEST_HEADER_PREFIX = "mcp-param-";
 const RESPONSE_HEADERS = ["mcp-session-id", "mcp-protocol-version"];
 const RESPONSE_TYPES = new Set(["application/json", "text/event-stream"]);

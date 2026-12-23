@@ -3,6 +3,7 @@ import { q } from "./page.js";
 
 const DIRECT_MS = 9000;
 const RELAY_MS = 20000;
+const CHECK_MS = 6000;
 const direct = window.fetch.bind(window);
 let ready;
 let relayed = "";
@@ -55,8 +56,27 @@ export function load() {
 
 export const hasLogin = (url) => logins.has(url);
 export const useLogin = (url, login) => logins.set(url, login);
-export const forgetLogin = (url) => logins.delete(url);
 export const isRefusal = (reason, url) => /unauthorized|forbidden/i.test(String(reason.message ?? reason).replaceAll(url, ""));
+
+async function knock(url, signal, relay) {
+  const headers = { "content-type": "application/json", accept: "application/json, text/event-stream" };
+  if (hasLogin(url)) headers.authorization = `Bearer ${logins.get(url)}`;
+  if (relay) headers["x-mctop-target"] = url;
+  const answer = await direct(relay ? "/relay" : url, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), credentials: relay ? "same-origin" : "omit", redirect: "error", signal });
+  await answer.body?.cancel();
+  return answer.status;
+}
+
+export async function needsLogin(url) {
+  const signal = AbortSignal.timeout(CHECK_MS);
+  try {
+    const near = await knock(url, signal, false).catch((reason) => { if (signal.aborted) throw reason; return 403; });
+    if (near !== 403) return near === 401;
+    return [401, 403].includes(await knock(url, signal, true));
+  } catch {
+    return false;
+  }
+}
 
 export async function connect(url, wanted) {
   relayed = "";

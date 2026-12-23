@@ -29,6 +29,7 @@ class Provider:
             'issuer': AUTH, 'authorization_endpoint': f'{AUTH}/authorize', 'token_endpoint': f'{AUTH}/token', 'registration_endpoint': f'{AUTH}/register',
             'code_challenge_methods_supported': ['S256'], 'token_endpoint_auth_methods_supported': ['none'], 'authorization_response_iss_parameter_supported': True,
         } | (server or {})
+        self.open, self.browser_status = False, None
         self.asked, self.direct, self.relayed, self.steps, self.exchanged = None, [], [], [], []
         ctx.route('https://*.fake.example.com/**', self.outside)
         ctx.route('**/relay', self.relay)
@@ -37,7 +38,7 @@ class Provider:
     def mcp(self, route, seen, headers):
         login = route.request.headers.get('authorization')
         seen.append(login)
-        if login != f'Bearer {self.login}':
+        if not self.open and login != f'Bearer {self.login}':
             challenge = {'x-mctop-challenge': f'Bearer resource_metadata="https://mcp.fake.example.com/.well-known/oauth-protected-resource/mcp"'}
             return route.fulfill(status=401, headers=headers | challenge, body='no')
         asked = json.loads(route.request.post_data)
@@ -67,6 +68,8 @@ class Provider:
         if at.path == '/mcp':
             if request.method != 'POST':
                 return route.fulfill(status=405, headers=ALLOW)
+            if self.browser_status:
+                return route.fulfill(status=self.browser_status, headers=ALLOW, body='no')
             return self.mcp(route, self.direct, ALLOW)
         return route.fulfill(status=404, headers=ALLOW)
 
@@ -87,12 +90,24 @@ class Provider:
         return route.fulfill(json=found) if found else route.fulfill(status=404, body='none')
 
 
+WATCH = """window.sent = [];
+const real = window.fetch;
+window.fetch = (input, init) => { window.sent.push({ url: String(input?.url ?? input), method: init?.method, redirect: init?.redirect, credentials: init?.credentials }); return real(input, init); };
+addEventListener('DOMContentLoaded', () => {
+  window.scans = 0;
+  const result = document.querySelector('[data-result]');
+  if (result) new MutationObserver(() => { if (!result.hidden) window.scans += 1; }).observe(result, { attributes: true, attributeFilter: ['hidden'] });
+})"""
+
+
 def arrive(ctx):
     page = ctx.new_page()
+    page.add_init_script(WATCH)
     page.set_default_timeout(20000)
     page.on('pageerror', lambda error: check(f'no page error: {error}', False))
     page.goto(f'{base}/score/?url={SERVER}')
     page.locator('.sc-login h2').wait_for()
+    check('the sign-in comes before any scan', page.evaluate('window.scans') == 0)
     return page
 
 
@@ -140,9 +155,14 @@ def good_path(ctx, name):
     page.screenshot(path=f'{shots}/si-{name}-scored.png')
     page.get_by_role('button', name='Call this tool').click()
     check('a tool can be called with the login', 'Two orders' in page.locator('.an').inner_text())
+    outside = [sent for sent in page.evaluate('window.sent') if '.example.com' in sent['url']]
+    check('calls with a login follow no redirect and carry no cookies', len(outside) > 3 and all(sent['redirect'] == 'error' and sent['credentials'] == 'omit' for sent in outside[1:]), outside)
+    check('a pasted or used login box is emptied', page.locator('.sc-login').inner_html() == '')
     saved = kept(page)
     check('the login and the code are saved nowhere', all(secret not in saved for secret in (fake.login, 'code-1', form['code_verifier'])))
     page.get_by_role('button', name='Forget it').click()
+    page.wait_for_url('**/score/')
+    page.fill('#sc-url', SERVER)
     page.press('#sc-url', 'Enter')
     page.locator('.sc-login h2').wait_for()
     check('a forgotten login is gone', 'needs you to sign in' in page.inner_text('.sc-login h2'))
@@ -160,7 +180,7 @@ def through_relay(ctx, name):
 def refused_answers(ctx, name):
     fake = Provider(ctx)
     page = arrive(ctx)
-    for answer, words in (({'error': 'access_denied', 'code': None}, 'You did not approve'), ({'iss': 'https://evil.example.com'}, 'did not come from the sign-in server'), ({'iss': None}, 'did not come from the sign-in server')):
+    for answer, words in (({'error': 'access_denied', 'code': None}, 'You did not approve'), ({'iss': 'https://evil.example.com'}, 'did not come from the sign-in server'), ({'iss': None}, 'did not come from the sign-in server'), ({'iss': f'{AUTH}&iss=https://evil.example.com'}, 'did not come from the sign-in server')):
         fake.answer = answer
         approve(page).click('#yes')
         page.locator('.si-wrong').wait_for()
@@ -179,6 +199,8 @@ def hostile(ctx, name):
         ('sign-in details for another address stop the sign-in', {'about': {'resource': 'https://mcp.victim.example.com/mcp'}}),
         ('a script address is never opened', {'server': {'authorization_endpoint': 'javascript:alert(1)'}}),
         ('a sign-in server that names itself differently is not used', {'server': {'issuer': 'https://other.example.com'}}),
+        ('a sign-in that cannot prove who answers is not used', {'server': {'authorization_response_iss_parameter_supported': False}}),
+        ('a plain http token address is not used', {'server': {'token_endpoint': 'http://login.fake.example.com/token'}}),
         ('a server without PKCE is not used', {'server': {'code_challenge_methods_supported': ['plain']}}),
     ):
         ctx.unroute_all()
@@ -200,11 +222,45 @@ def with_key(ctx, name):
     page.fill('#si-key', 'wrong')
     page.press('#si-key', 'Enter')
     page.locator('.sc-login h2', has_text='did not accept').wait_for()
+    check('a refused key starts no scan', page.evaluate('window.scans') == 0)
     check('a refused key is not tried again through the relay', 'Bearer wrong' not in fake.relayed)
     page.fill('#si-key', 'key-9')
     page.press('#si-key', 'Enter')
     page.wait_for_selector('.sc-say')
     check('a key works and is saved nowhere', 'key-9' not in kept(page))
+
+
+def open_server(ctx, name):
+    fake = Provider(ctx, login=None)
+    fake.open = True
+    page = ctx.new_page()
+    page.goto(f'{base}/score/?url={SERVER}')
+    page.wait_for_selector('.sc-say')
+    check('a server that is open to all never shows a sign-in', page.locator('.sc-login').is_hidden())
+
+
+def picky_server(ctx, name):
+    fake = Provider(ctx, login=None)
+    fake.open, fake.browser_status = True, 403
+    page = ctx.new_page()
+    page.goto(f'{base}/score/?url={SERVER}')
+    page.wait_for_selector('.sc-say')
+    check('a server that forbids only browsers is scored, with no sign-in', page.locator('.sc-login').is_hidden())
+
+
+def return_page(ctx, name):
+    page = ctx.new_page()
+    page.goto(f'{base}/score/signed-in/?code=secret&state=one')
+    check('the return page clears the code from its address', page.url == f'{base}/score/signed-in/', page.url)
+
+
+def says_access(ctx, name):
+    Provider(ctx, about={'scopes_supported': ['orders:all'], 'resource': 'https://mcp.fake.example.com'})
+    page = arrive(ctx)
+    page.locator('.si-access').wait_for()
+    words = page.inner_text('.si-access')
+    check('the box says who receives the login and what it can do', all(part in words for part in ('mcp.fake.example.com will receive your login.fake.example.com login', 'no read-only access', 'orders:all', 'works for all of mcp.fake.example.com')), words)
+    page.screenshot(path=f'{shots}/si-{name}-access.png')
 
 
 def blocked_window(ctx, name):
@@ -223,7 +279,7 @@ def blocked_window(ctx, name):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     width, height = (1440, 900) if only == 'd' else (390, 844)
-    for part in (good_path, through_relay, refused_answers, hostile, with_key, blocked_window):
+    for part in (good_path, through_relay, refused_answers, hostile, with_key, open_server, picky_server, return_page, says_access, blocked_window):
         ctx = browser.new_context(viewport={'width': width, 'height': height})
         try:
             part(ctx, only)
