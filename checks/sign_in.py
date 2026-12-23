@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
 
-base, shots, only = sys.argv[1:4]
+base, shots, only, *wanted = sys.argv[1:]
 assert only in ('d', 'p')
 failed = []
 SERVER = 'https://mcp.fake.example.com/mcp'
@@ -107,12 +107,14 @@ addEventListener('DOMContentLoaded', () => {
 })"""
 
 
-def arrive(ctx):
+def arrive(ctx, server=SERVER, size=None):
     page = ctx.new_page()
+    if size:
+        page.set_viewport_size(size)
     page.add_init_script(WATCH)
     page.set_default_timeout(20000)
     page.on('pageerror', lambda error: check(f'no page error: {error}', False))
-    page.goto(f'{base}/score/?url={SERVER}')
+    page.goto(f'{base}/score/?url={server}')
     page.locator('.sc-login h2').wait_for()
     check('the sign-in comes before any scan', page.evaluate('window.scans') == 0)
     return page
@@ -142,7 +144,7 @@ def good_path(ctx, name):
     fake = Provider(ctx)
     page = arrive(ctx)
     page.get_by_role('button', name='Sign in and score').wait_for()
-    check('the page says who you sign in to and for what', 'mcp.fake.example.com will receive your login.fake.example.com login' in page.inner_text('.si-warn'))
+    check('the page says who you sign in to and for what', 'mcp.fake.example.com' in page.inner_text('.sc-login h2') and 'This server will receive your login.fake.example.com login' in page.inner_text('.si-warn'))
     check('the page says when a login passes through mctop.org', 'may pass through mctop.org' in page.inner_text('.si-body'))
     check('the page says to check whose sign-in page opens', 'same company as login.fake.example.com' in page.inner_text('.si-body'))
     order = page.evaluate("[...document.querySelectorAll('.si-body .si-warn, .si-body .si-promise, .si-body .main')].map((node) => node.className)")
@@ -178,6 +180,17 @@ def good_path(ctx, name):
     page.press('#sc-url', 'Enter')
     page.locator('.sc-login h2').wait_for()
     check('a forgotten login is gone', 'needs you to sign in' in page.inner_text('.sc-login h2'))
+
+
+def long_name(ctx, name):
+    server = 'https://mcp.customer-engagement-platform.fake.example.com/mcp'
+    Provider(ctx, about={'resource': server})
+    page = arrive(ctx, server, {'width': 375, 'height': 667} if name == 'p' else None)
+    page.get_by_role('button', name='Sign in and score').wait_for()
+    low, high = page.evaluate("[document.querySelector('.si-body .main').getBoundingClientRect().bottom, innerHeight]")
+    check('with a long server name, the button is on the first screen of a small phone', low < high, (low, high))
+    check('with a long server name, the box fits the screen', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+    page.screenshot(path=f'{shots}/si-{name}-long.png')
 
 
 def through_relay(ctx, name):
@@ -305,8 +318,13 @@ def busy_relay(ctx, name):
         words = page.inner_text('.sc-login')
         check(f'with a good key and a busy relay ({status}), the page says "Try again in a minute" and does not call the key refused', 'Try again in a minute' in words and 'did not accept' not in words, words)
         page.screenshot(path=f'{shots}/si-{name}-busy.png')
+        words = page.evaluate("document.querySelector('.si-body .main').click(), document.querySelector('.si-body').innerText")
+        check(f'"Try again" says at once that it is trying ({status})', words == 'Trying again.', words)
+        page.get_by_role('button', name='Try again').wait_for()
         page.get_by_role('button', name='Use another login').click()
         page.locator('#si-key').wait_for()
+        lead = page.inner_text('.si-body > p')
+        check(f'a busy relay ({status}) does not say the server takes only keys', 'could not read how this server signs people in' in lead, lead)
         check(f'a busy relay ({status}) still leaves a way to change the key', page.locator('#si-key').is_editable())
         fake.refuses = None
         page.press('#sc-url', 'Enter')
@@ -336,7 +354,7 @@ def says_access(ctx, name):
     page = arrive(ctx)
     page.get_by_text('What this login allows').click()
     words = page.inner_text('.si-body')
-    check('the box says who receives the login and what it can do', all(part in words for part in ('mcp.fake.example.com will receive your login.fake.example.com login', 'no read-only login', 'orders:all', 'It works for all of mcp.fake.example.com')), words)
+    check('the box says who receives the login and what it can do', all(part in words for part in ('This server will receive your login.fake.example.com login', 'no read-only login', 'orders:all', 'It works for all of mcp.fake.example.com')), words)
     page.screenshot(path=f'{shots}/si-{name}-access.png')
 
 
@@ -364,7 +382,8 @@ def blocked_window(ctx, name):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     width, height = (1440, 900) if only == 'd' else (390, 844)
-    for part in (good_path, through_relay, refused_answers, hostile, with_key, open_server, picky_server, relay_is_no_use, relay_is_no_use_with_key, busy_relay, picky_with_key, return_page, says_access, says_unknown_access, blocked_window):
+    parts = (good_path, long_name, through_relay, refused_answers, hostile, with_key, open_server, picky_server, relay_is_no_use, relay_is_no_use_with_key, busy_relay, picky_with_key, return_page, says_access, says_unknown_access, blocked_window)
+    for part in [part for part in parts if not wanted or part.__name__ in wanted]:
         ctx = browser.new_context(viewport={'width': width, 'height': height})
         try:
             part(ctx, only)

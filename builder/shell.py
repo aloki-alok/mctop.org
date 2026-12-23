@@ -181,6 +181,14 @@ def image_preload(src):
 UNLISTED = ('/404.html', '/score/signed-in/')
 
 
+def page_script(js):
+    name = '-'.join(j.removesuffix('.js') for j in js) or 'plain'
+    dest = OUT / 'assets/pages' / f'{name}.js'
+    dest.parent.mkdir(exist_ok=True)
+    dest.write_text(''.join(f'import "../{j}";\n' for j in ['page.js', *js, 'foot.js']))
+    return f'/assets/pages/{name}.js'
+
+
 def head(
     title,
     desc,
@@ -196,9 +204,7 @@ def head(
     links = '\n'.join(
         f'<link rel="stylesheet" href="{versioned(f'/assets/{c}')}">' for c in ['site.css', *css]
     )
-    scripts = '\n'.join(
-        f'<script type="module" src="/assets/{j}"></script>' for j in ['page.js', 'foot.js', *js]
-    )
+    scripts = f'<script type="module" src="{page_script(js)}"></script>'
     preload = image_preload(preload_img)
     where = (
         '<meta name="robots" content="noindex">'

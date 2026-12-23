@@ -53,7 +53,7 @@ function offer(visit, plan, note) {
   const key = h("button", { type: "button", onclick: () => { askKey(visit, "Paste a key from your account on this server."); visit.body.querySelector("input").focus(); } }, "Use a key");
   fill(visit.body,
     h("p", {}, lead(plan)),
-    plan.host !== visit.host && h("p", { class: "si-warn" }, `${visit.host} will receive your ${plan.host} login. Continue only if you trust ${visit.host}.`),
+    plan.host !== visit.host && h("p", { class: "si-warn" }, `This server will receive your ${plan.host} login. Continue only if you trust it.`),
     h("p", { class: "si-promise" }, `The next page should belong to the same company as ${plan.host}. If it does not, close it.`), promise(),
     note && wrong(note), h("div", { class: "sc-acts" }, start, key), details(plan));
   return start;
@@ -85,7 +85,11 @@ async function begin(visit, plan) {
   }
 }
 
-function waitABit(visit, retry) {
+function waitABit(visit, ready) {
+  const retry = () => {
+    fill(visit.body, h("p", {}, "Trying again."));
+    ready();
+  };
   fill(visit.body, h("p", {}, "Try again in a minute. Your login is still in this tab."), h("div", { class: "sc-acts" },
     h("button", { type: "button", class: "main", onclick: retry }, "Try again"), h("button", { type: "button", onclick: () => look(visit) }, "Use another login")));
 }
@@ -101,7 +105,7 @@ async function look(visit) {
     const plan = await discover(visit.url, visit.challenge);
     if (visit.left.aborted) return;
     if (plan) offer(visit, plan);
-    else askKey(visit, KEY_ONLY);
+    else askKey(visit, visit.busy ? UNREADABLE : KEY_ONLY);
   } catch (reason) {
     if (!visit.left.aborted) askKey(visit, reason instanceof SignInError ? reason.message : UNREADABLE);
   }
@@ -117,7 +121,7 @@ export function signInBox(box, { url, challenge, busy }, ready) {
     ready();
   };
   const title = h("h2", { tabindex: "-1" }, headline(host, url, busy));
-  const visit = { url, challenge, host, use, left: leave.signal, body: h("div", { class: "si-body", "aria-live": "polite" }) };
+  const visit = { url, challenge, busy, host, use, left: leave.signal, body: h("div", { class: "si-body", "aria-live": "polite" }) };
   fill(box, h("div", { class: "si-top" }, logo(url, host, 44), title), visit.body, terminal(url));
   box.hidden = false;
   title.focus({ preventScroll: true });
