@@ -2,6 +2,7 @@ import html
 import json
 import pathlib
 
+import lintboard
 from brands import logo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -10,8 +11,7 @@ EXAMPLES = ['Cloudflare Docs', 'DeepWiki', 'Hugging Face', 'Svelte']
 
 
 def page():
-    servers = json.loads((PUBLIC / 'leaderboard/lint-scores.json').read_text())['servers']
-    by_name = {server['name']: server for server in servers}
+    by_name = {server['name']: server for server in lintboard.load()}
     cards = ''.join(card(by_name[name]) for name in EXAMPLES)
     scan = html.escape(json.dumps(json.loads((ROOT / 'data/registry-scores.json').read_text())))
     size = (PUBLIC / 'assets/engine.wasm').stat().st_size
