@@ -16,6 +16,15 @@ def check(name, ok):
         failed.append(name)
 
 
+def stray(page):
+    return page.evaluate("""() => {
+      const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+      const found = [];
+      while (walk.nextNode()) if (['false', 'null', 'undefined', 'NaN'].includes(walk.currentNode.data.trim()) && !walk.currentNode.parentElement.closest('option')) found.push(walk.currentNode.data);
+      return found;
+    }""")
+
+
 def fits(page):
     return page.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
@@ -182,6 +191,7 @@ with sync_playwright() as p:
         check('Svelte gets the same score as the command line', page.inner_text('.sc-num').startswith('87'))
         check('the page has no sideways scroll', fits(page))
         page.screenshot(path=f'{shots}/s-{name}-result.png', full_page=True)
+        check('no stray words on the result', not stray(page))
         page.get_by_role('button', name='Copy the fixes for your AI').click()
         page.wait_for_timeout(200)
         check('the copied fixes name a real tool', 'svelte-autofixer' in page.evaluate('navigator.clipboard.readText()'))
