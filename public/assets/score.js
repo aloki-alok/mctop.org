@@ -1,14 +1,16 @@
 import { capital, h, plural, shell } from "./dom.js";
-import { connect, engine, load } from "./engine.js";
+import { connect, engine, isRefusal, load } from "./engine.js";
 import { day, forget, keyed, past, remember } from "./history.js";
 import { logo } from "./logo.js";
 import { q, qa } from "./page.js";
 import { report } from "./report.js";
 import { cost, RANK } from "./rules.js";
+import { signInBox } from "./sign-in-box.js";
 
-const [ask, result, form, error] = ["ask", "result", "form", "error"].map((name) => q(`[data-${name}]`));
+const [ask, result, form, error, login] = ["ask", "result", "form", "error", "login"].map((name) => q(`[data-${name}]`));
 const field = q("#sc-url");
 let run = 0;
+let leaveBox = () => {};
 const CALM = matchMedia("(prefers-reduced-motion: reduce)");
 const NARROW = matchMedia("(max-width: 719px)");
 const scan = JSON.parse(ask.dataset.scan);
@@ -99,22 +101,19 @@ async function inspect(view, data, mine) {
   await pause(320);
 }
 
-function wayOut(url, reason) {
-  const lint = h("code", {}, `mctop lint ${shell(url)}`);
-  const login = /unauthorized|forbidden/i.test(reason.replaceAll(url, ""));
-  if (!login) return ["We could not read this server. Check the address, or score it from your terminal:", lint];
-  return [
-    "This server needs you to sign in first. Sign in and score it from your terminal:",
-    h("code", {}, `mctop login ${shell(url)}`),
-    lint,
-    h("p", {}, "If it uses a key instead, skip the login and add this to the lint command:"),
-    h("code", {}, '-H "Authorization: Bearer YOUR-KEY"'),
-  ];
+function explain(url, reason) {
+  if (isRefusal(reason, url) && url.startsWith("https://")) {
+    leaveBox = signInBox(login, url, () => score(url));
+    return;
+  }
+  fail("We could not read this server. Check the address, or score it from your terminal:", h("code", {}, `mctop lint ${shell(url)}`));
 }
 
 async function score(text) {
   const url = clean(text);
   error.hidden = true;
+  login.hidden = true;
+  leaveBox();
   if (!url) return fail("That is not a web address. It should look like https://your-server.com/mcp");
   const mine = ++run;
   const go = q("[data-go]");
@@ -158,7 +157,7 @@ async function score(text) {
     result.hidden = true;
     yours();
     say("");
-    fail(...wayOut(url, String(reason.message ?? reason)));
+    explain(url, reason);
   } finally {
     if (mine === run) {
       result.removeAttribute("aria-busy");

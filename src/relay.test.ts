@@ -177,7 +177,7 @@ test("only the allowed request headers leave", async () => {
   };
   await relay({ request: ask({ headers }), limiter: open, send });
   assert.deepEqual([...new Headers(sent[0]?.init.headers).keys()].sort(), [
-    "accept", "content-type", "last-event-id", "mcp-method", "mcp-name", "mcp-param-region", "mcp-protocol-version", "mcp-session-id", "user-agent",
+    "accept", "authorization", "content-type", "last-event-id", "mcp-method", "mcp-name", "mcp-param-region", "mcp-protocol-version", "mcp-session-id", "user-agent",
   ]);
   assert.equal(sent[0]?.init.redirect, "manual");
 });
@@ -299,4 +299,28 @@ test("the worker sends /relay to the relay and everything else to the assets", a
   assert.equal(await (await worker.fetch(new Request(`${SITE}/score`), env)).text(), "asset");
   const www = await worker.fetch(new Request("https://www.mctop.org/relay"), env);
   assert.equal(www.headers.get("location"), `${SITE}/relay`);
+});
+
+test("a bearer login is passed to the server, and nothing else is", async () => {
+  const { sent, send } = upstream();
+  await relay({ request: ask({ headers: { authorization: "Bearer abc.DEF-1~+/=" } }), limiter: open, send });
+  assert.equal(new Headers(sent[0]?.init.headers).get("authorization"), "Bearer abc.DEF-1~+/=");
+  for (const authorization of ["Basic dTpw", "Bearer", "Bearer a b", "abc"]) {
+    const answer = await relay({ request: ask({ headers: { authorization } }), limiter: open, send });
+    assert.equal(answer.status, 400, authorization);
+  }
+  assert.equal(sent.length, 1);
+});
+
+test("a login does not follow a redirect to another host", async () => {
+  const { sent, send } = upstream(new Response(null, { status: 307, headers: { location: "https://other.example.com/mcp" } }));
+  assert.equal((await relay({ request: ask({ headers: { authorization: "Bearer t" } }), limiter: open, send })).status, 502);
+  assert.equal(sent.length, 1);
+});
+
+test("a sign-in challenge comes back under a name browsers do not act on", async () => {
+  const { send } = upstream(new Response("no", { status: 401, headers: { "www-authenticate": 'Basic realm="mctop"' } }));
+  const answer = await relay({ request: ask(), limiter: open, send });
+  assert.equal(answer.headers.get("www-authenticate"), null);
+  assert.equal(answer.headers.get("x-mctop-challenge"), 'Basic realm="mctop"');
 });

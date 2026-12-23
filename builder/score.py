@@ -24,6 +24,7 @@ def page():
       <button type="submit" data-go>Score it</button>
     </form>
     <p class="sc-error" role="alert" data-error hidden></p>
+    <div class="sc-login" data-login hidden></div>
     <p class="sc-promise">Free, no account, no AI model. Scoring reads your tool list and never calls a tool. If your server refuses browsers, the request passes through mctop.org, which does not store it.</p>
     <div data-mine hidden></div>
     <h2 class="sc-or">Or watch one get scored</h2>
@@ -31,6 +32,14 @@ def page():
   </section>
   <p class="sr-only" aria-live="polite" data-step></p>
   <section class="sc-result" data-result hidden tabindex="-1" aria-label="Score"></section>"""
+
+
+
+def signed_in():
+    return """  <section class="sc-ask sc-back">
+    <h1>You can go back now</h1>
+    <p class="sc-sub">The mctop tab has your answer from the sign-in page. You can close this one.</p>
+  </section>"""
 
 
 def card(server):

@@ -1,4 +1,5 @@
 import { command, copy, fill, h, plural, shell } from "./dom.js";
+import { forgetLogin, hasLogin } from "./engine.js";
 import { bare, day, keyed } from "./history.js";
 import { cost, groupByRule, pathTo100, questionOf, QUESTIONS, RANK, RULES, scoreOf, todo } from "./rules.js";
 import { tablist } from "./tabs.js";
@@ -59,6 +60,12 @@ function badge(url, score) {
   return `[![mctop score ${score}/100](https://img.shields.io/badge/mctop-${score}%2F100-1f34e0)](${page})`;
 }
 
+function signedIn(url) {
+  const forget = h("button", { class: "sc-clear", type: "button", onclick: () => { forgetLogin(url); fill(note, "Login forgotten. To cut mctop off fully, remove it in your account on that server."); } }, "Forget it");
+  const note = h("p", { class: "sc-meta" }, "Scored with your login, kept in this tab only. ", forget);
+  return note;
+}
+
 function side({ url, data, before, took }, name, steps) {
   const act = (label, text, main) => h("button", { type: "button", class: main && "main", onclick: (event) => copy(event.currentTarget, text) }, label);
   return [
@@ -66,6 +73,7 @@ function side({ url, data, before, took }, name, steps) {
     h("p", { class: "sc-more" }, summary(name, data, steps)),
     h("p", { class: "sc-meta" }, timing(before, data.report.score, took)),
     h("div", { class: "sc-acts" }, steps.length > 0 && act("Copy the fixes for your AI", repair(url, data, steps), true), !keyed(url) && [act("Copy link", location.href), act("Copy README badge", badge(url, data.report.score))]),
+    hasLogin(url) && signedIn(url),
     keyed(url) && h("p", { class: "sc-meta" }, "This address may hold a key, so we did not save it and there is no link to share."),
   ];
 }
@@ -166,5 +174,5 @@ export function report(run) {
   view.side.classList.add("is-in");
   view.below.classList.add("is-in");
   fill(view.side, side(run, name, steps));
-  fill(view.below, command(`mctop lint ${shell(url)}`), standing(name, data.report.score, run.scan), path(data, steps, openTool), questions(name, data, openTool), look);
+  fill(view.below, !hasLogin(url) && command(`mctop lint ${shell(url)}`), standing(name, data.report.score, run.scan), path(data, steps, openTool), questions(name, data, openTool), look);
 }

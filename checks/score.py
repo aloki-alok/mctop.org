@@ -156,7 +156,7 @@ def strange_servers(page):
     check('a hostile address is quoted in the command', page.inner_text('[data-error] code').startswith("mctop lint 'https://a.example.com/;curl"))
     page.goto(base + '/score/?url=https://down.example.com/v403/mcp')
     page.wait_for_selector('[data-error]:not([hidden]) code')
-    check('403 inside an address is not taken for a sign-in', 'sign in' not in page.inner_text('[data-error]'))
+    check('403 inside an address is not taken for a sign-in', page.locator('.sc-login').is_hidden())
 
 
 with sync_playwright() as p:
@@ -231,11 +231,12 @@ with sync_playwright() as p:
         check('a server that blocks browsers works through the relay', page.inner_text('.sc-num').startswith('92') and bool(relayed))
         page.fill('#sc-url', 'https://api.githubcopilot.com/mcp/')
         page.press('#sc-url', 'Enter')
-        page.wait_for_selector('[data-error]:not([hidden])')
-        check('a server behind a login says so', 'sign in' in page.inner_text('[data-error]'))
-        steps = page.locator('[data-error] code').all_inner_texts()
-        check('a server behind a login shows how to sign in, then score', [step.split()[:2] for step in steps[:2]] == [['mctop', 'login'], ['mctop', 'lint']])
-        check('a server that takes a key says where the key goes', steps[2:] == ['-H "Authorization: Bearer YOUR-KEY"'])
+        page.locator('#si-key').wait_for()
+        check('a server behind a login says so', page.inner_text('.sc-login h2') == 'api.githubcopilot.com needs you to sign in')
+        check('a server that takes only a key asks for one', page.get_by_role('button', name='Sign in and score').count() == 0)
+        page.click('.si-term summary')
+        steps = page.locator('.si-term code').all_inner_texts()
+        check('the terminal steps are still there', [step.split()[:2] for step in steps] == [['mctop', 'login'], ['mctop', 'lint']])
         page.screenshot(path=f'{shots}/s-{name}-login.png')
         tool_answers(page, name)
         strange_servers(page)

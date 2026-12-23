@@ -1,0 +1,234 @@
+import base64
+import hashlib
+import json
+import sys
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+base, shots, only = sys.argv[1:4]
+assert only in ('d', 'p')
+failed = []
+SERVER = 'https://mcp.fake.example.com/mcp'
+AUTH = 'https://login.fake.example.com'
+ALLOW = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization', 'access-control-allow-methods': '*'}
+TOOLS = [{'name': 'list_orders', 'description': 'List the orders of one customer, newest first.', 'inputSchema': {'type': 'object', 'properties': {}}}]
+
+
+def check(name, ok, detail=''):
+    print('PASS' if ok else 'FAIL', name, '' if ok else detail)
+    if not ok:
+        failed.append(name)
+
+
+class Provider:
+    def __init__(self, ctx, browsers=True, login='tok-123', about=None, server=None, answer=None):
+        self.browsers, self.login, self.answer = browsers, login, answer or {}
+        self.about = {'resource': SERVER, 'authorization_servers': [AUTH], 'scopes_supported': ['orders:read', 'orders:write']} | (about or {})
+        self.server = {
+            'issuer': AUTH, 'authorization_endpoint': f'{AUTH}/authorize', 'token_endpoint': f'{AUTH}/token', 'registration_endpoint': f'{AUTH}/register',
+            'code_challenge_methods_supported': ['S256'], 'token_endpoint_auth_methods_supported': ['none'], 'authorization_response_iss_parameter_supported': True,
+        } | (server or {})
+        self.asked, self.direct, self.relayed, self.steps, self.exchanged = None, [], [], [], []
+        ctx.route('https://*.fake.example.com/**', self.outside)
+        ctx.route('**/relay', self.relay)
+        ctx.route('**/relay/sign-in', self.sign_in)
+
+    def mcp(self, route, seen, headers):
+        login = route.request.headers.get('authorization')
+        seen.append(login)
+        if login != f'Bearer {self.login}':
+            challenge = {'x-mctop-challenge': f'Bearer resource_metadata="https://mcp.fake.example.com/.well-known/oauth-protected-resource/mcp"'}
+            return route.fulfill(status=401, headers=headers | challenge, body='no')
+        asked = json.loads(route.request.post_data)
+        if 'id' not in asked:
+            return route.fulfill(status=202, headers=headers)
+        hello = {'protocolVersion': '2025-11-25', 'capabilities': {'tools': {}}, 'serverInfo': {'name': 'Fake shop', 'version': '1'}}
+        result = {'initialize': hello, 'tools/call': {'content': [{'type': 'text', 'text': 'Two orders'}]}}.get(asked['method'], {'tools': TOOLS})
+        return route.fulfill(status=200, headers=headers, json={'jsonrpc': '2.0', 'id': asked['id'], 'result': result})
+
+    def outside(self, route):
+        request = route.request
+        at = urlsplit(request.url)
+        if at.path == '/authorize':
+            self.asked = {name: values[0] for name, values in parse_qs(at.query).items()}
+            fields = {'code': 'code-1', 'state': self.asked['state'], 'iss': AUTH} | self.answer
+            back = self.asked['redirect_uri'] + '?' + '&'.join(f'{k}={v}' for k, v in fields.items() if v is not None)
+            return route.fulfill(status=200, content_type='text/html', body=f'<title>Fake login</title><script>window.opened = String(window.opener)</script><a id="yes" href="{back}">Approve</a>')
+        if not self.browsers:
+            return route.abort()
+        if request.method == 'OPTIONS':
+            return route.fulfill(status=204, headers=ALLOW)
+        if request.method == 'DELETE':
+            return route.fulfill(status=204, headers=ALLOW)
+        if at.path == '/token':
+            self.exchanged.append(('direct', {name: values[0] for name, values in parse_qs(request.post_data).items()}))
+            return route.fulfill(status=200, headers=ALLOW, json={'access_token': self.login, 'token_type': 'Bearer'})
+        if at.path == '/mcp':
+            if request.method != 'POST':
+                return route.fulfill(status=405, headers=ALLOW)
+            return self.mcp(route, self.direct, ALLOW)
+        return route.fulfill(status=404, headers=ALLOW)
+
+    def relay(self, route):
+        if route.request.method != 'POST':
+            return route.fulfill(status=204 if route.request.method == 'DELETE' else 405)
+        return self.mcp(route, self.relayed, {})
+
+    def sign_in(self, route):
+        step = json.loads(route.request.post_data)
+        self.steps.append(step)
+        if step['step'] == 'register':
+            return route.fulfill(json={'client_id': 'client-1'})
+        if step['step'] == 'token':
+            self.exchanged.append(('relay', step))
+            return route.fulfill(json={'access_token': self.login, 'token_type': 'Bearer'})
+        found = {'/.well-known/oauth-protected-resource/mcp': self.about, '/.well-known/oauth-authorization-server': self.server}.get(urlsplit(step['url']).path)
+        return route.fulfill(json=found) if found else route.fulfill(status=404, body='none')
+
+
+def arrive(ctx):
+    page = ctx.new_page()
+    page.set_default_timeout(20000)
+    page.on('pageerror', lambda error: check(f'no page error: {error}', False))
+    page.goto(f'{base}/score/?url={SERVER}')
+    page.locator('.sc-login h2').wait_for()
+    return page
+
+
+STRAY = """() => {
+  const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  const found = [];
+  while (walk.nextNode()) if (['false', 'null', 'undefined', 'NaN'].includes(walk.currentNode.data.trim())) found.push(walk.currentNode.data);
+  return found;
+}"""
+
+
+def approve(page):
+    with page.expect_popup() as opened:
+        page.get_by_role('button', name='Sign in and score').click()
+    popup = opened.value
+    popup.locator('#yes').wait_for()
+    return popup
+
+
+def kept(page):
+    return page.evaluate('JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie + location.href')
+
+
+def good_path(ctx, name):
+    fake = Provider(ctx)
+    page = arrive(ctx)
+    page.get_by_role('button', name='Sign in and score').wait_for()
+    check('the page says who you sign in to and for what', 'Sign in at login.fake.example.com' in page.inner_text('.si-body') and 'mcp.fake.example.com' in page.inner_text('.si-body'))
+    check('the sign-in box fits the screen', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+    page.screenshot(path=f'{shots}/si-{name}-ask.png')
+    check('no stray words in the box', not page.evaluate(STRAY))
+    popup = approve(page)
+    page.screenshot(path=f'{shots}/si-{name}-wait.png')
+    check('the sign-in page cannot reach back into mctop', popup.evaluate('window.opened') == 'null')
+    popup.click('#yes')
+    page.wait_for_selector('.sc-say')
+    asked, (way, form) = fake.asked, fake.exchanged[0]
+    proof = base64.urlsafe_b64encode(hashlib.sha256(form['code_verifier'].encode()).digest()).decode().rstrip('=')
+    check('the code is tied to this tab with PKCE', asked['code_challenge_method'] == 'S256' and asked['code_challenge'] == proof)
+    check('only reading is asked for', asked['scope'] == 'orders:read', asked.get('scope'))
+    check('the login is asked for this server only', asked['resource'] == form['resource'] == SERVER)
+    check('the login never touches the relay when the server allows browsers', way == 'direct' and not any(fake.relayed) and f'Bearer {fake.login}' in fake.direct)
+    check('a signed-in server gets a score', page.inner_text('.sc-num')[0].isdigit() and page.get_by_text('Scored with your login').is_visible())
+    check('no stray words on the result', not page.evaluate(STRAY))
+    page.screenshot(path=f'{shots}/si-{name}-scored.png')
+    page.get_by_role('button', name='Call this tool').click()
+    check('a tool can be called with the login', 'Two orders' in page.locator('.an').inner_text())
+    saved = kept(page)
+    check('the login and the code are saved nowhere', all(secret not in saved for secret in (fake.login, 'code-1', form['code_verifier'])))
+    page.get_by_role('button', name='Forget it').click()
+    page.press('#sc-url', 'Enter')
+    page.locator('.sc-login h2').wait_for()
+    check('a forgotten login is gone', 'needs you to sign in' in page.inner_text('.sc-login h2'))
+
+
+def through_relay(ctx, name):
+    fake = Provider(ctx, browsers=False)
+    page = arrive(ctx)
+    approve(page).click('#yes')
+    page.wait_for_selector('.sc-say')
+    check('a server that refuses browsers works through the relay', fake.exchanged[0][0] == 'relay' and f'Bearer {fake.login}' in fake.relayed)
+    check('the relay is never sent a return address to use', 'redirect_uri' not in fake.exchanged[0][1])
+
+
+def refused_answers(ctx, name):
+    fake = Provider(ctx)
+    page = arrive(ctx)
+    for answer, words in (({'error': 'access_denied', 'code': None}, 'You did not approve'), ({'iss': 'https://evil.example.com'}, 'did not come from the sign-in server'), ({'iss': None}, 'did not come from the sign-in server')):
+        fake.answer = answer
+        approve(page).click('#yes')
+        page.locator('.si-wrong').wait_for()
+        check(f'a bad answer is refused: {words}, {answer}', words in page.inner_text('.si-wrong') and not fake.exchanged)
+    fake.answer = {'state': 'someone-else'}
+    popup = approve(page)
+    popup.click('#yes')
+    page.wait_for_timeout(600)
+    check('an answer for another sign-in is ignored', not fake.exchanged and page.get_by_role('button', name='Cancel').is_visible())
+    page.get_by_role('button', name='Cancel').click()
+    check('cancel brings the choice back', page.get_by_role('button', name='Sign in and score').is_visible())
+
+
+def hostile(ctx, name):
+    for what, changes in (
+        ('sign-in details for another address stop the sign-in', {'about': {'resource': 'https://mcp.victim.example.com/mcp'}}),
+        ('a script address is never opened', {'server': {'authorization_endpoint': 'javascript:alert(1)'}}),
+        ('a sign-in server that names itself differently is not used', {'server': {'issuer': 'https://other.example.com'}}),
+        ('a server without PKCE is not used', {'server': {'code_challenge_methods_supported': ['plain']}}),
+    ):
+        ctx.unroute_all()
+        Provider(ctx, **changes)
+        page = arrive(ctx)
+        page.locator('#si-key').wait_for()
+        check(what, page.get_by_role('button', name='Sign in and score').count() == 0 and len(ctx.pages) == 1)
+        page.close()
+
+
+def with_key(ctx, name):
+    fake = Provider(ctx, server={'registration_endpoint': None}, login='key-9')
+    page = arrive(ctx)
+    page.fill('#si-key', 'Bearer key-9')
+    page.press('#si-key', 'Enter')
+    page.locator('.si-key .si-wrong').wait_for()
+    check('a key with a space is caught before it is sent', page.locator('.si-key .si-wrong').count() == 1 and not any(fake.direct))
+    page.screenshot(path=f'{shots}/si-{name}-key.png')
+    page.fill('#si-key', 'wrong')
+    page.press('#si-key', 'Enter')
+    page.locator('.sc-login h2', has_text='did not accept').wait_for()
+    check('a refused key is not tried again through the relay', 'Bearer wrong' not in fake.relayed)
+    page.fill('#si-key', 'key-9')
+    page.press('#si-key', 'Enter')
+    page.wait_for_selector('.sc-say')
+    check('a key works and is saved nowhere', 'key-9' not in kept(page))
+
+
+def blocked_window(ctx, name):
+    Provider(ctx)
+    page = arrive(ctx)
+    page.get_by_role('button', name='Sign in and score').wait_for()
+    page.evaluate('window.open = () => null')
+    page.get_by_role('button', name='Sign in and score').click()
+    with page.expect_popup() as opened:
+        page.get_by_role('link', name='Open the sign-in page').click()
+    opened.value.click('#yes')
+    page.wait_for_selector('.sc-say')
+    check('a blocked window still has a way through', True)
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    width, height = (1440, 900) if only == 'd' else (390, 844)
+    for part in (good_path, through_relay, refused_answers, hostile, with_key, blocked_window):
+        ctx = browser.new_context(viewport={'width': width, 'height': height})
+        try:
+            part(ctx, only)
+        except Exception as error:
+            check(f'{part.__name__} finished', False, str(error)[:700])
+        ctx.close()
+    browser.close()
+sys.exit(bool(failed))

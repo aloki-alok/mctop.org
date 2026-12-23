@@ -6,14 +6,19 @@ const RELAY_MS = 20000;
 const direct = window.fetch.bind(window);
 let ready;
 let relayed = "";
+const logins = new Map();
 
 export const engine = { loaded: 0, onLoad: () => {}, onRequest: () => {} };
 
 window.fetch = (input, init) => {
   const url = typeof input === "string" ? input : input.url;
   if (init?.body instanceof Uint8Array) engine.onRequest(new TextDecoder().decode(init.body));
-  if (!relayed || url !== relayed) return direct(input, init);
+  const login = logins.get(url);
+  const isRelayed = relayed !== "" && url === relayed;
+  if (!login && !isRelayed) return direct(input, init);
   const headers = new Headers(init?.headers);
+  if (login) headers.set("authorization", `Bearer ${login}`);
+  if (!isRelayed) return direct(url, { ...init, headers, credentials: "omit", redirect: "error" });
   headers.set("x-mctop-target", url);
   return direct("/relay", { ...init, headers, mode: "same-origin" });
 };
@@ -48,12 +53,17 @@ export function load() {
   return ready;
 }
 
+export const hasLogin = (url) => logins.has(url);
+export const useLogin = (url, login) => logins.set(url, login);
+export const forgetLogin = (url) => logins.delete(url);
+export const isRefusal = (reason, url) => /unauthorized|forbidden/i.test(String(reason.message ?? reason).replaceAll(url, ""));
+
 export async function connect(url, wanted) {
   relayed = "";
   try {
     return await window.mctopScore(url, DIRECT_MS);
   } catch (reason) {
-    if (!wanted()) throw reason;
+    if (!wanted() || (hasLogin(url) && isRefusal(reason, url))) throw reason;
     relayed = url;
     return window.mctopScore(url, RELAY_MS);
   }
