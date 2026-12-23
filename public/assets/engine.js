@@ -8,6 +8,7 @@ const direct = window.fetch.bind(window);
 let ready;
 let relayed = "";
 const logins = new Map();
+const relayOnly = new Set();
 
 export const engine = { loaded: 0, onLoad: () => {}, onRequest: () => {} };
 
@@ -69,17 +70,21 @@ async function knock(url, signal, relay) {
 
 export async function needsLogin(url) {
   const signal = AbortSignal.timeout(CHECK_MS);
+  relayOnly.delete(url);
   try {
     const near = await knock(url, signal, false).catch((reason) => { if (signal.aborted) throw reason; return 403; });
     if (near !== 403) return near === 401;
-    return [401, 403].includes(await knock(url, signal, true));
+    const far = await knock(url, signal, true);
+    if (far < 500 && far !== 429) relayOnly.add(url);
+    return far === 401 || far === 403;
   } catch {
     return false;
   }
 }
 
 export async function connect(url, wanted) {
-  relayed = "";
+  relayed = relayOnly.has(url) ? url : "";
+  if (relayed) return window.mctopScore(url, RELAY_MS);
   try {
     return await window.mctopScore(url, DIRECT_MS);
   } catch (reason) {

@@ -136,6 +136,7 @@ def good_path(ctx, name):
     page = arrive(ctx)
     page.get_by_role('button', name='Sign in and score').wait_for()
     check('the page says who you sign in to and for what', 'Sign in at login.fake.example.com' in page.inner_text('.si-body') and 'mcp.fake.example.com' in page.inner_text('.si-body'))
+    check('the page says to check whose sign-in page opens', 'same company as login.fake.example.com' in page.inner_text('.si-body'))
     check('the sign-in box fits the screen', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
     page.screenshot(path=f'{shots}/si-{name}-ask.png')
     check('no stray words in the box', not page.evaluate(STRAY))
@@ -248,6 +249,16 @@ def picky_server(ctx, name):
     check('a server that forbids only browsers is scored, with no sign-in', page.locator('.sc-login').is_hidden())
 
 
+def picky_with_key(ctx, name):
+    fake = Provider(ctx, server={'registration_endpoint': None}, login='key|9')
+    fake.browser_status = 403
+    page = arrive(ctx)
+    page.fill('#si-key', 'key|9')
+    page.press('#si-key', 'Enter')
+    page.wait_for_selector('.sc-say')
+    check('a key works on a server that forbids browsers', 'Bearer key|9' in fake.relayed)
+
+
 def return_page(ctx, name):
     page = ctx.new_page()
     page.goto(f'{base}/score/signed-in/?code=secret&state=one')
@@ -279,7 +290,7 @@ def blocked_window(ctx, name):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     width, height = (1440, 900) if only == 'd' else (390, 844)
-    for part in (good_path, through_relay, refused_answers, hostile, with_key, open_server, picky_server, return_page, says_access, blocked_window):
+    for part in (good_path, through_relay, refused_answers, hostile, with_key, open_server, picky_server, picky_with_key, return_page, says_access, blocked_window):
         ctx = browser.new_context(viewport={'width': width, 'height': height})
         try:
             part(ctx, only)

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { covers, discover, leastAccess } from "../public/assets/sign-in.js";
+import { codeFrom, covers, discover, leastAccess } from "../public/assets/sign-in.js";
 
 const SERVER = "https://mcp.shop.example/mcp";
 const AUTH = "https://login.shop.example";
@@ -39,6 +39,23 @@ test("a long list of permissions is never asked for as a whole", () => {
 test("access that can change things is never called read-only", () => {
   assert.deepEqual(leastAccess(undefined, ["omnidim:all"]), { scopes: ["omnidim:all"], readOnly: false });
   assert.equal(leastAccess(undefined, ["threads:manage"]).readOnly, false);
+});
+
+test("a permission entry is read word by word", () => {
+  assert.deepEqual(leastAccess(undefined, ["repo read"]), { scopes: ["read"], readOnly: true });
+  assert.equal(leastAccess(undefined, ["mail.read.send"]).readOnly, false);
+  assert.equal(leastAccess(undefined, ["orders:create:read"]).readOnly, false);
+});
+
+test("a server that names no resource is not called wide", async () => {
+  provider({ server: { issuer: "https://mcp.shop.example" }, about: { resource: undefined } });
+  assert.equal((await discover(`${SERVER}?team=1`)).wide, false);
+});
+
+test("the code is taken only when the answer names its sender once", () => {
+  const from = (query) => () => codeFrom(new URLSearchParams(query), { issuer: AUTH });
+  assert.equal(from(`code=1&iss=${AUTH}`)(), "1");
+  for (const query of ["code=1", "code=1&iss=https://evil.example", `code=1&iss=${AUTH}&iss=https://evil.example`]) assert.throws(from(query), /did not come from/);
 });
 
 test("a complete and safe sign-in is used", async () => {

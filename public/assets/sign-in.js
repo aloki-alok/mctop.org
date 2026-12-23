@@ -17,12 +17,13 @@ export function covers(resource, server) {
 }
 
 const parts = (scope) => scope.toLowerCase().split(/[^a-z]+/);
-const CHANGES = ["write", "admin", "delete", "manage"];
+const CHANGES = ["write", "admin", "delete", "manage", "send", "create", "update", "edit", "modify", "execute"];
 const onlyReads = (scope) => parts(scope).some((part) => part === "read" || part === "readonly") && !parts(scope).some((part) => CHANGES.includes(part));
 
 export function leastAccess(challenge, offered) {
-  const asked = challenge?.split(/\s+/).filter(Boolean) ?? [];
-  const all = asked.length ? asked : offered ?? [];
+  const words = (text) => String(text).split(/\s+/).filter(Boolean);
+  const asked = words(challenge ?? "");
+  const all = asked.length ? asked : (offered ?? []).flatMap(words);
   const reading = all.filter(onlyReads);
   if (reading.length) return { scopes: reading, readOnly: true };
   return { scopes: asked.length || all.length <= 3 ? all : [], readOnly: false };
@@ -78,7 +79,7 @@ export async function discover(url) {
   const auth = ["none", "client_secret_post"].find((way) => ways.includes(way));
   if (!auth) return null;
   const resource = about?.resource ?? url;
-  return { server, auth, resource, wide: !covers(url, resource), ...leastAccess(challenge.scope, about?.scopes_supported), host: new URL(server.authorization_endpoint).hostname };
+  return { server, auth, resource, wide: Boolean(about) && !covers(url, resource), ...leastAccess(challenge.scope, about?.scopes_supported), host: new URL(server.authorization_endpoint).hostname };
 }
 
 const base64 = (bytes) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
@@ -104,7 +105,7 @@ function answerFor(state, signal) {
   });
 }
 
-function codeFrom(found, server) {
+export function codeFrom(found, server) {
   const issuers = found.getAll("iss");
   if (issuers.length !== 1 || !sameIssuer(issuers[0], server.issuer)) throw new SignInError("The answer did not come from the sign-in server we asked, so we ignored it.");
   if (found.get("error")) throw new SignInError(found.get("error") === "access_denied" ? "You did not approve the sign-in." : found.get("error_description") || `The sign-in failed: ${found.get("error")}.`);

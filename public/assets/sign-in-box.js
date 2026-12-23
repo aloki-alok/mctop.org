@@ -35,6 +35,7 @@ function askKey(visit, lead) {
 
 function access(visit, plan) {
   const lines = [
+    `Check the sign-in page before you approve. It should belong to the same company as ${plan.host}. If it does not, close it.`,
     plan.host !== visit.host && `${visit.host} will receive your ${plan.host} login. Continue only if you trust ${visit.host}.`,
     plan.readOnly && `It asks for reading only: ${plan.scopes.join(", ")}.`,
     !plan.readOnly && (plan.scopes.length ? `This server offers no read-only access. It asks for: ${plan.scopes.join(", ")}.` : "This server does not say what access it gives. Check it on the sign-in page."),
