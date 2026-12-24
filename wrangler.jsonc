@@ -6,7 +6,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/badge.svg"],
+    "run_worker_first": ["/badge.svg", "/relay", "/relay/*"],
     "not_found_handling": "404-page"
   },
   "workers_dev": false,

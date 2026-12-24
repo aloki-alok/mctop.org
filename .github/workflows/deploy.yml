@@ -135,6 +135,7 @@ jobs:
             test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://mctop.org/explore/)" = "301 https://mctop.org/docs/#explore" &&
             test "$(curl -s -o /dev/null -w '%{http_code}' https://mctop.org/no-such-page)" = "404" &&
             test "$(curl -s -o /dev/null -w '%{http_code}' https://mctop.org/relay)" = "405" &&
+            test "$(curl -s -o /dev/null -w '%{http_code}' -X POST https://mctop.org/relay)" = "403" &&
             curl -sf https://mctop.org/assets/pages/score.js | grep -vq '^import ' &&
             ! curl -sf https://mctop.org/assets/pages/score.js | grep -q '^import ' &&
             curl -sf 'https://mctop.org/badge.svg?url=https%3A%2F%2Fmcp.context7.com%2Fmcp' | grep -q 'mctop: [0-9]*/100' &&
