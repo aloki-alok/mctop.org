@@ -12,9 +12,13 @@ SCAN = json.loads(gzip.decompress((ROOT / 'data/registry-servers.json.gz').read_
 PATH = '/leaderboard/servers.json'
 
 
-def day():
-    date = datetime.date.fromisoformat(SCAN['date'])
+def day_of(text):
+    date = datetime.date.fromisoformat(text)
     return f'{date.day} {date:%b %Y}'
+
+
+def day():
+    return day_of(SCAN['date'])
 
 
 def intro():
@@ -64,6 +68,11 @@ def key_of(url):
     parts = urlsplit(url)
     query = f'?{parts.query}' if parts.query else ''
     return f'{parts.netloc.lower().removesuffix(":443")}{parts.path or "/"}{query}'.rstrip('/')
+
+
+def higher_than(score):
+    counts = json.loads((ROOT / 'data/registry-scores.json').read_text())['counts']
+    return 100 * sum(counts[:score]) // sum(counts)
 
 
 def write_shards(known):

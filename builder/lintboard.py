@@ -2,6 +2,7 @@ import json
 from collections import Counter
 
 from brands import NAMES, logo
+import registry
 from docs import command_block
 from shell import REPO, ROOT, SITE, esc
 
@@ -10,6 +11,7 @@ JSON_PATH = '/leaderboard/lint-scores.json'
 
 def load():
     urls = json.loads((RUNS / 'urls.json').read_text())
+    scanned = json.loads((RUNS / 'scanned.json').read_text())
     rows = []
     for key, name in NAMES.items():
         lint = json.loads((RUNS / f'{key}-lint.json').read_text())
@@ -19,8 +21,10 @@ def load():
                 'key': key,
                 'name': name,
                 'url': urls[key],
+                'scanned': scanned[key],
                 'score': lint['score'],
                 'tokens': lint['tokens'],
+                'tool_tokens': lint['tool_tokens'],
                 'findings': lint['findings'],
                 'tools': clients['tools'],
                 'text': (RUNS / f'{key}-lint.txt').read_text(),
@@ -81,19 +85,20 @@ def row(r):
         <summary>
           <span class="ls-name">{logo(r['url'], 40)}<b>{esc(r['name'])}</b><span>{esc(host(r['url']))}</span></span>
           <span class="ls-score {heat}" aria-label="score {r['score']}">{r['score']}</span>
+          <span class="ls-num"><span class="ls-k">higher than</span> {registry.higher_than(r['score'])}%</span>
           <span class="ls-num"><span class="ls-k">tools</span> {r['tools']}</span>
           <span class="ls-num"><span class="ls-k">tokens per turn</span> {r['tokens']:,}</span>
           <span class="ls-num"><span class="ls-k">findings</span> {found}</span>
           <span class="ls-cut"><span class="ls-k">cut short in</span> {cut}</span>
         </summary>
-        <div class="ls-body">{command_block('$ mctop lint ' + r['url'] + chr(10) + r['text'], 'Lint output for ' + r['name'])}{limit_list}</div>
+        <div class="ls-body"><p><a class="text-link" href="/servers/{r['key']}/">See the {esc(r['name'])} page</a></p>{command_block('$ mctop lint ' + r['url'] + chr(10) + r['text'], 'Lint output for ' + r['name'])}{limit_list}</div>
       </details>"""
 
 
 def section():
     rows = load()
     head = (
-        '<div class="ls-head" aria-hidden="true"><span>server</span><span>score</span><span>tools</span>'
+        '<div class="ls-head" aria-hidden="true"><span>server</span><span>score</span><span>higher than</span><span>tools</span>'
         '<span>tokens per turn</span><span>findings</span><span>cut short in</span></div>'
     )
     table = f'<div class="ls-table">{head}{"".join(row(r) for r in rows)}</div>'
