@@ -1,4 +1,5 @@
 import concurrent.futures
+import datetime
 import json
 import pathlib
 import subprocess
@@ -31,7 +32,12 @@ def collect(item):
     return key, 'ok'
 
 
+today = datetime.datetime.now(datetime.UTC).date().isoformat()
+scanned = json.loads((HERE / 'scanned.json').read_text())
 with concurrent.futures.ThreadPoolExecutor(8) as pool:
     for key, result in pool.map(collect, SERVERS.items()):
         print(key, result, flush=True)
+        if result == 'ok':
+            scanned[key] = today
+(HERE / 'scanned.json').write_text(json.dumps(scanned, indent=1) + '\n')
 (HERE / 'urls.json').write_text(json.dumps(SERVERS, indent=1) + '\n')

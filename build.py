@@ -12,6 +12,7 @@ import pages
 import parts
 import registry
 import score
+import server_pages
 import shell
 
 HERE = pathlib.Path(__file__).resolve().parent / 'builder'
@@ -157,6 +158,17 @@ def docs_nodes():
     ]
 
 
+def trail(page):
+    return {
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'mctop', 'item': f'{SITE}/'},
+            {'@type': 'ListItem', 'position': 2, 'name': 'Leaderboard', 'item': f'{SITE}/leaderboard/'},
+            {'@type': 'ListItem', 'position': 3, 'name': page.name, 'item': f'{SITE}{page.path}'},
+        ],
+    }
+
+
 def board_nodes():
     return [lintboard.dataset_jsonld(), crumbs('/leaderboard/', 'Leaderboard')]
 
@@ -229,6 +241,7 @@ def llms():
 - [Leaderboard]({SITE}/leaderboard/): agent pass rates on the GitHub, DeepWiki and Microsoft Learn MCP servers, and lint scores for {len(lintboard.NAMES)} public MCP servers.
 - [Lint scores as JSON]({SITE}{lintboard.JSON_PATH}): every finding for the {len(lintboard.NAMES)} well-known servers.
 - [Every server as JSON]({SITE}{registry.PATH}): name, address, score and tool count for {len(registry.SCAN['servers']):,} public servers. {registry.SCAN['scored']:,} have a score. A null score means the server needs a sign-in.
+- Pages for well-known servers: {', '.join(f'[{page.name}]({SITE}{page.path})' for page in server_pages.PAGES)}.
 - Live README badge: `{SITE}/badge.svg?url=<server address, URL-encoded>`.
 - [Score any server]({SITE}/score/): open `{SITE}/score/?url=<server address>` in a browser.
 
@@ -289,7 +302,7 @@ HEADERS = f"""/*
   Content-Type: text/plain; charset=utf-8
 """
 
-PAGES = ['/', '/score/', '/docs/', '/leaderboard/']
+PAGES = ['/', '/score/', '/docs/', '/leaderboard/', *(page.path for page in server_pages.PAGES)]
 CLOSE = shell.close('Try it on your own server.')
 
 built = [
@@ -339,7 +352,19 @@ built = [
         pages.not_found(),
         css=['docs.css'],
     ),
-    *registry.write_shards({row['url']: [row['score'], row['tools']] for row in lintboard.load()}),
+    *(
+        shell.write(
+            page.path,
+            page.title,
+            page.description,
+            page.main(CLOSE),
+            css=['docs.css', 'server.css'],
+            og_image='og-leaderboard',
+            extra=ld([trail(page)]),
+        )
+        for page in server_pages.PAGES
+    ),
+    *registry.write_shards(server_pages.SCORES),
     brands.write_logo_map(),
     registry.write(),
     write_text(lintboard.JSON_PATH.lstrip('/'), lintboard.json_export()),
