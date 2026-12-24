@@ -1,9 +1,9 @@
 {
   "score": 97,
-  "tokens": 1489,
+  "tokens": 1474,
   "tool_tokens": {
-    "query-docs": 748,
-    "resolve-library-id": 741
+    "query-docs": 740,
+    "resolve-library-id": 734
   },
   "findings": [
     {

@@ -1,4 +1,4 @@
-co.huggingface/mcp 0.5.7 · MCP 2026-07-28
+co.huggingface/mcp 0.5.9 · MCP 2026-07-28
 score 91/100 · 3 tools · about 4570 tokens per agent turn
 
 hf_whoami

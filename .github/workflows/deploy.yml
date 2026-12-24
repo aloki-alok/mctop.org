@@ -76,8 +76,31 @@ jobs:
             { echo "::error::engine.wasm is over the 25 MiB limit for a static file"; exit 1; }
           cp "$dir/engine.wasm" "$dir/wasm_exec.js" public/assets/
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Take the newest scan of the MCP registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install --quiet pytest==8.4.2
+          python -m pytest -q data/tests
+          if gh release download registry-scan --repo "$GITHUB_REPOSITORY" --pattern registry-servers.json.gz --dir "$RUNNER_TEMP/scan" &&
+            python data/refresh.py "$RUNNER_TEMP/scan/registry-servers.json.gz"; then
+            echo "The site uses the newest scan."
+          else
+            git checkout -- data
+            echo "::warning::the newest scan was not used, so the site keeps the scan saved in the repo"
+          fi
+
+      - name: Rescan the well-known servers
+        run: |
+          MCTOP_INSTALL_DIR="$RUNNER_TEMP/bin" sh public/install
+          PATH="$RUNNER_TEMP/bin:$PATH" python data/servers/collect.py
+
       - name: Build
-        run: python3 build.py
+        run: python build.py
 
       - uses: actions/setup-node@v4
         with:
@@ -92,7 +115,7 @@ jobs:
           fi
 
       - name: Test the relay
-        run: node --test src/relay.test.ts src/sign-in.test.ts checks/sign-in.test.js
+        run: node --test src/relay.test.ts src/sign-in.test.ts src/badge.test.ts checks/sign-in.test.js
 
       - name: Deploy
         env:
@@ -113,6 +136,7 @@ jobs:
             test "$(curl -s -o /dev/null -w '%{http_code}' https://mctop.org/relay)" = "405" &&
             curl -sf https://mctop.org/assets/pages/score.js | grep -vq '^import ' &&
             ! curl -sf https://mctop.org/assets/pages/score.js | grep -q '^import ' &&
+            curl -sf 'https://mctop.org/badge.svg?url=https%3A%2F%2Fmcp.context7.com%2Fmcp' | grep -q 'mctop: [0-9]*/100' &&
             curl -sfI https://mctop.org/assets/engine.wasm | grep -qi '^content-type: application/wasm' &&
             curl -sfI https://mctop.org/assets/wasm_exec.js > /dev/null
           }
