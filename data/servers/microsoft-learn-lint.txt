@@ -1,5 +1,5 @@
 Microsoft Learn MCP Server 1.0.0 · MCP 2026-07-28
-score 98/100 · 3 tools · about 1218 tokens per agent turn
+score 98/100 · 3 tools · about 1214 tokens per agent turn
 
 microsoft_docs_fetch
   low     no-output-schema       no outputSchema, so an agent parses free text

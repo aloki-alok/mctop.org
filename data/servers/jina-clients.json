@@ -1,8 +1,8 @@
 {
   "server": "Jina AI Official MCP Server",
-  "version": "1.12.1",
+  "version": "1.17.2",
   "protocol": "2025-11-25",
-  "tools": 12,
+  "tools": 14,
   "clients": [
     {
       "status": "works",
@@ -59,7 +59,7 @@
       "client": "Codex",
       "breaks": [
         {
-          "message": "instructions are 1301 chars; Codex reads the first 512",
+          "message": "instructions are 2670 chars; Codex reads the first 512",
           "fix": "put what an agent must know in the first 512 chars",
           "source": "https://learn.chatgpt.com/docs/extend/mcp?surface=cli"
         }
@@ -75,7 +75,7 @@
       "client": "ChatGPT",
       "breaks": [
         {
-          "message": "instructions are 1301 chars; ChatGPT reads the first 512",
+          "message": "instructions are 2670 chars; ChatGPT reads the first 512",
           "fix": "put what an agent must know in the first 512 chars",
           "source": "https://developers.openai.com/plugins/build/mcp-server"
         }

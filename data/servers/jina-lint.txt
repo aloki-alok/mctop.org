@@ -1,5 +1,5 @@
-Jina AI Official MCP Server 1.12.1 · MCP 2025-11-25
-score 88/100 · 12 tools · about 1978 tokens per agent turn
+Jina AI Official MCP Server 1.17.2 · MCP 2025-11-25
+score 88/100 · 14 tools · about 3183 tokens per agent turn
 
 server
   low     old-protocol           the server speaks MCP 2025-11-25, the current spec is 2026-07-28
@@ -88,6 +88,18 @@ sort_by_relevance
                                  fix: set readOnlyHint, destructiveHint and idempotentHint
 
 deduplicate_strings
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+decide
+  low     no-output-schema       no outputSchema, so an agent parses free text
+                                 fix: declare an outputSchema and return structuredContent
+  low     no-annotations         no annotations, so a client cannot tell reads from writes
+                                 fix: set readOnlyHint, destructiveHint and idempotentHint
+
+security_check
   low     no-output-schema       no outputSchema, so an agent parses free text
                                  fix: declare an outputSchema and return structuredContent
   low     no-annotations         no annotations, so a client cannot tell reads from writes

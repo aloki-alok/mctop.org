@@ -1,18 +1,20 @@
 {
   "score": 88,
-  "tokens": 1978,
+  "tokens": 3183,
   "tool_tokens": {
-    "capture_screenshot_url": 150,
+    "capture_screenshot_url": 156,
+    "decide": 524,
     "deduplicate_strings": 136,
-    "extract_pdf": 177,
+    "extract_pdf": 211,
     "guess_datetime_url": 96,
     "primer": 66,
-    "read_url": 443,
-    "search_arxiv": 135,
-    "search_images": 210,
-    "search_jina_blog": 143,
-    "search_ssrn": 135,
-    "search_web": 171,
+    "read_url": 523,
+    "search_arxiv": 168,
+    "search_images": 243,
+    "search_jina_blog": 177,
+    "search_ssrn": 169,
+    "search_web": 204,
+    "security_check": 394,
     "sort_by_relevance": 116
   },
   "findings": [
@@ -250,6 +252,34 @@
       "rule": "no-annotations",
       "severity": "low",
       "tool": "deduplicate_strings",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "decide",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "decide",
+      "message": "no annotations, so a client cannot tell reads from writes",
+      "fix": "set readOnlyHint, destructiveHint and idempotentHint"
+    },
+    {
+      "rule": "no-output-schema",
+      "severity": "low",
+      "tool": "security_check",
+      "message": "no outputSchema, so an agent parses free text",
+      "fix": "declare an outputSchema and return structuredContent"
+    },
+    {
+      "rule": "no-annotations",
+      "severity": "low",
+      "tool": "security_check",
       "message": "no annotations, so a client cannot tell reads from writes",
       "fix": "set readOnlyHint, destructiveHint and idempotentHint"
     },

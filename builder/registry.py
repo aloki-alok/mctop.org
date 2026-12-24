@@ -1,6 +1,9 @@
 import datetime
 import gzip
+import hashlib
 import json
+from collections import defaultdict
+from urllib.parse import urlsplit
 
 from brands import SIGN_IN, logo
 from shell import OUT, ROOT, esc
@@ -55,6 +58,27 @@ def board(known, count):
     <div role="tabpanel" id="lb-panel-all" aria-labelledby="lb-all" hidden>{listing('all')}</div>
     <div role="tabpanel" id="lb-panel-signin" aria-labelledby="lb-signin" hidden>{sign_in()}</div>
   </section>"""
+
+
+def key_of(url):
+    parts = urlsplit(url)
+    query = f'?{parts.query}' if parts.query else ''
+    return f'{parts.netloc.lower().removesuffix(":443")}{parts.path or "/"}{query}'.rstrip('/')
+
+
+def write_shards(known):
+    shards = defaultdict(dict)
+    for _, url, score, tools in SCAN['servers']:
+        shards[hashlib.sha256(key_of(url).encode()).hexdigest()[:2]][key_of(url)] = [score, tools]
+    for url, row in known.items():
+        shards[hashlib.sha256(key_of(url).encode()).hexdigest()[:2]][key_of(url)] = row
+    folder = OUT / 'leaderboard/scores'
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in (f'{n:02x}' for n in range(256)):
+        text = json.dumps(shards[name], separators=(',', ':'), ensure_ascii=False)
+        dest = folder / f'{name}.json'
+        dest.write_text(text)
+        yield dest, len(text)
 
 
 def write():

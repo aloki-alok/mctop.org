@@ -2,7 +2,7 @@ import json
 from collections import Counter
 
 from brands import NAMES, logo
-from docs import out
+from docs import command_block
 from shell import REPO, ROOT, SITE, esc
 
 RUNS = ROOT / 'data/servers'
@@ -86,7 +86,7 @@ def row(r):
           <span class="ls-num"><span class="ls-k">findings</span> {found}</span>
           <span class="ls-cut"><span class="ls-k">cut short in</span> {cut}</span>
         </summary>
-        <div class="ls-body">{out('$ mctop lint ' + r['url'] + chr(10) + r['text'], 'Lint output for ' + r['name'])}{limit_list}</div>
+        <div class="ls-body">{command_block('$ mctop lint ' + r['url'] + chr(10) + r['text'], 'Lint output for ' + r['name'])}{limit_list}</div>
       </details>"""
 
 

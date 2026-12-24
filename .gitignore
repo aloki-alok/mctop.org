@@ -6,3 +6,5 @@ leaderboard/
 public/assets/engine.wasm
 public/assets/wasm_exec.js
 public/leaderboard/servers.json
+public/servers/
+__pycache__/
