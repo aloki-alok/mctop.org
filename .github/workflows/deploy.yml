@@ -150,4 +150,5 @@ jobs:
           exit 1
 
       - name: Tell search engines which pages changed
+        if: github.event_name == 'push'
         run: python ops/indexnow.py || echo "::warning::search engines were not told about this deploy"
