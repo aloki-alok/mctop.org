@@ -229,6 +229,7 @@ def llms():
 - [Leaderboard]({SITE}/leaderboard/): agent pass rates on the GitHub, DeepWiki and Microsoft Learn MCP servers, and lint scores for {len(lintboard.NAMES)} public MCP servers.
 - [Lint scores as JSON]({SITE}{lintboard.JSON_PATH}): every finding for the {len(lintboard.NAMES)} well-known servers.
 - [Every server as JSON]({SITE}{registry.PATH}): name, address, score and tool count for {len(registry.SCAN['servers']):,} public servers. {registry.SCAN['scored']:,} have a score. A null score means the server needs a sign-in.
+- Live README badge: `{SITE}/badge.svg?url=<server address, URL-encoded>`.
 - [Score any server]({SITE}/score/): open `{SITE}/score/?url=<server address>` in a browser.
 
 ## Install
@@ -255,7 +256,7 @@ def redirects():
 
 
 CSP = (
-    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: https:; "
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https:; "
     "font-src 'self'; connect-src 'self' https:; base-uri 'none'; object-src 'none'; "
     "frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
 )
@@ -338,6 +339,7 @@ built = [
         pages.not_found(),
         css=['docs.css'],
     ),
+    *registry.write_shards({row['url']: [row['score'], row['tools']] for row in lintboard.load()}),
     brands.write_logo_map(),
     registry.write(),
     write_text(lintboard.JSON_PATH.lstrip('/'), lintboard.json_export()),
