@@ -148,3 +148,6 @@ jobs:
             sleep 5
           done
           exit 1
+
+      - name: Tell search engines which pages changed
+        run: python ops/indexnow.py || echo "::warning::search engines were not told about this deploy"
