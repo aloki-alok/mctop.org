@@ -1,0 +1,10 @@
+[
+  ["https://mcp.context7.com/mcp", "mcp.context7.com/mcp"],
+  ["https://MCP.Context7.com/mcp/", "mcp.context7.com/mcp"],
+  ["https://mcp.kiwi.com", "mcp.kiwi.com"],
+  ["https://mcp.kiwi.com/", "mcp.kiwi.com"],
+  ["https://a.example:8443/MCP", "a.example:8443/MCP"],
+  ["https://a.example:443/mcp", "a.example/mcp"],
+  ["https://a.example/mcp?pillar=hispano", "a.example/mcp?pillar=hispano"],
+  ["https://a.example/a%20b/mcp", "a.example/a%20b/mcp"]
+]

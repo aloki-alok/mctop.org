@@ -1,3 +1,4 @@
+import datetime
 import gzip
 import json
 import pathlib
@@ -12,7 +13,7 @@ SOURCE = 'registry.modelcontextprotocol.io'
 SMALLEST_SHARE = 0.8
 SHORTEST_KEY = 16
 UUID = re.compile(r'[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', re.I)
-SECRET_NAME = re.compile(r'key|token|secret|auth|password|credential', re.I)
+SECRET_NAME = re.compile(r'key|token|secret|auth|password|credential|session|signature|^(code|pat|sig)$', re.I)
 
 
 class Refused(Exception):
@@ -22,7 +23,7 @@ class Refused(Exception):
 def looks_secret(text):
     return bool(UUID.search(text)) or any(
         len(word) >= SHORTEST_KEY and re.search(r'\d', word) and re.search(r'[a-z]', word, re.I)
-        for word in re.split(r'[-_.~:@]', text)
+        for word in re.split(r'[^A-Za-z0-9]', text)
     )
 
 
@@ -33,6 +34,7 @@ def may_hold_a_key(url):
         parts.username
         or parts.password
         or parts.fragment
+        or looks_secret(parts.hostname or '')
         or any(looks_secret(part) for part in parts.path.split('/'))
         or any(SECRET_NAME.search(name) or looks_secret(value) for name, value in query)
     )
@@ -51,7 +53,19 @@ def valid(row):
     )
 
 
+def shown_as_a_day(date):
+    try:
+        day = datetime.date.fromisoformat(date)
+    except (TypeError, ValueError):
+        return False
+    return day.isoformat() == date and day <= datetime.date.today() + datetime.timedelta(days=1)
+
+
 def publishable(fresh, current):
+    if not shown_as_a_day(fresh['date']):
+        raise Refused(f'the date is not a day up to now: {fresh["date"]!r}')
+    if type(fresh['no_answer']) is not int or fresh['no_answer'] < 0:
+        raise Refused(f'no_answer is {fresh["no_answer"]!r}')
     if fresh['columns'] != COLUMNS:
         raise Refused(f'the columns changed: {fresh["columns"]}')
     broken = [row for row in fresh['servers'] if not valid(row)]

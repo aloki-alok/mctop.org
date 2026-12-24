@@ -63,7 +63,7 @@ def board(known, count):
 def key_of(url):
     parts = urlsplit(url)
     query = f'?{parts.query}' if parts.query else ''
-    return f'{parts.netloc.lower()}{parts.path or "/"}{query}'.rstrip('/')
+    return f'{parts.netloc.lower().removesuffix(":443")}{parts.path or "/"}{query}'.rstrip('/')
 
 
 def write_shards(known):

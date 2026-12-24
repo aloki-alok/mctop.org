@@ -86,18 +86,19 @@ jobs:
         run: |
           python -m pip install --quiet pytest==8.4.2
           python -m pytest -q data/tests
-          if gh release download registry-scan --repo "$GITHUB_REPOSITORY" --pattern registry-servers.json.gz --dir "$RUNNER_TEMP/scan" &&
-            python data/refresh.py "$RUNNER_TEMP/scan/registry-servers.json.gz"; then
-            echo "The site uses the newest scan."
-          else
-            git checkout -- data
-            echo "::warning::the newest scan was not used, so the site keeps the scan saved in the repo"
-          fi
+          scan="$RUNNER_TEMP/scan"
+          mkdir -p "$scan"
+          curl -sf https://mctop.org/leaderboard/servers.json | gzip -c > "$scan/live.json.gz" && python data/refresh.py "$scan/live.json.gz" ||
+            echo "::warning::the scan on the live site was not used"
+          gh release download registry-scan --repo "$GITHUB_REPOSITORY" --pattern registry-servers.json.gz --dir "$scan" && python data/refresh.py "$scan/registry-servers.json.gz" ||
+            echo "::warning::the newest scan was not used, so the site keeps the last good one"
 
       - name: Rescan the well-known servers
         run: |
-          MCTOP_INSTALL_DIR="$RUNNER_TEMP/bin" sh public/install
-          PATH="$RUNNER_TEMP/bin:$PATH" python data/servers/collect.py
+          MCTOP_INSTALL_DIR="$RUNNER_TEMP/bin" sh public/install && PATH="$RUNNER_TEMP/bin:$PATH" python data/servers/collect.py || {
+            git checkout -- data/servers
+            echo "::warning::the well-known servers were not rescanned, so the site keeps their saved results"
+          }
 
       - name: Build
         run: python build.py

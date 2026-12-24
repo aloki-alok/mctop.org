@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { badge } from "./badge.ts";
+import { badge, keyOf } from "./badge.ts";
 
 const SCORES: Record<string, [number | null, number | null]> = {
   "mcp.context7.com/mcp": [97, 2],
@@ -57,4 +58,9 @@ test("a failed score read is not cached as an answer", async () => {
   const reply = await badge(new Request("https://mctop.org/badge.svg?url=https%3A%2F%2Fa.com"), down);
   assert.equal(reply.status, 503);
   assert.equal(reply.headers.get("cache-control"), "no-store");
+});
+
+test("a server has the same name here and in the build", () => {
+  const keys: [string, string][] = JSON.parse(readFileSync(new URL("../data/tests/keys.json", import.meta.url), "utf8"));
+  for (const [address, key] of keys) assert.equal(keyOf(address), key);
 });
