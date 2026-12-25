@@ -1,10 +1,10 @@
 {
   "score": 93,
-  "tokens": 1358,
+  "tokens": 1162,
   "tool_tokens": {
-    "query_docs_filesystem_fast_mcp": 844,
-    "search_fast_mcp": 263,
-    "submit_feedback": 251
+    "query_docs_filesystem_fast_mcp": 755,
+    "search_fast_mcp": 212,
+    "submit_feedback": 195
   },
   "findings": [
     {

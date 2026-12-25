@@ -1,11 +1,11 @@
 {
   "score": 91,
-  "tokens": 442,
+  "tokens": 409,
   "tool_tokens": {
-    "fetch_generic_url_content": 118,
-    "fetch_mctop_documentation": 78,
-    "search_mctop_code": 142,
-    "search_mctop_documentation": 104
+    "fetch_generic_url_content": 113,
+    "fetch_mctop_documentation": 60,
+    "search_mctop_code": 136,
+    "search_mctop_documentation": 100
   },
   "findings": [
     {

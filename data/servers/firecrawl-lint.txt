@@ -1,5 +1,5 @@
 firecrawl-fastmcp 3.47.0 · MCP 2026-07-28
-score 83/100 · 3 tools · about 7571 tokens per agent turn
+score 83/100 · 3 tools · about 4954 tokens per agent turn
 
 server
   low     deprecated-logging     the server advertises MCP logging, which 2026-07-28 deprecates
@@ -8,7 +8,7 @@ server
 firecrawl_scrape
   low     undocumented-params    parameters without a description: excludeTags, includeTags, location, maxAge, mobile, onlyMainContent, parsers, pdfOptions, proxy, redactPII, removeBase64Images, screenshotOptions, skipTlsVerification, storeInCache, url, waitFor, zeroDataRetention
                                  fix: describe each parameter, with its format and an example value
-  medium  heavy-tool             this tool costs about 2793 tokens on every agent turn
+  medium  heavy-tool             this tool costs about 1505 tokens on every agent turn
                                  fix: shorten the description and move examples into the parameter descriptions
   low     open-url               parameter url takes any URL, so the server can be pointed at internal hosts
                                  fix: constrain it with a pattern or allow-list if the tool has no reason to reach any host
@@ -16,11 +16,11 @@ firecrawl_scrape
 firecrawl_search
   low     undocumented-params    parameters without a description: enterprise, filter, limit, location, tbs
                                  fix: describe each parameter, with its format and an example value
-  medium  heavy-tool             this tool costs about 3091 tokens on every agent turn
+  medium  heavy-tool             this tool costs about 2395 tokens on every agent turn
                                  fix: shorten the description and move examples into the parameter descriptions
 
 firecrawl_parse
   low     undocumented-params    parameters without a description: excludeTags, formats, includeTags, jsonOptions, onlyMainContent, parsers, pdfOptions, proxy, queryOptions, redactPII, removeBase64Images, skipTlsVerification, storeInCache, zeroDataRetention
                                  fix: describe each parameter, with its format and an example value
-  medium  heavy-tool             this tool costs about 1687 tokens on every agent turn
+  medium  heavy-tool             this tool costs about 1054 tokens on every agent turn
                                  fix: shorten the description and move examples into the parameter descriptions

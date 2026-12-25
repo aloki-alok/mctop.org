@@ -1,21 +1,21 @@
 {
   "score": 88,
-  "tokens": 3183,
+  "tokens": 3037,
   "tool_tokens": {
-    "capture_screenshot_url": 156,
-    "decide": 524,
-    "deduplicate_strings": 136,
-    "extract_pdf": 211,
-    "guess_datetime_url": 96,
-    "primer": 66,
-    "read_url": 523,
-    "search_arxiv": 168,
-    "search_images": 243,
-    "search_jina_blog": 177,
-    "search_ssrn": 169,
-    "search_web": 204,
-    "security_check": 394,
-    "sort_by_relevance": 116
+    "capture_screenshot_url": 149,
+    "decide": 500,
+    "deduplicate_strings": 130,
+    "extract_pdf": 201,
+    "guess_datetime_url": 92,
+    "primer": 63,
+    "read_url": 498,
+    "search_arxiv": 161,
+    "search_images": 232,
+    "search_jina_blog": 169,
+    "search_ssrn": 161,
+    "search_web": 195,
+    "security_check": 375,
+    "sort_by_relevance": 111
   },
   "findings": [
     {

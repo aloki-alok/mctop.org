@@ -1,5 +1,5 @@
 docs-ai-search 0.5.0 · MCP 2026-07-28
-score 97/100 · 2 tools · about 445 tokens per agent turn
+score 97/100 · 2 tools · about 240 tokens per agent turn
 
 search_cloudflare_documentation
   low     undocumented-params    parameters without a description: query

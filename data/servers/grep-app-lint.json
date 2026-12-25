@@ -1,8 +1,8 @@
 {
   "score": 91,
-  "tokens": 745,
+  "tokens": 709,
   "tool_tokens": {
-    "searchGitHub": 745
+    "searchGitHub": 709
   },
   "findings": [
     {

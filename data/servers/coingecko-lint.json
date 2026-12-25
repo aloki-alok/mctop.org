@@ -1,9 +1,9 @@
 {
   "score": 91,
-  "tokens": 527,
+  "tokens": 473,
   "tool_tokens": {
-    "execute": 351,
-    "search_docs": 176
+    "execute": 319,
+    "search_docs": 154
   },
   "findings": [
     {

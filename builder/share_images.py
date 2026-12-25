@@ -23,7 +23,7 @@ CARDS = [
         'og-leaderboard',
         'How well do MCP servers work for agents?',
         'Lint scores for public MCP servers, and agent pass rates on real tasks.',
-        'leaderboard  ·  19 servers',
+        'leaderboard  ·  mctop.org/leaderboard',
     ),
 ]
 

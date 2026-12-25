@@ -1,10 +1,10 @@
 {
   "score": 98,
-  "tokens": 1214,
+  "tokens": 908,
   "tool_tokens": {
-    "microsoft_code_sample_search": 495,
-    "microsoft_docs_fetch": 357,
-    "microsoft_docs_search": 362
+    "microsoft_code_sample_search": 367,
+    "microsoft_docs_fetch": 307,
+    "microsoft_docs_search": 234
   },
   "findings": [
     {

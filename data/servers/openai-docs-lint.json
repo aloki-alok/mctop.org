@@ -1,12 +1,12 @@
 {
   "score": 92,
-  "tokens": 796,
+  "tokens": 629,
   "tool_tokens": {
-    "fetch_openai_doc": 199,
-    "get_openapi_spec": 138,
-    "list_api_endpoints": 82,
-    "list_openai_docs": 196,
-    "search_openai_docs": 181
+    "fetch_openai_doc": 164,
+    "get_openapi_spec": 106,
+    "list_api_endpoints": 52,
+    "list_openai_docs": 161,
+    "search_openai_docs": 146
   },
   "findings": [
     {

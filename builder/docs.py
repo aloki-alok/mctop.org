@@ -96,7 +96,7 @@ def sample(text: str, label: str, keep) -> str:
 
 
 def lint_sample():
-    whole = '$ mctop lint https://mcp.svelte.dev/mcp\n' + (RUNS / 'lint-svelte.txt').read_text().strip('\n')
+    whole = '$ mctop lint https://mcp.svelte.dev/mcp\n' + (RUNS.parent / 'servers/svelte-lint.txt').read_text().strip('\n')
     return command_block(whole, 'Lint output', lint_out().partition('\n')[2])
 
 
@@ -157,8 +157,9 @@ SECTIONS = [
 
 
 def lint_out():
-    lines = (RUNS / 'lint-svelte.txt').read_text().split('\n')
-    keep = lines[0:3] + lines[lines.index('svelte-autofixer') :]
+    lines = (RUNS.parent / 'servers/svelte-lint.txt').read_text().split('\n')
+    last_tool = max((i for i, line in enumerate(lines) if re.match(r'[\w.-]+$', line)), default=len(lines))
+    keep = lines[0:3] + lines[last_tool:]
     return '$ mctop lint https://mcp.svelte.dev/mcp\n' + '\n'.join(keep)
 
 

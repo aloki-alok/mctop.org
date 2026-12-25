@@ -1,5 +1,5 @@
 mcp-typescript server on vercel 0.1.0 · MCP 2025-06-18
-score 91/100 · 1 tools · about 745 tokens per agent turn
+score 91/100 · 1 tools · about 709 tokens per agent turn
 
 server
   low     old-protocol           the server speaks MCP 2025-06-18, the current spec is 2026-07-28

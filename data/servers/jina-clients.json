@@ -1,6 +1,6 @@
 {
   "server": "Jina AI Official MCP Server",
-  "version": "1.17.2",
+  "version": "1.17.3",
   "protocol": "2025-11-25",
   "tools": 14,
   "clients": [

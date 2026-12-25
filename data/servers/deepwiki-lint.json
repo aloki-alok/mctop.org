@@ -1,10 +1,10 @@
 {
   "score": 92,
-  "tokens": 428,
+  "tokens": 275,
   "tool_tokens": {
-    "ask_wiki_question": 178,
-    "read_wiki_contents": 123,
-    "read_wiki_structure": 127
+    "ask_wiki_question": 126,
+    "read_wiki_contents": 73,
+    "read_wiki_structure": 76
   },
   "findings": [
     {

@@ -1,5 +1,5 @@
 exa-search-server 3.7.0 · MCP 2025-11-25
-score 94/100 · 2 tools · about 669 tokens per agent turn
+score 94/100 · 2 tools · about 576 tokens per agent turn
 
 server
   low     old-protocol           the server speaks MCP 2025-11-25, the current spec is 2026-07-28

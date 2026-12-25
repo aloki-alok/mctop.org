@@ -1,8 +1,8 @@
 Clerk MCP Server 1.0.0 · MCP 2026-07-28
-score 87/100 · 51 tools · about 29512 tokens per agent turn
+score 88/100 · 51 tools · about 18532 tokens per agent turn
 
 server
-  medium  heavy-tool-list        the tool list costs about 29512 tokens on every agent turn
+  medium  heavy-tool-list        the tool list costs about 18532 tokens on every agent turn
                                  fix: split tools into toolsets an agent enables on demand, and trim long descriptions
 
 get_application
@@ -22,7 +22,7 @@ get_instance_config_schema
                                  fix: add a view, a field list, a range or a page, return whole parts, and name the next call
 
 list_users
-  medium  heavy-tool             this tool costs about 1344 tokens on every agent turn
+  medium  heavy-tool             this tool costs about 1162 tokens on every agent turn
                                  fix: shorten the description and move examples into the parameter descriptions
 
 update_user
@@ -41,18 +41,6 @@ list_log_group_events
   low     undocumented-params    parameters without a description: client_id, group_id, impersonator_user_id, ip_address, session_id, trace_id
                                  fix: describe each parameter, with its format and an example value
 
-get_user_activity
-  medium  heavy-tool             this tool costs about 1428 tokens on every agent turn
-                                 fix: shorten the description and move examples into the parameter descriptions
-
-get_organization_activity
-  medium  heavy-tool             this tool costs about 1356 tokens on every agent turn
-                                 fix: shorten the description and move examples into the parameter descriptions
-
-get_agent_activity
-  medium  heavy-tool             this tool costs about 1543 tokens on every agent turn
-                                 fix: shorten the description and move examples into the parameter descriptions
-
 get_deploy_oauth_providers
   low     no-size-control        a read tool with no argument to choose how much comes back, so a big record overflows the agent's context
                                  fix: add a view, a field list, a range or a page, return whole parts, and name the next call
@@ -60,10 +48,6 @@ get_deploy_oauth_providers
 get_domain_status
   low     no-size-control        a read tool with no argument to choose how much comes back, so a big record overflows the agent's context
                                  fix: add a view, a field list, a range or a page, return whole parts, and name the next call
-
-configure_mcp_server
-  medium  heavy-tool             this tool costs about 1036 tokens on every agent turn
-                                 fix: shorten the description and move examples into the parameter descriptions
 
 get_user
   low     no-size-control        a read tool with no argument to choose how much comes back, so a big record overflows the agent's context
@@ -76,7 +60,7 @@ get_organization
 get_mcp_analytics_report
   low     undocumented-params    parameters without a description: report
                                  fix: describe each parameter, with its format and an example value
-  medium  heavy-tool             this tool costs about 1411 tokens on every agent turn
+  medium  heavy-tool             this tool costs about 1189 tokens on every agent turn
                                  fix: shorten the description and move examples into the parameter descriptions
 
 list_mcp_analytics_events

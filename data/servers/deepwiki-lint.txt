@@ -1,5 +1,5 @@
 DeepWiki 4.0.2 · MCP 2026-07-28
-score 92/100 · 3 tools · about 428 tokens per agent turn
+score 92/100 · 3 tools · about 275 tokens per agent turn
 
 server
   low     deprecated-logging     the server advertises MCP logging, which 2026-07-28 deprecates
