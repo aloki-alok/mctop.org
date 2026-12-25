@@ -90,7 +90,7 @@ def cards():
     lint = scan('svelte-lint')
     by_tool = {}
     for finding in lint['findings']:
-        by_tool.setdefault(finding['tool'], []).append(finding)
+        by_tool.setdefault(finding.get('tool'), []).append(finding)
     articles = []
     names = list(lint['tool_tokens'])[:MOST_CARDS]
     for i, name in enumerate(names):
@@ -246,6 +246,10 @@ PLAIN = {
 }
 
 
+def plain(rule):
+    return PLAIN.get(rule, (rule.replace('-', ' ').capitalize(), ''))
+
+
 def findings_board():
     rows = sorted(lint_rows(), key=lambda r: (-int(r['score']), r['name']))
     tiles = ''.join(
@@ -257,7 +261,7 @@ def findings_board():
     tools = sum(r['tools'] for r in rows)
     rules = Counter(f['rule'] for r in rows for f in r['findings'] if f.get('tool'))
     habits = ''.join(
-        f'<li><b>{n}</b><h3>{PLAIN[rule][0]}</h3><p>{PLAIN[rule][1]}</p><code>{esc(rule)}</code></li>'
+        f'<li><b>{n}</b><h3>{esc(plain(rule)[0])}</h3><p>{plain(rule)[1]}</p><code>{esc(rule)}</code></li>'
         for rule, n in rules.most_common(4)
     )
     return (

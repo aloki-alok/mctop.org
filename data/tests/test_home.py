@@ -66,3 +66,27 @@ def test_the_lint_demo_shows_the_same_run_as_the_score(svelte):
 
     report = json.loads((parts.SERVERS / 'svelte-lint.json').read_text())
     assert f'score {report["score"]}/100' in words(docs.lint_sample())
+
+
+def test_a_finding_about_the_whole_server_does_not_stop_the_build(svelte):
+    old = {'rule': 'old-protocol', 'severity': 'low', 'message': 'speaks an old version', 'fix': 'update the SDK'}
+    svelte(lambda report: report['findings'].append(old))
+    assert parts.cards().count('<article') == parts.MOST_CARDS
+
+
+def test_the_cards_show_each_finding_of_their_tool(svelte):
+    note = {'rule': 'short-description', 'severity': 'low', 'tool': 'one', 'message': 'too short', 'fix': 'say more'}
+    svelte(lambda report: report.update(findings=[note], tool_tokens={'one': 1, 'two': 2}))
+    page = words(parts.cards())
+    assert '1 finding' in page and 'too short' in page and 'say more' in page
+
+
+def test_only_the_first_few_tools_get_a_card(svelte):
+    svelte(lambda report: report.update(findings=[], tool_tokens={f'tool_{n}': n for n in range(9)}))
+    assert parts.cards().count('<article') == parts.MOST_CARDS
+
+
+def test_a_common_finding_with_no_plain_words_shows_its_rule_name(svelte):
+    new = {'rule': 'brand-new-rule', 'severity': 'low', 'tool': 'one', 'message': 'm', 'fix': 'f'}
+    svelte(lambda report: report.update(findings=[new] * 999, tool_tokens={'one': 1}))
+    assert 'Brand new rule' in words(parts.findings_board())
