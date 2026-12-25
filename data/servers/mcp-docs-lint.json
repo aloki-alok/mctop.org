@@ -1,10 +1,10 @@
 {
   "score": 93,
-  "tokens": 1376,
+  "tokens": 1179,
   "tool_tokens": {
-    "query_docs_filesystem_model_context_protocol": 851,
-    "search_model_context_protocol": 274,
-    "submit_feedback": 251
+    "query_docs_filesystem_model_context_protocol": 762,
+    "search_model_context_protocol": 222,
+    "submit_feedback": 195
   },
   "findings": [
     {

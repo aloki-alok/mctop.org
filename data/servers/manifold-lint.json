@@ -1,12 +1,12 @@
 {
   "score": 89,
-  "tokens": 862,
+  "tokens": 799,
   "tool_tokens": {
-    "get-bets": 382,
-    "get-market": 56,
-    "get-user": 53,
-    "search-markets": 257,
-    "search-users": 114
+    "get-bets": 360,
+    "get-market": 49,
+    "get-user": 47,
+    "search-markets": 239,
+    "search-users": 104
   },
   "findings": [
     {

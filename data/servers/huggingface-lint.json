@@ -1,19 +1,12 @@
 {
-  "score": 91,
-  "tokens": 4570,
+  "score": 94,
+  "tokens": 1657,
   "tool_tokens": {
-    "hf_fs": 2342,
-    "hf_whoami": 1701,
-    "hub_repo_details": 527
+    "hf_fs": 1115,
+    "hf_whoami": 80,
+    "hub_repo_details": 462
   },
   "findings": [
-    {
-      "rule": "heavy-tool",
-      "severity": "medium",
-      "tool": "hf_whoami",
-      "message": "this tool costs about 1701 tokens on every agent turn",
-      "fix": "shorten the description and move examples into the parameter descriptions"
-    },
     {
       "rule": "no-output-schema",
       "severity": "low",
@@ -32,7 +25,7 @@
       "rule": "heavy-tool",
       "severity": "medium",
       "tool": "hf_fs",
-      "message": "this tool costs about 2342 tokens on every agent turn",
+      "message": "this tool costs about 1115 tokens on every agent turn",
       "fix": "shorten the description and move examples into the parameter descriptions"
     }
   ]

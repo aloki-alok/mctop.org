@@ -1,10 +1,10 @@
 {
   "score": 93,
-  "tokens": 1431,
+  "tokens": 1232,
   "tool_tokens": {
-    "query_docs_filesystem_docs_by_lang_chain": 931,
-    "search_docs_by_lang_chain": 249,
-    "submit_feedback": 251
+    "query_docs_filesystem_docs_by_lang_chain": 838,
+    "search_docs_by_lang_chain": 199,
+    "submit_feedback": 195
   },
   "findings": [
     {

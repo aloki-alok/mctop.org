@@ -1,11 +1,11 @@
 {
-  "score": 87,
-  "tokens": 5662,
+  "score": 97,
+  "tokens": 1238,
   "tool_tokens": {
-    "get-documentation": 1343,
-    "list-sections": 1363,
-    "playground-link": 1443,
-    "svelte-autofixer": 1513
+    "get-documentation": 274,
+    "list-sections": 295,
+    "playground-link": 316,
+    "svelte-autofixer": 353
   },
   "findings": [
     {
@@ -23,13 +23,6 @@
       "fix": "add a view, a field list, a range or a page, return whole parts, and name the next call"
     },
     {
-      "rule": "heavy-tool",
-      "severity": "medium",
-      "tool": "get-documentation",
-      "message": "this tool costs about 1343 tokens on every agent turn",
-      "fix": "shorten the description and move examples into the parameter descriptions"
-    },
-    {
       "rule": "no-output-schema",
       "severity": "low",
       "tool": "list-sections",
@@ -37,32 +30,11 @@
       "fix": "declare an outputSchema and return structuredContent"
     },
     {
-      "rule": "heavy-tool",
-      "severity": "medium",
-      "tool": "list-sections",
-      "message": "this tool costs about 1363 tokens on every agent turn",
-      "fix": "shorten the description and move examples into the parameter descriptions"
-    },
-    {
-      "rule": "heavy-tool",
-      "severity": "medium",
-      "tool": "playground-link",
-      "message": "this tool costs about 1443 tokens on every agent turn",
-      "fix": "shorten the description and move examples into the parameter descriptions"
-    },
-    {
       "rule": "undocumented-params",
       "severity": "low",
       "tool": "svelte-autofixer",
       "message": "parameters without a description: code",
       "fix": "describe each parameter, with its format and an example value"
-    },
-    {
-      "rule": "heavy-tool",
-      "severity": "medium",
-      "tool": "svelte-autofixer",
-      "message": "this tool costs about 1513 tokens on every agent turn",
-      "fix": "shorten the description and move examples into the parameter descriptions"
     }
   ]
 }

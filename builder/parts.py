@@ -1,5 +1,6 @@
 import json
 import pathlib
+import re
 from collections import Counter
 
 from brands import NAMES, logo
@@ -16,7 +17,7 @@ DEMOS = [
         'lint',
         'lint',
         'mctop lint https://mcp.svelte.dev/mcp',
-        'lint-svelte.txt',
+        '../servers/svelte-lint.txt',
         'Scores names, descriptions, schemas, and token cost.',
     ),
     (
@@ -70,29 +71,33 @@ def run_text(name):
     return '\n'.join(line.rstrip() for line in lines)
 
 
-CARD_BREAK = {
-    'get-documentation': ('get-', 'documentation'),
-    'list-sections': ('list-', 'sections'),
-    'playground-link': ('playground-', 'link'),
-    'svelte-autofixer': ('svelte-', 'autofixer'),
-}
+MOST_CARDS = 4
+
+
+def scan(name):
+    return json.loads((SERVERS / f'{name}.json').read_text())
+
+
+def first_word(tool):
+    return re.match(r'[^-_]*[-_]?', tool).group()
 
 
 def sample_score():
-    return json.loads((SERVERS / 'svelte-lint.json').read_text())['score']
+    return scan('svelte-lint')['score']
 
 
 def cards():
-    lint = json.loads((SERVERS / 'svelte-lint.json').read_text())
+    lint = scan('svelte-lint')
     by_tool = {}
     for finding in lint['findings']:
         by_tool.setdefault(finding['tool'], []).append(finding)
     articles = []
-    names = list(CARD_BREAK)
+    names = list(lint['tool_tokens'])[:MOST_CARDS]
     for i, name in enumerate(names):
-        findings = by_tool[name]
+        findings = by_tool.get(name, [])
         open_ = i == len(names) - 1
-        left, right = CARD_BREAK[name]
+        left = first_word(name)
+        right = name[len(left):]
         dots = ''.join(
             f'<i class="{esc(f["severity"])}"></i>' for f in findings
         )
@@ -110,45 +115,57 @@ def cards():
             f'<article class="card{" open" if open_ else ""}">'
             f'<button type="button" class="card-hit" data-card="{i}" id="card-{i}" '
             f'aria-expanded="{str(open_).lower()}" aria-controls="fx-{i}">'
-            f'<span class="top"><span class="num">0{i + 1} / 04</span>'
+            f'<span class="top"><span class="num">{i + 1:02} / {len(names):02}</span>'
             f'<span class="plus" aria-hidden="true">+</span></span>'
             f'<span class="name"><span>{esc(left)}</span><span>{esc(right)}</span></span>'
             f'<span class="tok"><b>{lint["tool_tokens"][name]:,}</b><span>tokens/turn</span></span>'
             f'<span class="dots" aria-hidden="true">{dots}</span>'
             f'</button>'
             f'<div class="fx" id="fx-{i}" role="region" aria-labelledby="card-{i}">'
-            f'<h3>{n} finding{"s" if n != 1 else ""}</h3>{items}</div>'
+            f'<h3>{f"{n} finding" + "s" * (n > 1) if n else "Nothing to fix"}</h3>{items}</div>'
             f'</article>'
         )
     return '\n        '.join(articles)
 
 
-PROBLEMS = [
-    (
-        'It calls the wrong tool',
-        'gpt-5.4-mini got one Svelte task right 1 time in 20. mctop rewrote the description of svelte-autofixer, the tool it should have called. Then it got 20 in 20.',
-        'mctop fix',
-        '/docs/#fix',
-    ),
-    (
-        'Your tools use up its memory',
-        'Four Svelte tools add about 5,662 tokens to every turn. mctop shows which tool costs the most.',
-        'mctop lint',
-        '/docs/#lint',
-    ),
-    (
-        'Your key instructions come too late',
-        'Microsoft Learn sends 1,545 characters of instructions. ChatGPT and Codex ask for what matters in the first 512. mctop names each limit.',
-        'mctop clients',
-        '/docs/#clients',
-    ),
-]
+def cost_story():
+    servers = json.loads((SERVERS / 'known.json').read_text())
+    scans = [(scan(f'{s["key"]}-lint'), s['name']) for s in servers if 'key' in s]
+    lint, name = max(scans, key=lambda pair: pair[0]['tokens'])
+    tools = len(lint['tool_tokens'])
+    return (
+        f"{name}'s {tools} tool{'s' if tools != 1 else ''} add{'' if tools != 1 else 's'} "
+        f'about {lint["tokens"]:,} tokens to every turn. mctop shows which tool costs the most.'
+    )
+
+
+def instructions_story():
+    found = re.search(r'instructions are (\d+) chars', json.dumps(scan('microsoft-learn-clients')))
+    if not found:
+        return 'ChatGPT and Codex ask for what matters in the first 512 characters. mctop names each limit.'
+    return (
+        f'Microsoft Learn sends {int(found.group(1)):,} characters of instructions. '
+        'ChatGPT and Codex ask for what matters in the first 512. mctop names each limit.'
+    )
+
+
+def problems():
+    return [
+        (
+            'It calls the wrong tool',
+            'gpt-5.4-mini got one Svelte task right 1 time in 20. mctop rewrote the description of svelte-autofixer, the tool it should have called. Then it got 20 in 20.',
+            'mctop fix',
+            '/docs/#fix',
+        ),
+        ('Your tools use up its memory', cost_story(), 'mctop lint', '/docs/#lint'),
+        ('Your key instructions come too late', instructions_story(), 'mctop clients', '/docs/#clients'),
+    ]
 
 
 def why():
     rows = ''.join(
         f'<li><h3>{esc(title)}</h3><p>{esc(text)}</p><a href="{url}">{esc(cmd)}</a></li>'
-        for title, text, cmd, url in PROBLEMS
+        for title, text, cmd, url in problems()
     )
     return f'<ol class="why-list">{rows}</ol>'
 
@@ -288,11 +305,10 @@ def seen():
 
 def lint_panel():
     url = 'https://mcp.svelte.dev/mcp'
-    worst = json.loads((SERVERS / 'svelte-lint.json').read_text())
-    heavy = sum(f['rule'] == 'heavy-tool' for f in worst['findings'])
+    lint = scan('svelte-lint')
     return (
-        f'<div class="job-panel job-score">{logo(url, 48)}<p><b>{worst["score"]}</b><span>out of 100</span></p>'
-        f'<p>{heavy} of its 4 tools cost over 1,000 tokens on every turn.</p>'
+        f'<div class="job-panel job-score">{logo(url, 48)}<p><b>{lint["score"]}</b><span>out of 100</span></p>'
+        f'<p>Its {len(lint["tool_tokens"])} tools add about {lint["tokens"]:,} tokens to every turn.</p>'
         '<a class="btn btn-ghost" href="#demo" data-show-tab="demo-lint">See the lint run</a></div>'
     )
 

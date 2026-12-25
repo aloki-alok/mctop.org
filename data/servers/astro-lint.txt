@@ -1,5 +1,5 @@
 Astro Docs server 1.0.0 · MCP 2025-06-18
-score 88/100 · 1 tools · about 80 tokens per agent turn
+score 88/100 · 1 tools · about 70 tokens per agent turn
 
 server
   low     old-protocol           the server speaks MCP 2025-06-18, the current spec is 2026-07-28

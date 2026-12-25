@@ -1,5 +1,5 @@
 manifold-markets 0.2.0 · MCP 2025-06-18
-score 89/100 · 5 tools · about 862 tokens per agent turn
+score 89/100 · 5 tools · about 799 tokens per agent turn
 
 server
   low     old-protocol           the server speaks MCP 2025-06-18, the current spec is 2026-07-28

@@ -1,5 +1,5 @@
 Model Context Protocol 1.0.0 · MCP 2026-07-28
-score 93/100 · 3 tools · about 1376 tokens per agent turn
+score 93/100 · 3 tools · about 1179 tokens per agent turn
 
 search_model_context_protocol
   low     no-output-schema       no outputSchema, so an agent parses free text

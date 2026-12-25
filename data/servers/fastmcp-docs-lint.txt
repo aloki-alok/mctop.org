@@ -1,5 +1,5 @@
 FastMCP 1.0.0 · MCP 2026-07-28
-score 93/100 · 3 tools · about 1358 tokens per agent turn
+score 93/100 · 3 tools · about 1162 tokens per agent turn
 
 search_fast_mcp
   low     no-output-schema       no outputSchema, so an agent parses free text

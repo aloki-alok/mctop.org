@@ -1,5 +1,5 @@
 AWSKnowledgeMCP 1.0.0 · MCP 2025-03-26
-score 94/100 · 5 tools · about 2048 tokens per agent turn
+score 94/100 · 5 tools · about 1829 tokens per agent turn
 
 server
   low     old-protocol           the server speaks MCP 2025-03-26, the current spec is 2026-07-28
